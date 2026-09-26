@@ -15,7 +15,7 @@ describe('containerized Linux FXServer gate', () => {
       readFile(path.join(root, '.gitignore'), 'utf8'),
     ]);
 
-    expect(script).toContain('25770-8ddccd4e4dfd6a760ce18651656463f961cc4761');
+    expect(script).toContain('35245-6efb47dff473c0e2a12fb50b08d74c0eb24a50d5');
     expect(script).toContain('node:22-bookworm-slim@sha256:');
     expect(script).toContain('host.docker.internal:host-gateway');
     expect(script).toContain("'--artifact-path'");
@@ -28,11 +28,11 @@ describe('containerized Linux FXServer gate', () => {
     expect(script).toContain('sha256sum --check --strict --status');
     expect(script).not.toContain('| tar -xJ -C /fxserver');
     expect(script).toContain(
-      '4d55acd1306651aecf8457699485c736d08aae37b075c493a66dacd623402631',
+      '16fcffd53a30a3909cbb2cfd26f89f950a59452792cafd0eda2174bdfeef9b2f',
     );
     expect(script).toContain("'--env',\n  'CFX_LINUX_ARTIFACT_SHA256'");
     expect(localRunner).toContain(
-      '4d55acd1306651aecf8457699485c736d08aae37b075c493a66dacd623402631',
+      '16fcffd53a30a3909cbb2cfd26f89f950a59452792cafd0eda2174bdfeef9b2f',
     );
     expect(localRunner).toContain("'.cache',\n    'fxserver'");
     expect(localRunner).toContain("const DATABASE_IMAGE = 'mariadb:11.4';");

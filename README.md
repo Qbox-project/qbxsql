@@ -1,7 +1,7 @@
 # qbxsql
 
 A database resource for FiveM, with queries, transactions, and optional schema
-management. Connect your resources to MySQL, MariaDB, or PostgreSQL, and define
+management. Connect your resources to MySQL, MariaDB, PostgreSQL or SQLite, and define
 their tables and migrations in Lua.
 
 [![CI](https://github.com/Qbox-project/qbxsql/actions/workflows/ci.yml/badge.svg)](https://github.com/Qbox-project/qbxsql/actions/workflows/ci.yml)
@@ -13,6 +13,8 @@ their tables and migrations in Lua.
   safe changes. Destructive changes need explicit migrations.
 - **Optional PostgreSQL 16+:** a separate query and schema API. Existing MySQL
   scripts still need MySQL; SQL is never translated between databases.
+- **Optional SQLite:** one persistent database file per resource, with automatic
+  schema provisioning, transactions and backups through `SQLite.*`.
 
 For existing resources, qbxsql supports the oxmysql 2.14.1 query API and
 legacy mysql-async and ghmattimysql calls. See the
@@ -24,7 +26,10 @@ live server.
 ## Install
 
 You need FXServer build **12913 or newer** with Node.js 22 resource support,
-and an existing database. MariaDB 11.4 and PostgreSQL 16 are covered by CI.
+and either an existing database server or SQLite storage. MariaDB 11.4,
+PostgreSQL 16 and native Node SQLite are covered by tests. SQLite also requires
+worker permissions and, on stock Linux, build **35245 or newer**; see its
+[installation guide](docs/sqlite.md).
 You do not need Node.js, Bun, or npm installed separately to use the release.
 
 1. Download **`qbxsql-<version>.zip`** from
@@ -93,6 +98,11 @@ Import `@qbxsql/lib/Postgres.lua` in resources using PostgreSQL. Both databases
 can run together with independent pools and transactions. See the
 [PostgreSQL guide](docs/postgresql.md) for queries, schemas, and extensions.
 
+**Give a resource its own SQLite database.** Import `@qbxsql/lib/SQLite.lua`.
+Copy the included `storage/qbxsql_data` companion resource once, configure its
+storage template and permissions, and let resources provision their schemas.
+SQLite can run alongside both database servers. See the [SQLite guide](docs/sqlite.md).
+
 ## Help and documentation
 
 | I want to… | Read |
@@ -101,6 +111,7 @@ can run together with independent pools and transactions. See the
 | Configure pools, diagnose errors, or monitor outages | [Operations](docs/operations.md) |
 | Create tables, adopt an existing schema, or write migrations | [Schemas](docs/schemas.md) |
 | Use PostgreSQL or pgvector | [PostgreSQL](docs/postgresql.md) |
+| Give each resource its own SQLite file and schema | [SQLite](docs/sqlite.md) |
 | See what changed | [Changelog](CHANGELOG.md) |
 
 Report bugs through [GitHub issues](https://github.com/Qbox-project/qbxsql/issues).

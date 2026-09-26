@@ -4,10 +4,10 @@ import path from 'node:path';
 import process from 'node:process';
 
 const DEFAULT_ARTIFACT_URL =
-  'https://runtime.fivem.net/artifacts/fivem/build_proot_linux/master/25770-8ddccd4e4dfd6a760ce18651656463f961cc4761/fx.tar.xz';
+  'https://runtime.fivem.net/artifacts/fivem/build_proot_linux/master/35245-6efb47dff473c0e2a12fb50b08d74c0eb24a50d5/fx.tar.xz';
 // Must stay in step with scripts/run-local-linux-gate.mjs.
 const DEFAULT_ARTIFACT_SHA256 =
-  '4d55acd1306651aecf8457699485c736d08aae37b075c493a66dacd623402631';
+  '16fcffd53a30a3909cbb2cfd26f89f950a59452792cafd0eda2174bdfeef9b2f';
 const NODE_IMAGE =
   'node:22-bookworm-slim@sha256:6c74791e557ce11fc957704f6d4fe134a7bc8d6f5ca4403205b2966bd488f6b3';
 

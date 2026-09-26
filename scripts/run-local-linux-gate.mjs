@@ -21,9 +21,9 @@ import {
 } from './local-cfx-key.mjs';
 
 const DEFAULT_ARTIFACT_URL =
-  'https://runtime.fivem.net/artifacts/fivem/build_proot_linux/master/25770-8ddccd4e4dfd6a760ce18651656463f961cc4761/fx.tar.xz';
+  'https://runtime.fivem.net/artifacts/fivem/build_proot_linux/master/35245-6efb47dff473c0e2a12fb50b08d74c0eb24a50d5/fx.tar.xz';
 const DEFAULT_ARTIFACT_SHA256 =
-  '4d55acd1306651aecf8457699485c736d08aae37b075c493a66dacd623402631';
+  '16fcffd53a30a3909cbb2cfd26f89f950a59452792cafd0eda2174bdfeef9b2f';
 const DATABASE_IMAGE = 'mariadb:11.4';
 const DATABASE_NAME = 'qbxsql_fxserver';
 const POSTGRES_IMAGE = 'pgvector/pgvector:0.8.5-pg16-bookworm';

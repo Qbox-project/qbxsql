@@ -4,6 +4,15 @@ All notable changes are recorded here. qbxsql follows semantic versioning after 
 
 ## Unreleased
 
+### Added
+
+- Optional resource-owned SQLite databases, usable alone or alongside MySQL
+  and PostgreSQL. Each resource has its own file, queue and schema history.
+- Native SQLite workers, Lua query/transaction/readiness APIs, declarative
+  schema provisioning and consistent backup snapshots.
+- Persistent `qbxsql_data` storage companion, configurable resource-local
+  storage, lifecycle cleanup and per-resource SQLite diagnostics.
+
 ### Fixed
 
 - PostgreSQL infinite `DATE`, `TIMESTAMP`, and `TIMESTAMPTZ` values retain their

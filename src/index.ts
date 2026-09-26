@@ -6,12 +6,14 @@ import {
   registerPostgresSchemaUnavailableExports,
 } from './api/postgres-schema.js';
 import { registerSchemaExports, registerSchemaUnavailableExports } from './api/schema.js';
+import { registerSqliteExports, registerSqliteUnavailableExports } from './api/sqlite.js';
 import { DatabaseService, type DatabaseStatus } from './core/database.js';
 import { MySqlDriver } from './drivers/mysql.js';
 import { PostgresDriver } from './drivers/postgres.js';
 import { PostgresExtensionRegistry } from './postgres-extensions.js';
 import { PostgresSchemaManager } from './postgres-schema/manager.js';
 import { SchemaManager } from './schema/manager.js';
+import { SqliteRegistry } from './sqlite/registry.js';
 
 const resourceName =
   typeof GetCurrentResourceName === 'function' ? GetCurrentResourceName() : 'qbxsql';
@@ -32,7 +34,9 @@ interface Runtime {
   mysqlSchemas: SchemaManager | null;
   postgresSchemaDatabase: DatabaseService | null;
   postgresSchemas: PostgresSchemaManager | null;
-  primaryDatabase: DatabaseService;
+  primaryDatabase: DatabaseService | null;
+  sqlite: SqliteRegistry | null;
+  errors: Partial<Record<'mysql' | 'postgres' | 'sqlite', unknown>>;
 }
 
 /**
@@ -43,21 +47,32 @@ interface Runtime {
  */
 function createRuntime(): Runtime {
   const config = loadConfig();
-  const mysqlDatabase = config.mysql ? mysqlService(config.mysql) : null;
-  const postgresDatabase = config.postgres ? postgresService(config.postgres) : null;
+  const errors: Runtime['errors'] = {};
+  const create = <T>(name: keyof Runtime['errors'], factory: () => T): T | null => {
+    try { return factory(); } catch (error) { errors[name] = error; return null; }
+  };
+  const mysqlDatabase = config.mysql ? create('mysql', () => mysqlService(config.mysql!)) : null;
+  const postgresDatabase = config.postgres ? create('postgres', () => postgresService(config.postgres!)) : null;
+  const sqlite = config.sqlite ? create('sqlite', () => new SqliteRegistry(config.sqlite!, {
+    resourcePath: (name) => typeof GetResourcePath === 'function' ? GetResourcePath(name) || null : null,
+    ...(typeof GetResourceState === 'function' ? { resourceState: (name: string) => GetResourceState(name) } : {}),
+    onLifecycle: (owner, event, status) => {
+      if (typeof emit === 'function') emit(`qbxsql:sqlite:${event}`, { ...status, resource: owner });
+    },
+  })) : null;
   const postgresExtensions = postgresDatabase
     ? new PostgresExtensionRegistry(postgresDatabase)
     : null;
   const mysqlSchemaDatabase =
     config.mysql?.schemaConnectionString
-      ? mysqlService({ ...config.mysql, connectionString: config.mysql.schemaConnectionString })
+      ? create('mysql', () => mysqlService({ ...config.mysql!, connectionString: config.mysql!.schemaConnectionString! }))
       : mysqlDatabase;
   const postgresSchemaDatabase =
     config.postgres?.schemaConnectionString
-      ? postgresService({
-          ...config.postgres,
-          connectionString: config.postgres.schemaConnectionString,
-        })
+      ? create('postgres', () => postgresService({
+          ...config.postgres!,
+          connectionString: config.postgres!.schemaConnectionString!,
+        }))
       : postgresDatabase;
 
   return {
@@ -95,7 +110,9 @@ function createRuntime(): Runtime {
               : {}),
           })
         : null,
-    primaryDatabase: (mysqlDatabase ?? postgresDatabase)!,
+    primaryDatabase: mysqlDatabase ?? postgresDatabase,
+    sqlite,
+    errors,
   };
 }
 
@@ -115,9 +132,11 @@ const mysqlSchemas = runtime?.mysqlSchemas ?? null;
 const postgresSchemaDatabase = runtime?.postgresSchemaDatabase ?? null;
 const postgresSchemas = runtime?.postgresSchemas ?? null;
 const primaryDatabase = runtime?.primaryDatabase ?? null;
+const sqlite = runtime?.sqlite ?? null;
 
-function statusFor(dialect?: string): DatabaseStatus | null {
+function statusFor(dialect?: string): unknown {
   const normalized = dialect?.trim().toLowerCase();
+  if (normalized === 'sqlite') return sqlite?.statuses() ?? null;
   if (normalized === 'postgres' || normalized === 'postgresql') {
     const status = postgresDatabase?.getStatus();
     return status && postgresExtensions
@@ -130,10 +149,11 @@ function statusFor(dialect?: string): DatabaseStatus | null {
   return primaryDatabase?.getStatus() ?? null;
 }
 
-function allStatuses(): { mysql: DatabaseStatus | null; postgresql: DatabaseStatus | null } {
+function allStatuses() {
   return {
     mysql: mysqlDatabase?.getStatus() ?? null,
     postgresql: statusFor('postgresql'),
+    sqlite: sqlite?.statuses() ?? null,
   };
 }
 
@@ -152,11 +172,10 @@ function isConcreteOxmysqlInstalled(): boolean {
 }
 
 function isQbxsqlCompatibilityBridge(): boolean {
-  return (
-    isConcreteOxmysqlInstalled() &&
-    typeof GetResourceMetadata === 'function' &&
-    GetResourceMetadata('oxmysql', 'qbxsql_bridge', 0) === 'true'
-  );
+  if (!isConcreteOxmysqlInstalled() || typeof GetResourceMetadata !== 'function') return false;
+  // Enhanced normalizes the manifest's explicit 'true' marker to '1'.
+  const marker = GetResourceMetadata('oxmysql', 'qbxsql_bridge', 0);
+  return marker === 'true' || marker === '1';
 }
 
 function isConcreteOxmysqlActive(): boolean {
@@ -227,29 +246,41 @@ if (isConcreteOxmysqlActive()) {
       }
     : undefined;
   if (startupReason) console.error(`^1[${resourceName}] ${startupReason.message}^0`);
+  const backendReason = (name: keyof Runtime['errors']) => {
+    const error = runtime?.errors[name];
+    if (!error) return startupReason;
+    const reason = { code: 'QBXSQL_STARTUP_FAILED', message: `${name} failed to start: ${error instanceof Error ? error.message : String(error)}` };
+    console.error(`^1[${resourceName}] ${reason.message}^0`);
+    return reason;
+  };
+  const mysqlReason = backendReason('mysql');
+  const postgresReason = backendReason('postgres');
+  const sqliteReason = backendReason('sqlite');
 
   const compatibilityOptions = {
     legacyProviders: true,
     oxmysqlProvider: !isQbxsqlCompatibilityBridge(),
     getStatus: statusFor,
     getStatuses: allStatuses,
-    ...(startupReason ? { unavailableReason: startupReason } : {}),
+    ...(mysqlReason ? { unavailableReason: mysqlReason } : {}),
   };
   if (mysqlDatabase) {
     registerCompatibilityExports(mysqlDatabase, undefined, compatibilityOptions);
-    registerSchemaExports(mysqlSchemas!);
   } else {
     registerMySqlUnavailableExports(undefined, compatibilityOptions);
-    registerSchemaUnavailableExports(undefined, startupReason);
   }
+  if (mysqlSchemas) registerSchemaExports(mysqlSchemas);
+  else registerSchemaUnavailableExports(undefined, mysqlReason);
 
   if (postgresDatabase) {
     registerPostgresExports(postgresDatabase);
-    registerPostgresSchemaExports(postgresSchemas!);
   } else {
-    registerPostgresUnavailableExports(undefined, startupReason);
-    registerPostgresSchemaUnavailableExports(undefined, startupReason);
+    registerPostgresUnavailableExports(undefined, postgresReason);
   }
+  if (postgresSchemas) registerPostgresSchemaExports(postgresSchemas);
+  else registerPostgresSchemaUnavailableExports(undefined, postgresReason);
+  if (sqlite) registerSqliteExports(sqlite);
+  else registerSqliteUnavailableExports(undefined, sqliteReason);
 
   for (const service of [mysqlDatabase, postgresDatabase]) {
     if (!service) continue;
@@ -319,7 +350,11 @@ if (isConcreteOxmysqlActive()) {
 }
 
 if (typeof on === 'function') {
+  // onResourceStarting runs before the consumer's startup scripts. The later
+  // onResourceStart event is too late for top-level SQLite.ready/Schema calls.
+  on('onResourceStarting', (startingResource: string) => sqlite?.startResource(startingResource));
   on('onResourceStart', (startedResource: string) => {
+    sqlite?.startResource(startedResource);
     if (
       startedResource !== 'oxmysql' ||
       !isConcreteOxmysqlInstalled() ||
@@ -332,8 +367,11 @@ if (typeof on === 'function') {
   });
 
   on('onResourceStop', (stoppedResource: string) => {
+    if (stoppedResource !== resourceName) {
+      void sqlite?.closeResource(stoppedResource).catch((error: unknown) => console.error('[qbxsql] SQLite shutdown failed', error));
+    }
     if (stoppedResource === resourceName) {
-      if (connectorStarted) void Promise.all(services.map((service) => service.close()));
+      if (connectorStarted) void Promise.allSettled([...services.map((service) => service.close()), ...(sqlite ? [sqlite.close()] : [])]);
       if (isConcreteOxmysqlInstalled() && !isQbxsqlCompatibilityBridge()) {
         reportOxmysqlConflict();
       }
@@ -366,4 +404,5 @@ export {
   postgresSchemas,
   schemaDatabase,
   schemas,
+  sqlite,
 };

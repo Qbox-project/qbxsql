@@ -13,7 +13,7 @@ const replace = process.argv.includes('--replace');
 
 if (!resourcesArgument) {
   throw new Error(
-    'Usage: bun run install:dev -- --resources <FXServer resources directory> [--copy] [--replace]',
+    'Usage: bun run install:dev -- --resources <FXServer resources directory> [--copy] [--replace] [--sqlite]',
   );
 }
 
@@ -72,6 +72,22 @@ for (const resource of ['qbxsql']) {
   } else {
     await symlink(source, target, process.platform === 'win32' ? 'junction' : 'dir');
     console.log(`[qbxsql] linked ${target} -> ${source}`);
+  }
+}
+
+if (process.argv.includes('--sqlite')) {
+  // Persistent data must never point into release/, which is recreated by builds.
+  const target = path.join(resourcesRoot, 'qbxsql_data');
+  const existing = await lstat(target).catch((error) => {
+    if (error?.code === 'ENOENT') return null;
+    throw error;
+  });
+  if (existing) {
+    if (!existing.isDirectory() || existing.isSymbolicLink()) throw new Error('qbxsql_data must be a real persistent directory.');
+    console.log('[qbxsql] preserved existing qbxsql_data storage.');
+  } else {
+    await cp(path.join(releaseRoot, 'qbxsql', 'storage', 'qbxsql_data'), target, { recursive: true, errorOnExist: true, force: false });
+    console.log('[qbxsql] installed persistent qbxsql_data; configure SQLite permissions before starting.');
   }
 }
 

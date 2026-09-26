@@ -12,6 +12,23 @@ afterEach(() => {
 });
 
 describe('connector configuration', () => {
+  test('supports SQLite-only and concurrent three-backend configuration', () => {
+    convars({ qbxsql_sqlite_connection_string: 'sqlite:@qbxsql_data/{resource}/main.sqlite' });
+    expect(loadConfig()).toMatchObject({ sqlite: { workerCount: 2, maxDatabases: 128, busyTimeout: 5_000, synchronous: 'FULL', connectionLimit: 1, transactionIsolationLevel: 'SERIALIZABLE' } });
+    expect(loadConfig().mysql).toBeUndefined();
+    expect(loadConfig().postgres).toBeUndefined();
+    convars({
+      mysql_connection_string: 'mysql://root@localhost/qbox',
+      qbxsql_postgres_connection_string: 'postgresql://postgres@localhost/qbox',
+      qbxsql_sqlite_connection_string: 'sqlite:resource:data/main.sqlite',
+      qbxsql_sqlite_workers: '3', qbxsql_sqlite_max_databases: '25',
+      qbxsql_sqlite_busy_timeout: '200', qbxsql_sqlite_durable: 'false',
+    });
+    const config = loadConfig();
+    expect(config.mysql).toBeDefined();
+    expect(config.postgres).toBeDefined();
+    expect(config.sqlite).toMatchObject({ workerCount: 3, maxDatabases: 25, busyTimeout: 200, synchronous: 'NORMAL' });
+  });
   test('uses production lifecycle defaults', () => {
     convars({ mysql_connection_string: 'mysql://root@127.0.0.1/qbxsql' });
     const config = loadConfig();

@@ -38,9 +38,17 @@ export interface PostgresSqlConfig extends QbxSqlConfig {
   parseVectorResults?: boolean;
 }
 
+export interface SqliteSqlConfig extends QbxSqlConfig {
+  workerCount: number;
+  maxDatabases: number;
+  busyTimeout: number;
+  synchronous: 'FULL' | 'NORMAL';
+}
+
 export interface QbxSqlRuntimeConfig {
   mysql?: QbxSqlConfig;
   postgres?: PostgresSqlConfig;
+  sqlite?: SqliteSqlConfig;
   schemaMode: SchemaMode;
   schemaAllowBlocking: boolean;
 }
@@ -151,7 +159,7 @@ function isolationOption(): TransactionIsolationLevel {
 }
 
 interface DatabaseConfigOptions {
-  dialect: 'mysql' | 'postgresql';
+  dialect: 'mysql' | 'postgresql' | 'sqlite';
   connectionString: string;
   schemaConnectionString?: string;
   mode: SchemaMode;
@@ -160,7 +168,7 @@ interface DatabaseConfigOptions {
 
 function databaseConfig(options: DatabaseConfigOptions): QbxSqlConfig {
   const prefix =
-    options.dialect === 'mysql' ? 'qbxsql_mysql_' : 'qbxsql_postgres_';
+    `qbxsql_${options.dialect === 'postgresql' ? 'postgres' : options.dialect}_`;
   const connectionLimit = integerOption(
     [`${prefix}connection_limit`, 'qbxsql_connection_limit'],
     10,
@@ -237,15 +245,16 @@ export function loadConfig(): QbxSqlRuntimeConfig {
   const mode = schemaMode();
   const allowBlocking = booleanConvar('qbxsql_schema_allow_blocking', false);
   const postgresConnectionString = readOptionalConvar('qbxsql_postgres_connection_string');
+  const sqliteConnectionString = readOptionalConvar('qbxsql_sqlite_connection_string');
   const mysqlConnectionString = firstConvar(
     'qbxsql_mysql_connection_string',
     'qbxsql_connection_string',
     'mysql_connection_string',
   );
 
-  if (!mysqlConnectionString && !postgresConnectionString) {
+  if (!mysqlConnectionString && !postgresConnectionString && !sqliteConnectionString) {
     throw new Error(
-      '[qbxsql] No database configured. Set mysql_connection_string, qbxsql_mysql_connection_string, or qbxsql_postgres_connection_string.',
+      '[qbxsql] No database configured. Set mysql_connection_string, qbxsql_mysql_connection_string, qbxsql_postgres_connection_string, or qbxsql_sqlite_connection_string.',
     );
   }
 
@@ -260,6 +269,17 @@ export function loadConfig(): QbxSqlRuntimeConfig {
   return {
     schemaMode: mode,
     schemaAllowBlocking: allowBlocking,
+    ...(sqliteConnectionString ? {
+      sqlite: {
+        ...databaseConfig({ dialect: 'sqlite', connectionString: sqliteConnectionString, mode, allowBlocking }),
+        connectionLimit: 1,
+        transactionIsolationLevel: 'SERIALIZABLE' as const,
+        workerCount: Math.min(integerOption(['qbxsql_sqlite_workers'], 2, 1).value, 16),
+        maxDatabases: integerOption(['qbxsql_sqlite_max_databases'], 128, 1).value,
+        busyTimeout: integerOption(['qbxsql_sqlite_busy_timeout'], 5_000, 0).value,
+        synchronous: booleanConvar('qbxsql_sqlite_durable', true) ? 'FULL' as const : 'NORMAL' as const,
+      },
+    } : {}),
     ...(mysqlConnectionString
       ? {
           mysql: databaseConfig({

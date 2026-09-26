@@ -45,7 +45,7 @@ export interface PoolStatus {
 }
 
 export interface DatabaseDriver {
-  readonly dialect: 'mysql' | 'postgresql';
+  readonly dialect: 'mysql' | 'postgresql' | 'sqlite';
   readonly databaseName: string | null;
   readonly serverVersion: string | null;
   readonly ready: boolean;

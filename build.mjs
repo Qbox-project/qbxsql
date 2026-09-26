@@ -23,10 +23,17 @@ const options = {
   }],
 };
 
+const workerOptions = {
+  ...options,
+  entryPoints: ['src/sqlite/worker.ts'],
+  outfile: 'dist/sqlite-worker.cjs',
+  plugins: [],
+};
+
 if (watch) {
-  const buildContext = await context(options);
-  await buildContext.watch();
+  const contexts = await Promise.all([context(options), context(workerOptions)]);
+  await Promise.all(contexts.map((buildContext) => buildContext.watch()));
   console.log('[qbxsql] watching for changes');
 } else {
-  await build(options);
+  await Promise.all([build(options), build(workerOptions)]);
 }

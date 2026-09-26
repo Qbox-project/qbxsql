@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   test:
-    name: Tests, build, MariaDB 11.4, and PostgreSQL 16
+    name: Tests, build, MariaDB 11.4, PostgreSQL 16, and SQLite
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -53,7 +53,7 @@ jobs:
         with:
           paths: fxmanifest.lua lib examples tests/fxserver tests/load
           capture: junit.xml
-          args: '-t --globals Postgres QBXSQL MySQL.startTransaction --formatter JUnit'
+          args: '-t --globals Postgres SQLite QBXSQL MySQL.startTransaction --formatter JUnit'
           extra_libs: ox_lib+mysql+qblocales+qbox+qbox_playerdata+qbox_lib
           fail_on_warnings: true
       - uses: actions/setup-node@v4

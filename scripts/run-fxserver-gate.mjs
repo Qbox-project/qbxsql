@@ -1,4 +1,4 @@
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, open, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -192,6 +192,11 @@ try {
     '',
   );
   await writeFile(qbxsqlManifest, bridgeManifest);
+  await cp(
+    path.join(repositoryRoot, 'storage', 'qbxsql_data'),
+    path.join(resources, 'qbxsql_data'),
+    { recursive: true },
+  );
   const installFixtures = async () => {
     await cp(
       path.join(repositoryRoot, 'tests', 'fxserver', 'oxmysql_bridge'),
@@ -202,6 +207,8 @@ try {
       'qbxsql_runtime_test',
       'mysql_async_import_test',
       'qbxsql_restart_probe',
+      'qbxsql_sqlite_peer',
+      'qbxsql_sqlite_test',
     ]) {
       await cp(
         path.join(repositoryRoot, 'tests', 'fxserver', fixture),
@@ -221,8 +228,13 @@ try {
     `endpoint_add_udp "127.0.0.1:${port}"`,
     `set mysql_connection_string "${configValue(connectionString, 'the MySQL connection string')}"`,
     `set qbxsql_postgres_connection_string "${configValue(postgresConnectionString, 'the PostgreSQL connection string')}"`,
+    'set qbxsql_sqlite_connection_string "sqlite:@qbxsql_data/{resource}/main.sqlite"',
+    'add_unsafe_worker_permission "qbxsql"',
+    'add_filesystem_permission qbxsql write qbxsql_data',
     'set qbxsql_connection_wait_timeout 30000',
     'set qbxsql_schema_mode auto',
+    'set qbxsql_schema_allow_blocking true',
+    'ensure qbxsql_data',
     'ensure qbxsql',
     ...(flavor === 'enhanced'
       ? []
@@ -231,6 +243,8 @@ try {
           'ensure mysql_async_import_test',
           'ensure qbxsql_runtime_test',
           'ensure qbxsql_restart_probe',
+          'ensure qbxsql_sqlite_peer',
+          'ensure qbxsql_sqlite_test',
         ]),
   ].join('\n');
   await writeFile(path.join(temporaryRoot, 'server.cfg'), `${config}\n`, { mode: 0o600 });
@@ -252,6 +266,7 @@ try {
     let enhancedFixturesStarted = false;
     let restartProbeStarted = false;
     let restartCommandsSent = false;
+    let sqliteRestartSent = false;
     const consume = (chunk, safeWriter) => {
       const text = chunk.toString();
       output += text;
@@ -265,7 +280,7 @@ try {
         void installFixtures()
           .then(() => {
             server.stdin.write(
-              'refresh\nensure oxmysql\nensure mysql_async_import_test\nensure qbxsql_runtime_test\nensure qbxsql_restart_probe\n',
+              'refresh\nensure oxmysql\nensure mysql_async_import_test\nensure qbxsql_runtime_test\nensure qbxsql_restart_probe\nensure qbxsql_sqlite_peer\nensure qbxsql_sqlite_test\n',
             );
           })
           .catch(reject);
@@ -278,9 +293,22 @@ try {
         clearTimeout(timer);
         reject(new Error('The qbxsql resource restart probe reported a failure.'));
       }
+      if (output.includes('QBXSQL_SQLITE_TEST_FAIL')) {
+        clearTimeout(timer);
+        reject(new Error('The qbxsql SQLite fixture reported a failure.'));
+      }
+      if (
+        output.includes('QBXSQL_SQLITE_TEST_INITIAL_PASS') &&
+        output.includes('QBXSQL_SQLITE_PEER_PASS') &&
+        !sqliteRestartSent
+      ) {
+        sqliteRestartSent = true;
+        server.stdin.write('restart qbxsql_sqlite_test\n');
+      }
       if (
         output.includes('QBXSQL_RUNTIME_TEST_PASS') &&
         output.includes('QBXSQL_MYSQL_ASYNC_IMPORT_PASS') &&
+        output.includes('QBXSQL_SQLITE_TEST_PASS') &&
         !restartProbeStarted
       ) {
         restartProbeStarted = true;
@@ -293,6 +321,7 @@ try {
       if (
         output.includes('QBXSQL_RUNTIME_TEST_PASS') &&
         output.includes('QBXSQL_MYSQL_ASYNC_IMPORT_PASS') &&
+        output.includes('QBXSQL_SQLITE_TEST_PASS') &&
         output.includes('QBXSQL_RESOURCE_RESTART_PASS')
       ) {
         clearTimeout(timer);
@@ -311,6 +340,7 @@ try {
       if (
         !output.includes('QBXSQL_RUNTIME_TEST_PASS') ||
         !output.includes('QBXSQL_MYSQL_ASYNC_IMPORT_PASS') ||
+        !output.includes('QBXSQL_SQLITE_TEST_PASS') ||
         !output.includes('QBXSQL_RESOURCE_RESTART_PASS')
       ) {
         clearTimeout(timer);
@@ -329,6 +359,25 @@ try {
     await closeServer(server);
     safeStdout.flush();
     safeStderr.flush();
+  }
+
+  const ownerData = path.join(resources, 'qbxsql_data', 'qbxsql_sqlite_test');
+  const peerData = path.join(resources, 'qbxsql_data', 'qbxsql_sqlite_peer');
+  const backupNames = (await readdir(ownerData)).filter((name) => /^main\.backup-.*\.sqlite$/.test(name));
+  if (backupNames.length !== 1) throw new Error('SQLite fixture did not create exactly one backup.');
+  for (const filename of [
+    path.join(ownerData, 'main.sqlite'),
+    path.join(peerData, 'main.sqlite'),
+    path.join(ownerData, backupNames[0]),
+  ]) {
+    const file = await open(filename, 'r');
+    try {
+      const header = Buffer.alloc(16);
+      await file.read(header, 0, header.length, 0);
+      if (header.toString('binary') !== 'SQLite format 3\0') throw new Error('SQLite fixture produced an invalid database file.');
+    } finally {
+      await file.close();
+    }
   }
 
   await runConflictGate();

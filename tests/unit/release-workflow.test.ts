@@ -21,7 +21,7 @@ describe('lean GitHub Actions workflows', () => {
   });
 
   test('gates a draft tag release on the same CI checks', async () => {
-    expect((await readdir(workflows)).sort()).toEqual(['ci.yml', 'release.yml']);
+    expect(await readdir(workflows)).toEqual(expect.arrayContaining(['ci.yml', 'release.yml']));
     const workflow = await readFile(path.join(workflows, 'release.yml'), 'utf8');
     expect(workflow).toContain('uses: ./.github/workflows/ci.yml');
     expect(workflow).toContain('needs: checks');

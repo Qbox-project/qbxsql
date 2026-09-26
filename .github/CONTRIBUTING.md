@@ -42,7 +42,9 @@ src/
   index.ts            entry point: config, lane wiring, exports, console commands
   config.ts           convar parsing and validation
   core/               connection pools, lifecycle, queueing, parameter/result handling
-  drivers/            mysql2 and pg drivers
+  drivers/            mysql2, pg and worker-backed native SQLite drivers
+  sqlite/             resource storage, registry and worker pool
+  sqlite-schema/      native SQLite schema manager and migration journal
   api/                CFX-facing exports: oxmysql compat, Postgres facade, schema APIs
   schema/             MySQL/MariaDB schema manager (planner, introspection, SQL, journal)
   postgres-schema/    PostgreSQL schema manager
@@ -51,7 +53,7 @@ dist/                 built server bundle, committed and verified by CI
 tests/
   unit/               no database required
   contract/           oxmysql 2.14.1 behavior fixtures
-  integration/        run against live MariaDB and PostgreSQL
+  integration/        live MariaDB/PostgreSQL and real Node SQLite fixtures
   fxserver/           resources used by the packaged FXServer gate
   load/               benchmark workload resource
 scripts/              build, release, gate, and benchmark tooling
@@ -89,10 +91,19 @@ bun run test:integration
 The suite creates and drops its own scratch databases. CI runs it on every
 push with the same images.
 
+SQLite integration tests compile fixtures and the production worker with
+esbuild, then run them in Node subprocesses. They do not substitute Bun's
+SQLite implementation. Run only SQLite tests with
+`bun test tests/integration/sqlite-*.test.ts` (expand the glob in shells that
+do not do so). `QBXSQL_NODE_BINARY` can select a particular Node 22 executable.
+No database server is needed for those tests. Temporary database files and
+bundles are removed after the child processes finish.
+
 ## FXServer gate
 
 With Docker available, the packaged resource can be tested on the pinned
-official stock-Linux FXServer artifact:
+official stock-Linux FXServer artifact (build `35245`, including SQLite worker
+support and runtime-verified resource ownership):
 
 ```sh
 bun run cfx-key:save     # once; prompts for a CFX license key, stored gitignored
@@ -102,8 +113,9 @@ bun run test:fxserver
 This rebuilds the release, downloads and verifies the server artifact once
 (cached under `.cache/`), starts disposable MariaDB and PostgreSQL
 containers, boots a real FXServer with the packaged resource plus the
-fixtures in `tests/fxserver/` (runtime behavior, resource restart, oxmysql
-conflict handling, mysql-async imports), and cleans everything up. The key is
+fixtures in `tests/fxserver/` (runtime behavior, per-resource SQLite files,
+schema migrations, transactions, backups, persistence across resource restarts,
+oxmysql conflict handling, mysql-async imports), and cleans everything up. The key is
 kept out of process arguments and logs; see [SECURITY.md](SECURITY.md).
 
 FXServer execution stays local because it needs each contributor's own CFX

@@ -82,7 +82,8 @@ describe('qbxsql compatibility metadata and providers', () => {
     const loader = await fixture('tests/fxserver/oxmysql_bridge/lib/MySQL.lua');
     const runner = await fixture('scripts/run-fxserver-gate.mjs');
 
-    expect(core).toContain("GetResourceMetadata('oxmysql', 'qbxsql_bridge', 0) === 'true'");
+    expect(core).toContain("GetResourceMetadata('oxmysql', 'qbxsql_bridge', 0)");
+    expect(core).toContain("marker === 'true' || marker === '1'");
     expect(core).toContain('oxmysqlProvider: !isQbxsqlCompatibilityBridge()');
     expect(core).toContain("StartResource('oxmysql')");
     expect(manifest).toContain("qbxsql_bridge 'true'");

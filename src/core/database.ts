@@ -18,7 +18,7 @@ export type LifecycleEvent = 'ready' | 'disconnected' | 'reconnected';
 export interface DatabaseStatus {
   state: ConnectionState;
   dialect: DatabaseDriver['dialect'];
-  databaseFamily: 'MariaDB' | 'MySQL' | 'PostgreSQL' | 'unknown';
+  databaseFamily: 'MariaDB' | 'MySQL' | 'PostgreSQL' | 'SQLite' | 'unknown';
   databaseVersion: string | null;
   databaseName: string | null;
   pool: PoolStatus;
@@ -152,6 +152,8 @@ export class DatabaseService {
     const memory = process.memoryUsage();
     const databaseFamily = this.driver.dialect === 'postgresql'
       ? 'PostgreSQL'
+      : this.driver.dialect === 'sqlite'
+      ? 'SQLite'
       : !serverVersion
       ? 'unknown'
       : /mariadb/i.test(serverVersion)
@@ -403,7 +405,7 @@ export class DatabaseService {
             )
           ).rows;
         } catch (error) {
-          if (this.driver.dialect === 'postgresql') throw error;
+          if (this.driver.dialect !== 'mysql') throw error;
           const reason = error instanceof Error ? error.message : String(error);
           throw new Error(`Query: ${statement}\n${JSON.stringify(values)}\n${reason}`);
         }

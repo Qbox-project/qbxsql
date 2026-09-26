@@ -110,9 +110,10 @@ CI runs every push against MariaDB 11.4 and PostgreSQL 16 (with pgvector).
 MariaDB 10.11/11.8 and MySQL 8.0/8.4 are supported lines that get re-tested
 locally when serialization, introspection, or DDL behavior changes.
 
-The minimum FXServer artifact is build `12913`. The packaged resource is
-additionally tested on a pinned stock-Linux
-artifact through the local containerized gate (see
+The minimum FXServer artifact for MySQL/PostgreSQL is build `12913`.
+Resource-owned SQLite requires newer runtime features; stock Linux build
+`35245` is its verified baseline. The packaged resource is tested on that
+pinned stock-Linux artifact through the local containerized gate (see
 [contributor guide](https://github.com/Qbox-project/qbxsql/blob/main/.github/CONTRIBUTING.md)).
 
 On PostgreSQL, `BIGINT` and `NUMERIC` stay strings to avoid JavaScript

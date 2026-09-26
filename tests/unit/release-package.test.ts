@@ -11,9 +11,12 @@ describe('public release package', () => {
     expect(core).not.toContain('package.json');
     expect(core.some((file) => /^(src|tests|scripts|\.github)\//.test(file))).toBe(false);
     expect(core.filter((file) => file.startsWith('docs/'))).toEqual([
-      'docs/compatibility.md', 'docs/operations.md', 'docs/postgresql.md', 'docs/schemas.md',
+      'docs/compatibility.md', 'docs/operations.md', 'docs/postgresql.md', 'docs/schemas.md', 'docs/sqlite.md',
     ]);
     expect(core).toContain('dist/THIRD_PARTY_NOTICES.txt');
+    expect(core).toContain('dist/sqlite-worker.cjs');
+    expect(core).toContain('lib/SQLite.lua');
+    expect(core).toContain('storage/qbxsql_data/fxmanifest.lua');
     const files = new Map(await Promise.all(core.map(async (file) =>
       [file, await readFile(path.join(root, file))] as const,
     )));

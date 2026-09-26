@@ -383,10 +383,10 @@ var require_lib = __commonJS({
       return `\`${identifier.replace(regex.backtick, "``").replace(regex.dot, "`.`")}\``;
     }, "escapeId");
     exports2.escapeId = escapeId;
-    var objectToValues = /* @__PURE__ */ __name((object, timezone) => {
+    var objectToValues = /* @__PURE__ */ __name((object2, timezone) => {
       let sql = "";
-      if (object instanceof Map) {
-        for (const [key, value] of object) {
+      if (object2 instanceof Map) {
+        for (const [key, value] of object2) {
           if (typeof value === "function")
             continue;
           if (sql.length > 0)
@@ -397,10 +397,10 @@ var require_lib = __commonJS({
         }
         return sql;
       }
-      for (const key in object) {
-        if (!hasOwnProperty.call(object, key))
+      for (const key in object2) {
+        if (!hasOwnProperty.call(object2, key))
           continue;
-        const value = object[key];
+        const value = object2[key];
         if (typeof value === "function")
           continue;
         if (sql.length > 0)
@@ -1450,23 +1450,23 @@ var require_lib3 = __commonJS({
       const valList = new Array(max).fill(void 0);
       const next = new Array(max).fill(0);
       const prev = new Array(max).fill(0);
-      const linkTail = /* @__PURE__ */ __name((index) => {
-        next[tail] = index;
-        prev[index] = tail;
-        next[index] = 0;
-        tail = index;
+      const linkTail = /* @__PURE__ */ __name((index2) => {
+        next[tail] = index2;
+        prev[index2] = tail;
+        next[index2] = 0;
+        tail = index2;
       }, "linkTail");
-      const moveToTail = /* @__PURE__ */ __name((index) => {
-        if (index === tail)
+      const moveToTail = /* @__PURE__ */ __name((index2) => {
+        if (index2 === tail)
           return;
-        const nextIndex = next[index];
-        const prevIndex = prev[index];
-        if (index === head)
+        const nextIndex = next[index2];
+        const prevIndex = prev[index2];
+        if (index2 === head)
           head = nextIndex;
         else
           next[prevIndex] = nextIndex;
         prev[nextIndex] = prevIndex;
-        linkTail(index);
+        linkTail(index2);
       }, "moveToTail");
       const _shrink = /* @__PURE__ */ __name((newMax) => {
         let current = tail;
@@ -1518,45 +1518,45 @@ var require_lib3 = __commonJS({
         set(key, value) {
           if (key === void 0)
             return;
-          let index = keyMap.get(key);
-          if (index === void 0) {
+          let index2 = keyMap.get(key);
+          if (index2 === void 0) {
             if (size === max) {
-              index = head;
-              const evictKey = keyList[index];
-              onEviction === null || onEviction === void 0 ? void 0 : onEviction(evictKey, valList[index]);
+              index2 = head;
+              const evictKey = keyList[index2];
+              onEviction === null || onEviction === void 0 ? void 0 : onEviction(evictKey, valList[index2]);
               keyMap.delete(evictKey);
-              head = next[index];
+              head = next[index2];
               prev[head] = 0;
             } else {
-              index = free.length > 0 ? free.pop() : size;
+              index2 = free.length > 0 ? free.pop() : size;
               size++;
             }
-            keyMap.set(key, index);
-            keyList[index] = key;
-            valList[index] = value;
+            keyMap.set(key, index2);
+            keyList[index2] = key;
+            valList[index2] = value;
             if (size === 1)
-              head = tail = index;
+              head = tail = index2;
             else
-              linkTail(index);
+              linkTail(index2);
           } else {
-            onEviction === null || onEviction === void 0 ? void 0 : onEviction(key, valList[index]);
-            valList[index] = value;
-            moveToTail(index);
+            onEviction === null || onEviction === void 0 ? void 0 : onEviction(key, valList[index2]);
+            valList[index2] = value;
+            moveToTail(index2);
           }
         },
         /** Retrieves the value for a given key and moves the key to the most recent position. */
         get(key) {
-          const index = keyMap.get(key);
-          if (index === void 0)
+          const index2 = keyMap.get(key);
+          if (index2 === void 0)
             return;
-          if (index !== tail)
-            moveToTail(index);
-          return valList[index];
+          if (index2 !== tail)
+            moveToTail(index2);
+          return valList[index2];
         },
         /** Retrieves the value for a given key without changing its position. */
         peek: /* @__PURE__ */ __name((key) => {
-          const index = keyMap.get(key);
-          return index !== void 0 ? valList[index] : void 0;
+          const index2 = keyMap.get(key);
+          return index2 !== void 0 ? valList[index2] : void 0;
         }, "peek"),
         /** Checks if a key exists in the cache. */
         has: /* @__PURE__ */ __name((key) => keyMap.has(key), "has"),
@@ -1596,21 +1596,21 @@ var require_lib3 = __commonJS({
         }, "forEach"),
         /** Deletes a key-value pair from the cache. */
         delete(key) {
-          const index = keyMap.get(key);
-          if (index === void 0)
+          const index2 = keyMap.get(key);
+          if (index2 === void 0)
             return false;
-          onEviction === null || onEviction === void 0 ? void 0 : onEviction(key, valList[index]);
+          onEviction === null || onEviction === void 0 ? void 0 : onEviction(key, valList[index2]);
           keyMap.delete(key);
-          free.push(index);
-          keyList[index] = void 0;
-          valList[index] = void 0;
-          const prevIndex = prev[index];
-          const nextIndex = next[index];
-          if (index === head)
+          free.push(index2);
+          keyList[index2] = void 0;
+          valList[index2] = void 0;
+          const prevIndex = prev[index2];
+          const nextIndex = next[index2];
+          if (index2 === head)
             head = nextIndex;
           else
             next[prevIndex] = nextIndex;
-          if (index === tail)
+          if (index2 === tail)
             tail = prevIndex;
           else
             prev[nextIndex] = prevIndex;
@@ -1690,7 +1690,7 @@ var require_parser_cache = __commonJS({
     var parserCache = createLRU({
       max: 15e3
     });
-    function keyFromFields(type, fields, options, config) {
+    function keyFromFields(type, fields2, options, config) {
       const res = [
         type,
         typeof options.nestTables,
@@ -1704,8 +1704,8 @@ var require_parser_cache = __commonJS({
         options.dateStrings,
         Boolean(config.jsonStrings)
       ];
-      for (let i = 0; i < fields.length; ++i) {
-        const field = fields[i];
+      for (let i = 0; i < fields2.length; ++i) {
+        const field = fields2[i];
         res.push([
           field.name,
           field.columnType,
@@ -1721,13 +1721,13 @@ var require_parser_cache = __commonJS({
       return JSON.stringify(res, null, 0);
     }
     __name(keyFromFields, "keyFromFields");
-    function getParser(type, fields, options, config, compiler) {
-      const key = keyFromFields(type, fields, options, config);
+    function getParser(type, fields2, options, config, compiler) {
+      const key = keyFromFields(type, fields2, options, config);
       let parser = parserCache.get(key);
       if (parser) {
         return parser;
       }
-      parser = compiler(fields, options, config);
+      parser = compiler(fields2, options, config);
       parserCache.set(key, parser);
       return parser;
     }
@@ -1766,8 +1766,8 @@ var require_denque = __commonJS({
       }
     }
     __name(Denque, "Denque");
-    Denque.prototype.peekAt = /* @__PURE__ */ __name(function peekAt(index) {
-      var i = index;
+    Denque.prototype.peekAt = /* @__PURE__ */ __name(function peekAt(index2) {
+      var i = index2;
       if (i !== (i | 0)) {
         return void 0;
       }
@@ -1843,8 +1843,8 @@ var require_denque = __commonJS({
       if (this._head < 2 && tail > 1e4 && tail <= len >>> 2) this._shrinkArray();
       return item;
     }, "pop");
-    Denque.prototype.removeOne = /* @__PURE__ */ __name(function removeOne(index) {
-      var i = index;
+    Denque.prototype.removeOne = /* @__PURE__ */ __name(function removeOne(index2) {
+      var i = index2;
       if (i !== (i | 0)) {
         return void 0;
       }
@@ -1856,14 +1856,14 @@ var require_denque = __commonJS({
       i = this._head + i & this._capacityMask;
       var item = this._list[i];
       var k;
-      if (index < size / 2) {
-        for (k = index; k > 0; k--) {
+      if (index2 < size / 2) {
+        for (k = index2; k > 0; k--) {
           this._list[i] = this._list[i = i - 1 + len & this._capacityMask];
         }
         this._list[i] = void 0;
         this._head = this._head + 1 + len & this._capacityMask;
       } else {
-        for (k = size - 1 - index; k > 0; k--) {
+        for (k = size - 1 - index2; k > 0; k--) {
           this._list[i] = this._list[i = i + 1 + len & this._capacityMask];
         }
         this._list[i] = void 0;
@@ -1871,8 +1871,8 @@ var require_denque = __commonJS({
       }
       return item;
     }, "removeOne");
-    Denque.prototype.remove = /* @__PURE__ */ __name(function remove(index, count) {
-      var i = index;
+    Denque.prototype.remove = /* @__PURE__ */ __name(function remove(index2, count) {
+      var i = index2;
       var removed;
       var del_count = count;
       if (i !== (i | 0)) {
@@ -1900,14 +1900,14 @@ var require_denque = __commonJS({
         removed[k] = this._list[this._head + i + k & this._capacityMask];
       }
       i = this._head + i & this._capacityMask;
-      if (index + count === size) {
+      if (index2 + count === size) {
         this._tail = this._tail - count + len & this._capacityMask;
         for (k = count; k > 0; k--) {
           this._list[i = i + 1 + len & this._capacityMask] = void 0;
         }
         return removed;
       }
-      if (index === 0) {
+      if (index2 === 0) {
         this._head = this._head + count + len & this._capacityMask;
         for (k = count - 1; k > 0; k--) {
           this._list[i = i + 1 + len & this._capacityMask] = void 0;
@@ -1915,8 +1915,8 @@ var require_denque = __commonJS({
         return removed;
       }
       if (i < size / 2) {
-        this._head = this._head + index + count + len & this._capacityMask;
-        for (k = index; k > 0; k--) {
+        this._head = this._head + index2 + count + len & this._capacityMask;
+        for (k = index2; k > 0; k--) {
           this.unshift(this._list[i = i - 1 + len & this._capacityMask]);
         }
         i = this._head - 1 + len & this._capacityMask;
@@ -1924,11 +1924,11 @@ var require_denque = __commonJS({
           this._list[i = i - 1 + len & this._capacityMask] = void 0;
           del_count--;
         }
-        if (index < 0) this._tail = i;
+        if (index2 < 0) this._tail = i;
       } else {
         this._tail = i;
         i = i + count + len & this._capacityMask;
-        for (k = size - (count + index); k > 0; k--) {
+        for (k = size - (count + index2); k > 0; k--) {
           this.push(this._list[i++]);
         }
         i = this._tail;
@@ -1940,8 +1940,8 @@ var require_denque = __commonJS({
       if (this._head < 2 && this._tail > 1e4 && this._tail <= len >>> 2) this._shrinkArray();
       return removed;
     }, "remove");
-    Denque.prototype.splice = /* @__PURE__ */ __name(function splice(index, count) {
-      var i = index;
+    Denque.prototype.splice = /* @__PURE__ */ __name(function splice(index2, count) {
+      var i = index2;
       if (i !== (i | 0)) {
         return void 0;
       }
@@ -9058,15 +9058,15 @@ var require_dbcs_codec = __commonJS({
       this.nodeIdx = 0;
       return ret;
     };
-    function findIdx(table, val) {
-      if (table[0] > val) {
+    function findIdx(table2, val) {
+      if (table2[0] > val) {
         return -1;
       }
       var l = 0;
-      var r = table.length;
+      var r = table2.length;
       while (l < r - 1) {
         var mid = l + (r - l + 1 >> 1);
-        if (table[mid] <= val) {
+        if (table2[mid] <= val) {
           l = mid;
         } else {
           r = mid;
@@ -12197,13 +12197,13 @@ var require_binary_row = __commonJS({
         return packet;
       }
       // TODO: complete list of types...
-      static fromPacket(fields, packet) {
-        const columns = new Array(fields.length);
+      static fromPacket(fields2, packet) {
+        const columns = new Array(fields2.length);
         packet.readInt8();
-        const nullBitmapLength = Math.floor((fields.length + 7 + 2) / 8);
+        const nullBitmapLength = Math.floor((fields2.length + 7 + 2) / 8);
         packet.skip(nullBitmapLength);
         for (let i = 0; i < columns.length; ++i) {
-          columns[i] = binaryReader[fields[i].columnType].apply(packet);
+          columns[i] = binaryReader[fields2[i].columnType].apply(packet);
         }
         return new _BinaryRow(columns);
       }
@@ -12757,7 +12757,7 @@ var require_change_user = __commonJS({
       // ChangeUser.fromPacket = function(packet)
       // };
       serializeToBuffer(buffer) {
-        const isSet = /* @__PURE__ */ __name((flag) => this.flags & ClientConstants[flag], "isSet");
+        const isSet = /* @__PURE__ */ __name((flag2) => this.flags & ClientConstants[flag2], "isSet");
         const packet = new Packet(0, buffer, 0, buffer.length);
         packet.offset = 4;
         const encoding = CharsetToEncoding[this.charsetNumber];
@@ -12867,7 +12867,7 @@ var require_column_definition = __commonJS({
     var Packet = require_packet();
     var StringParser = require_string();
     var CharsetToEncoding = require_charset_encodings();
-    var fields = ["catalog", "schema", "table", "orgTable", "name", "orgName"];
+    var fields2 = ["catalog", "schema", "table", "orgTable", "name", "orgName"];
     var ColumnDefinition = class {
       static {
         __name(this, "ColumnDefinition");
@@ -13063,31 +13063,31 @@ var require_column_definition = __commonJS({
         }
         return `\`${this.name}\` ${[typeName, ...flagNames].join(" ")}`;
       }
-      static toPacket(column, sequenceId) {
+      static toPacket(column2, sequenceId) {
         let length = 17;
-        fields.forEach((field) => {
+        fields2.forEach((field) => {
           length += Packet.lengthCodedStringLength(
-            column[field],
-            CharsetToEncoding[column.characterSet]
+            column2[field],
+            CharsetToEncoding[column2.characterSet]
           );
         });
         const buffer = Buffer.allocUnsafe(length);
         const packet = new Packet(sequenceId, buffer, 0, length);
         function writeField(name) {
           packet.writeLengthCodedString(
-            column[name],
-            CharsetToEncoding[column.characterSet]
+            column2[name],
+            CharsetToEncoding[column2.characterSet]
           );
         }
         __name(writeField, "writeField");
         packet.offset = 4;
-        fields.forEach(writeField);
+        fields2.forEach(writeField);
         packet.writeInt8(12);
-        packet.writeInt16(column.characterSet);
-        packet.writeInt32(column.columnLength);
-        packet.writeInt8(column.columnType);
-        packet.writeInt16(column.flags);
-        packet.writeInt8(column.decimals);
+        packet.writeInt16(column2.characterSet);
+        packet.writeInt32(column2.columnLength);
+        packet.writeInt8(column2.columnType);
+        packet.writeInt16(column2.flags);
+        packet.writeInt8(column2.decimals);
         packet.writeInt16(0);
         return packet;
       }
@@ -13514,7 +13514,7 @@ var require_handshake_response = __commonJS({
         this.connectAttributes = handshake.connectAttributes;
       }
       serializeResponse(buffer) {
-        const isSet = /* @__PURE__ */ __name((flag) => this.clientFlags & ClientConstants[flag], "isSet");
+        const isSet = /* @__PURE__ */ __name((flag2) => this.clientFlags & ClientConstants[flag2], "isSet");
         const packet = new Packet(0, buffer, 0, buffer.length);
         packet.offset = 4;
         packet.writeInt32(this.clientFlags);
@@ -13579,8 +13579,8 @@ var require_handshake_response = __commonJS({
       static fromPacket(packet, serverFlags = 4294967295) {
         const args = {};
         args.clientFlags = packet.readInt32();
-        function isSet(flag) {
-          return args.clientFlags & serverFlags & ClientConstants[flag];
+        function isSet(flag2) {
+          return args.clientFlags & serverFlags & ClientConstants[flag2];
         }
         __name(isSet, "isSet");
         args.maxPacketSize = packet.readInt32();
@@ -13704,12 +13704,12 @@ var require_query = __commonJS({
         packet.writeInt8(CommandCode.QUERY);
         if (useQueryAttributes) {
           const attrs = this.attributes;
-          const names = attrs ? Object.keys(attrs) : [];
-          const paramCount = names.length;
+          const names2 = attrs ? Object.keys(attrs) : [];
+          const paramCount = names2.length;
           packet.writeLengthCodedNumber(paramCount);
           packet.writeLengthCodedNumber(1);
           if (paramCount > 0) {
-            const parameters = names.map(
+            const parameters = names2.map(
               (name) => toParameter(attrs[name], this.encoding, "local")
             );
             let bitmap = 0;
@@ -13732,7 +13732,7 @@ var require_query = __commonJS({
             for (let i = 0; i < paramCount; i++) {
               packet.writeInt8(parameters[i].type);
               packet.writeInt8(0);
-              packet.writeLengthCodedString(names[i], this.encoding);
+              packet.writeLengthCodedString(names2[i], this.encoding);
             }
             parameters.forEach((parameter) => {
               if (parameter.type !== Types.NULL) {
@@ -13935,8 +13935,8 @@ var require_resultset_header = __commonJS({
         const bigNumberStrings = connection.config.bigNumberStrings;
         const encoding = connection.serverEncoding;
         const flags = connection._handshakePacket.capabilityFlags;
-        const isSet = /* @__PURE__ */ __name(function(flag) {
-          return flags & ClientConstants[flag];
+        const isSet = /* @__PURE__ */ __name(function(flag2) {
+          return flags & ClientConstants[flag2];
         }, "isSet");
         if (packet.buffer[packet.offset] !== 0) {
           this.fieldCount = packet.readLengthCodedNumber();
@@ -15196,9 +15196,9 @@ var require_server_handshake = __commonJS({
             break;
           case CommandCode.FIELD_LIST:
             if (connection.listeners("field_list").length) {
-              const table = packet.readNullTerminatedString(encoding);
-              const fields = packet.readString(void 0, encoding);
-              connection.emit("field_list", table, fields);
+              const table2 = packet.readNullTerminatedString(encoding);
+              const fields2 = packet.readString(void 0, encoding);
+              connection.emit("field_list", table2, fields2);
             } else {
               connection.writeError({
                 code: Errors.ER_WARN_DEPRECATED_SYNTAX,
@@ -15539,7 +15539,7 @@ var require_text_parser = __commonJS({
       }
     }
     __name(readCodeFor, "readCodeFor");
-    function compile(fields, options, config) {
+    function compile(fields2, options, config) {
       if (typeof config.typeCast === "function" && typeof options.typeCast !== "function") {
         options.typeCast = config.typeCast;
       }
@@ -15582,15 +15582,15 @@ var require_text_parser = __commonJS({
       parserFn("next(packet, fields, options) {");
       parserFn("this.packet = packet;");
       if (options.rowsAsArray) {
-        parserFn(`const result = new Array(${fields.length});`);
+        parserFn(`const result = new Array(${fields2.length});`);
       } else {
         parserFn("const result = {};");
       }
       const resultTables = {};
       let resultTablesArray = [];
       if (options.nestTables === true) {
-        for (let i = 0; i < fields.length; i++) {
-          resultTables[fields[i].table] = 1;
+        for (let i = 0; i < fields2.length; i++) {
+          resultTables[fields2[i].table] = 1;
         }
         resultTablesArray = Object.keys(resultTables);
         for (let i = 0; i < resultTablesArray.length; i++) {
@@ -15600,12 +15600,12 @@ var require_text_parser = __commonJS({
       let lvalue = "";
       let fieldName = "";
       let tableName = "";
-      for (let i = 0; i < fields.length; i++) {
-        fieldName = helpers.fieldEscape(fields[i].name);
+      for (let i = 0; i < fields2.length; i++) {
+        fieldName = helpers.fieldEscape(fields2[i].name);
         if (typeof options.nestTables === "string") {
-          lvalue = `result[${helpers.fieldEscape(fields[i].table + options.nestTables + fields[i].name)}]`;
+          lvalue = `result[${helpers.fieldEscape(fields2[i].table + options.nestTables + fields2[i].name)}]`;
         } else if (options.nestTables === true) {
-          tableName = helpers.fieldEscape(fields[i].table);
+          tableName = helpers.fieldEscape(fields2[i].table);
           parserFn(`if (!result[${tableName}]) result[${tableName}] = {};`);
           lvalue = `result[${tableName}][${fieldName}]`;
         } else if (options.rowsAsArray) {
@@ -15617,7 +15617,7 @@ var require_text_parser = __commonJS({
           parserFn(`${lvalue} = packet.readLengthCodedBuffer();`);
         } else {
           const encodingExpr = `fields[${i}].encoding`;
-          const readCode = readCodeFor(fields[i], encodingExpr, config, options);
+          const readCode = readCodeFor(fields2[i], encodingExpr, config, options);
           if (typeof options.typeCast === "function") {
             parserFn(
               `${lvalue} = options.typeCast(this.wrap${i}, function() { return ${readCode} });`
@@ -15642,8 +15642,8 @@ var require_text_parser = __commonJS({
       return parserFn.toFunction();
     }
     __name(compile, "compile");
-    function getTextParser(fields, options, config) {
-      return parserCache.getParser("text", fields, options, config, compile);
+    function getTextParser(fields2, options, config) {
+      return parserCache.getParser("text", fields2, options, config, compile);
     }
     __name(getTextParser, "getTextParser");
     module2.exports = getTextParser;
@@ -15758,10 +15758,10 @@ var require_static_text_parser = __commonJS({
     __name(createTypecastField, "createTypecastField");
     function getTextParser(_fields, _options, config) {
       return {
-        next(packet, fields, options) {
+        next(packet, fields2, options) {
           const result = options.rowsAsArray ? [] : {};
-          for (let i = 0; i < fields.length; i++) {
-            const field = fields[i];
+          for (let i = 0; i < fields2.length; i++) {
+            const field = fields2[i];
             const typeCast2 = options.typeCast ? options.typeCast : config.typeCast;
             const next = /* @__PURE__ */ __name(() => readField({
               packet,
@@ -15874,21 +15874,21 @@ var require_query2 = __commonJS({
           this.queryTimeout = null;
         }
         if (this.onResult) {
-          let rows4, fields;
+          let rows6, fields2;
           if (this._resultIndex === 0) {
-            rows4 = this._rows[0];
-            fields = this._fields[0];
+            rows6 = this._rows[0];
+            fields2 = this._fields[0];
           } else {
-            rows4 = this._rows;
-            fields = this._fields;
+            rows6 = this._rows;
+            fields2 = this._fields;
           }
-          if (fields) {
+          if (fields2) {
             process2.nextTick(() => {
-              this.onResult(null, rows4, fields);
+              this.onResult(null, rows6, fields2);
             });
           } else {
             process2.nextTick(() => {
-              this.onResult(null, rows4);
+              this.onResult(null, rows6);
             });
           }
         }
@@ -15932,12 +15932,12 @@ var require_query2 = __commonJS({
         this._fields.push([]);
         return this.readField;
       }
-      _streamLocalInfile(connection, path) {
+      _streamLocalInfile(connection, path3) {
         if (this._streamFactory) {
-          this._localStream = this._streamFactory(path);
+          this._localStream = this._streamFactory(path3);
         } else {
           this._localStreamError = new Error(
-            `As a result of LOCAL INFILE command server wants to read ${path} file, but as of v2.0 you must provide streamFactory option returning ReadStream.`
+            `As a result of LOCAL INFILE command server wants to read ${path3} file, but as of v2.0 you must provide streamFactory option returning ReadStream.`
           );
           connection.writePacket(EmptyPacket);
           return this.infileOk;
@@ -15999,16 +15999,16 @@ var require_query2 = __commonJS({
           }
         }
         if (this._receivedFieldsCount === this._fieldCount) {
-          const fields = this._fields[this._resultIndex];
-          this.emit("fields", fields);
+          const fields2 = this._fields[this._resultIndex];
+          this.emit("fields", fields2);
           if (this.options.disableEval) {
-            this._rowParser = staticParser(fields, this.options, connection.config);
+            this._rowParser = staticParser(fields2, this.options, connection.config);
           } else {
             this._rowParser = new (getTextParser(
-              fields,
+              fields2,
               this.options,
               connection.config
-            ))(fields);
+            ))(fields2);
           }
           return _Query.prototype.fieldsEOF;
         }
@@ -16068,16 +16068,16 @@ var require_query2 = __commonJS({
             stream.emit("end");
           }
         });
-        const onResult = /* @__PURE__ */ __name((row, index) => {
+        const onResult = /* @__PURE__ */ __name((row, index2) => {
           if (stream.destroyed) return;
           if (!stream.push(row)) {
             this._connection && this._connection.pause();
           }
-          stream.emit("result", row, index);
+          stream.emit("result", row, index2);
         }, "onResult");
-        const onFields = /* @__PURE__ */ __name((fields) => {
+        const onFields = /* @__PURE__ */ __name((fields2) => {
           if (stream.destroyed) return;
-          stream.emit("fields", fields);
+          stream.emit("fields", fields2);
         }, "onFields");
         const onEnd = /* @__PURE__ */ __name(() => {
           if (stream.destroyed) return;
@@ -16231,9 +16231,9 @@ var require_binary_parser = __commonJS({
       }
     }
     __name(readCodeFor, "readCodeFor");
-    function compile(fields, options, config) {
+    function compile(fields2, options, config) {
       const parserFn = genFunc();
-      const nullBitmapLength = Math.floor((fields.length + 7 + 2) / 8);
+      const nullBitmapLength = Math.floor((fields2.length + 7 + 2) / 8);
       function fieldMetadata2(field) {
         return {
           type: typeNames[field.columnType],
@@ -16303,7 +16303,7 @@ var require_binary_parser = __commonJS({
       parserFn("}");
       parserFn("next(packet, fields, options) {");
       if (options.rowsAsArray) {
-        parserFn(`const result = new Array(${fields.length});`);
+        parserFn(`const result = new Array(${fields2.length});`);
       } else {
         parserFn("const result = {};");
       }
@@ -16319,12 +16319,12 @@ var require_binary_parser = __commonJS({
       let nullByteIndex = 0;
       let fieldName = "";
       let tableName = "";
-      for (let i = 0; i < fields.length; i++) {
-        fieldName = helpers.fieldEscape(fields[i].name);
+      for (let i = 0; i < fields2.length; i++) {
+        fieldName = helpers.fieldEscape(fields2[i].name);
         if (typeof options.nestTables === "string") {
-          lvalue = `result[${helpers.fieldEscape(fields[i].table + options.nestTables + fields[i].name)}]`;
+          lvalue = `result[${helpers.fieldEscape(fields2[i].table + options.nestTables + fields2[i].name)}]`;
         } else if (options.nestTables === true) {
-          tableName = helpers.fieldEscape(fields[i].table);
+          tableName = helpers.fieldEscape(fields2[i].table);
           parserFn(`if (!result[${tableName}]) result[${tableName}] = {};`);
           lvalue = `result[${tableName}][${fieldName}]`;
         } else if (options.rowsAsArray) {
@@ -16348,7 +16348,7 @@ var require_binary_parser = __commonJS({
         } else {
           const fieldWrapperVar = `fieldWrapper${i}`;
           parserFn(`const ${fieldWrapperVar} = wrap(fields[${i}], packet);`);
-          const readCode = readCodeFor(fields[i], config, options, i);
+          const readCode = readCodeFor(fields2[i], config, options, i);
           if (typeof options.typeCast === "function") {
             parserFn(
               `${lvalue} = options.typeCast(${fieldWrapperVar}, function() { return ${readCode} });`
@@ -16376,8 +16376,8 @@ var require_binary_parser = __commonJS({
       return parserFn.toFunction({ wrap, wrapNull });
     }
     __name(compile, "compile");
-    function getBinaryParser(fields, options, config) {
-      return parserCache.getParser("binary", fields, options, config, compile);
+    function getBinaryParser(fields2, options, config) {
+      return parserCache.getParser("binary", fields2, options, config, compile);
     }
     __name(getBinaryParser, "getBinaryParser");
     module2.exports = getBinaryParser;
@@ -16396,7 +16396,7 @@ var require_static_binary_parser = __commonJS({
     for (const t in Types) {
       typeNames[Types[t]] = t;
     }
-    function getBinaryParser(fields, _options, config) {
+    function getBinaryParser(fields2, _options, config) {
       function readCode(field, config2, options, fieldNum, packet) {
         const supportBigNumbers = Boolean(
           options.supportBigNumbers || config2.supportBigNumbers
@@ -16451,7 +16451,7 @@ var require_static_binary_parser = __commonJS({
               return unsigned ? packet.readInt64JSNumber() : packet.readSInt64JSNumber();
             return bigNumberStrings ? unsigned ? packet.readInt64String() : packet.readSInt64String() : unsigned ? packet.readInt64() : packet.readSInt64();
           default:
-            return field.characterSet === Charsets.BINARY ? packet.readLengthCodedBuffer() : packet.readLengthCodedString(fields[fieldNum].encoding);
+            return field.characterSet === Charsets.BINARY ? packet.readLengthCodedBuffer() : packet.readLengthCodedString(fields2[fieldNum].encoding);
         }
       }
       __name(readCode, "readCode");
@@ -16482,18 +16482,18 @@ var require_static_binary_parser = __commonJS({
         }
         constructor() {
         }
-        next(packet, fields2, options) {
+        next(packet, fields3, options) {
           packet.readInt8();
-          const nullBitmapLength = Math.floor((fields2.length + 7 + 2) / 8);
+          const nullBitmapLength = Math.floor((fields3.length + 7 + 2) / 8);
           const nullBitmaskBytes = new Array(nullBitmapLength);
           for (let i = 0; i < nullBitmapLength; i++) {
             nullBitmaskBytes[i] = packet.readInt8();
           }
-          const result = options.rowsAsArray ? new Array(fields2.length) : {};
+          const result = options.rowsAsArray ? new Array(fields3.length) : {};
           let currentFieldNullBit = 4;
           let nullByteIndex = 0;
-          for (let i = 0; i < fields2.length; i++) {
-            const field = fields2[i];
+          for (let i = 0; i < fields3.length; i++) {
+            const field = fields3[i];
             const typeCast2 = options.typeCast !== void 0 ? options.typeCast : config.typeCast;
             let value;
             if (nullBitmaskBytes[nullByteIndex] & currentFieldNullBit) {
@@ -16620,11 +16620,11 @@ var require_execute2 = __commonJS({
         this._streamFactory = options.infileStreamFactory;
         this._connection = null;
       }
-      buildParserFromFields(fields, connection) {
+      buildParserFromFields(fields2, connection) {
         if (this.options.disableEval) {
-          return getStaticBinaryParser(fields, this.options, connection.config);
+          return getStaticBinaryParser(fields2, this.options, connection.config);
         }
-        return getBinaryParser(fields, this.options, connection.config);
+        return getBinaryParser(fields2, this.options, connection.config);
       }
       start(packet, connection) {
         this._connection = connection;
@@ -16648,7 +16648,7 @@ var require_execute2 = __commonJS({
         return _Execute.prototype.resultsetHeader;
       }
       readField(packet, connection) {
-        let fields;
+        let fields2;
         const field = new Packets.ColumnDefinition(
           packet,
           connection.clientEncoding,
@@ -16657,8 +16657,8 @@ var require_execute2 = __commonJS({
         this._receivedFieldsCount++;
         this._fields[this._resultIndex].push(field);
         if (this._receivedFieldsCount === this._fieldCount) {
-          fields = this._fields[this._resultIndex];
-          this.emit("fields", fields, this._resultIndex);
+          fields2 = this._fields[this._resultIndex];
+          this.emit("fields", fields2, this._resultIndex);
           return _Execute.prototype.fieldsEOF;
         }
         return _Execute.prototype.readField;
@@ -17640,11 +17640,11 @@ var require_connection = __commonJS({
             const config = this.config;
             tracePromise(
               connectChannel,
-              () => new Promise((resolve, reject) => {
+              () => new Promise((resolve2, reject) => {
                 let onConnect, onError;
                 onConnect = /* @__PURE__ */ __name((param) => {
                   this.removeListener("error", onError);
-                  resolve(param);
+                  resolve2(param);
                 }, "onConnect");
                 onError = /* @__PURE__ */ __name((err) => {
                   this.removeListener("connect", onConnect);
@@ -18069,9 +18069,9 @@ var require_connection = __commonJS({
         } else if (shouldTrace(queryChannel)) {
           tracePromise(
             queryChannel,
-            () => new Promise((resolve, reject) => {
+            () => new Promise((resolve2, reject) => {
               cmdQuery.once("error", reject);
-              cmdQuery.once("end", () => resolve());
+              cmdQuery.once("end", () => resolve2());
               this.addCommand(cmdQuery);
             }),
             () => {
@@ -18218,12 +18218,12 @@ var require_connection = __commonJS({
         } else if (shouldTrace(executeChannel)) {
           tracePromise(
             executeChannel,
-            () => new Promise((resolve, reject) => {
+            () => new Promise((resolve2, reject) => {
               prepareAndExecute((err) => {
                 executeCommand.emit("error", err);
               });
               executeCommand.once("error", reject);
-              executeCommand.once("end", () => resolve());
+              executeCommand.once("end", () => resolve2());
             }),
             () => {
               const server = getServerContext(this.config);
@@ -18361,30 +18361,30 @@ var require_connection = __commonJS({
       // ===================================
       writeColumns(columns) {
         this.writePacket(Packets.ResultSetHeader.toPacket(columns.length));
-        columns.forEach((column) => {
+        columns.forEach((column2) => {
           this.writePacket(
-            Packets.ColumnDefinition.toPacket(column, this.serverConfig.encoding)
+            Packets.ColumnDefinition.toPacket(column2, this.serverConfig.encoding)
           );
         });
         this.writeEof();
       }
       // row is array of columns, not hash
-      writeTextRow(column) {
+      writeTextRow(column2) {
         this.writePacket(
-          Packets.TextRow.toPacket(column, this.serverConfig.encoding)
+          Packets.TextRow.toPacket(column2, this.serverConfig.encoding)
         );
       }
-      writeBinaryRow(column) {
+      writeBinaryRow(column2) {
         this.writePacket(
-          Packets.BinaryRow.toPacket(column, this.serverConfig.encoding)
+          Packets.BinaryRow.toPacket(column2, this.serverConfig.encoding)
         );
       }
-      writeTextResult(rows4, columns, binary = false) {
+      writeTextResult(rows6, columns, binary = false) {
         this.writeColumns(columns);
-        rows4.forEach((row) => {
+        rows6.forEach((row) => {
           const arrayRow = new Array(columns.length);
-          columns.forEach((column) => {
-            arrayRow.push(row[column.name]);
+          columns.forEach((column2) => {
+            arrayRow.push(row[column2.name]);
           });
           if (binary) {
             this.writeBinaryRow(arrayRow);
@@ -18492,13 +18492,13 @@ var require_make_done_cb = __commonJS({
   "node_modules/mysql2/lib/promise/make_done_cb.js"(exports2, module2) {
     "use strict";
     var { applyCapturedStack } = require_capture_local_err();
-    function makeDoneCb(resolve, reject, stackHolder) {
-      return function(err, rows4, fields) {
+    function makeDoneCb(resolve2, reject, stackHolder) {
+      return function(err, rows6, fields2) {
         if (err) {
           applyCapturedStack(err, stackHolder);
           reject(err);
         } else {
-          resolve([rows4, fields]);
+          resolve2([rows6, fields2]);
         }
       };
     }
@@ -18526,8 +18526,8 @@ var require_prepared_statement_info = __commonJS({
         const stackHolder = captureStackHolder(
           _PromisePreparedStatementInfo.prototype.execute
         );
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           if (parameters) {
             s.execute(parameters, done);
           } else {
@@ -18536,9 +18536,9 @@ var require_prepared_statement_info = __commonJS({
         });
       }
       close() {
-        return new this.Promise((resolve) => {
+        return new this.Promise((resolve2) => {
           this.statement.close();
-          resolve();
+          resolve2();
         });
       }
     };
@@ -18615,8 +18615,8 @@ var require_connection2 = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           if (params !== void 0) {
             c.query(query, params, done);
           } else {
@@ -18632,8 +18632,8 @@ var require_connection2 = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           if (params !== void 0) {
             c.execute(query, params, done);
           } else {
@@ -18642,8 +18642,8 @@ var require_connection2 = __commonJS({
         });
       }
       end() {
-        return new this.Promise((resolve) => {
-          this.connection.end(resolve);
+        return new this.Promise((resolve2) => {
+          this.connection.end(resolve2);
         });
       }
       async [Symbol.asyncDispose]() {
@@ -18656,16 +18656,16 @@ var require_connection2 = __commonJS({
         const stackHolder = captureStackHolder(
           _PromiseConnection.prototype.beginTransaction
         );
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           c.beginTransaction(done);
         });
       }
       commit() {
         const c = this.connection;
         const stackHolder = captureStackHolder(_PromiseConnection.prototype.commit);
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           c.commit(done);
         });
       }
@@ -18674,21 +18674,21 @@ var require_connection2 = __commonJS({
         const stackHolder = captureStackHolder(
           _PromiseConnection.prototype.rollback
         );
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           c.rollback(done);
         });
       }
       ping() {
         const c = this.connection;
         const stackHolder = captureStackHolder(_PromiseConnection.prototype.ping);
-        return new this.Promise((resolve, reject) => {
+        return new this.Promise((resolve2, reject) => {
           c.ping((err) => {
             if (err) {
               applyCapturedStack(err, stackHolder);
               reject(err);
             } else {
-              resolve(true);
+              resolve2(true);
             }
           });
         });
@@ -18696,13 +18696,13 @@ var require_connection2 = __commonJS({
       reset() {
         const c = this.connection;
         const stackHolder = captureStackHolder(_PromiseConnection.prototype.reset);
-        return new this.Promise((resolve, reject) => {
+        return new this.Promise((resolve2, reject) => {
           c.reset((err) => {
             if (err) {
               applyCapturedStack(err, stackHolder);
               reject(err);
             } else {
-              resolve();
+              resolve2();
             }
           });
         });
@@ -18710,13 +18710,13 @@ var require_connection2 = __commonJS({
       connect() {
         const c = this.connection;
         const stackHolder = captureStackHolder(_PromiseConnection.prototype.connect);
-        return new this.Promise((resolve, reject) => {
+        return new this.Promise((resolve2, reject) => {
           c.connect((err, param) => {
             if (err) {
               applyCapturedStack(err, stackHolder);
               reject(err);
             } else {
-              resolve(param);
+              resolve2(param);
             }
           });
         });
@@ -18725,7 +18725,7 @@ var require_connection2 = __commonJS({
         const c = this.connection;
         const promiseImpl = this.Promise;
         const stackHolder = captureStackHolder(_PromiseConnection.prototype.prepare);
-        return new this.Promise((resolve, reject) => {
+        return new this.Promise((resolve2, reject) => {
           c.prepare(options, (err, statement) => {
             if (err) {
               applyCapturedStack(err, stackHolder);
@@ -18735,7 +18735,7 @@ var require_connection2 = __commonJS({
                 statement,
                 promiseImpl
               );
-              resolve(wrappedStatement);
+              resolve2(wrappedStatement);
             }
           });
         });
@@ -18745,13 +18745,13 @@ var require_connection2 = __commonJS({
         const stackHolder = captureStackHolder(
           _PromiseConnection.prototype.changeUser
         );
-        return new this.Promise((resolve, reject) => {
+        return new this.Promise((resolve2, reject) => {
           c.changeUser(options, (err) => {
             if (err) {
               applyCapturedStack(err, stackHolder);
               reject(err);
             } else {
-              resolve();
+              resolve2();
             }
           });
         });
@@ -19135,9 +19135,9 @@ var require_pool = __commonJS({
             let queryError = null;
             const origOnResult = cmdQuery.onResult;
             if (origOnResult) {
-              cmdQuery.onResult = function(err2, rows4, fields) {
+              cmdQuery.onResult = function(err2, rows6, fields2) {
                 queryError = err2 || null;
-                origOnResult(err2, rows4, fields);
+                origOnResult(err2, rows6, fields2);
               };
             } else {
               cmdQuery.once("error", (err2) => {
@@ -19168,11 +19168,11 @@ var require_pool = __commonJS({
             return cb(err);
           }
           try {
-            conn.execute(sql, values, (err2, rows4, fields) => {
+            conn.execute(sql, values, (err2, rows6, fields2) => {
               if (isReadOnlyError(err2)) {
                 conn.destroy();
               }
-              cb(err2, rows4, fields);
+              cb(err2, rows6, fields2);
             }).once("end", () => {
               conn.release();
             });
@@ -19253,12 +19253,12 @@ var require_pool2 = __commonJS({
       }
       getConnection() {
         const corePool = this.pool;
-        return new this.Promise((resolve, reject) => {
+        return new this.Promise((resolve2, reject) => {
           corePool.getConnection((err, coreConnection) => {
             if (err) {
               reject(err);
             } else {
-              resolve(new PromisePoolConnection(coreConnection, this.Promise));
+              resolve2(new PromisePoolConnection(coreConnection, this.Promise));
             }
           });
         });
@@ -19274,8 +19274,8 @@ var require_pool2 = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           if (args !== void 0) {
             corePool.query(sql, args, done);
           } else {
@@ -19291,8 +19291,8 @@ var require_pool2 = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           if (args) {
             corePool.execute(sql, args, done);
           } else {
@@ -19303,13 +19303,13 @@ var require_pool2 = __commonJS({
       end() {
         const corePool = this.pool;
         const stackHolder = captureStackHolder(_PromisePool.prototype.end);
-        return new this.Promise((resolve, reject) => {
+        return new this.Promise((resolve2, reject) => {
           corePool.end((err) => {
             if (err) {
               applyCapturedStack(err, stackHolder);
               reject(err);
             } else {
-              resolve();
+              resolve2();
             }
           });
         });
@@ -19396,8 +19396,8 @@ var require_pool_cluster = __commonJS({
     var EventEmitter = require("events").EventEmitter;
     var makeSelector = {
       RR() {
-        let index = 0;
-        return (clusterIds) => clusterIds[index++ % clusterIds.length];
+        let index2 = 0;
+        return (clusterIds) => clusterIds[index2++ % clusterIds.length];
       },
       RANDOM() {
         return (clusterIds) => clusterIds[Math.floor(Math.random() * clusterIds.length)];
@@ -19685,9 +19685,9 @@ var require_pool_cluster = __commonJS({
         });
       }
       _removeNode(node) {
-        const index = this._serviceableNodeIds.indexOf(node.id);
-        if (index !== -1) {
-          this._serviceableNodeIds.splice(index, 1);
+        const index2 = this._serviceableNodeIds.indexOf(node.id);
+        if (index2 !== -1) {
+          this._serviceableNodeIds.splice(index2, 1);
           delete this._nodes[node.id];
           this._clearFindCaches();
           node.pool.end();
@@ -19796,12 +19796,12 @@ var require_pool_cluster2 = __commonJS({
       }
       getConnection() {
         const corePoolNamespace = this.poolNamespace;
-        return new this.Promise((resolve, reject) => {
+        return new this.Promise((resolve2, reject) => {
           corePoolNamespace.getConnection((err, coreConnection) => {
             if (err) {
               reject(err);
             } else {
-              resolve(new PromisePoolConnection(coreConnection, this.Promise));
+              resolve2(new PromisePoolConnection(coreConnection, this.Promise));
             }
           });
         });
@@ -19816,8 +19816,8 @@ var require_pool_cluster2 = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           corePoolNamespace.query(sql, values, done);
         });
       }
@@ -19831,8 +19831,8 @@ var require_pool_cluster2 = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           corePoolNamespace.execute(sql, values, done);
         });
       }
@@ -19871,9 +19871,9 @@ var require_promise = __commonJS({
           "no Promise implementation available.Use promise-enabled node version or pass userland Promise implementation as parameter, for example: { Promise: require('bluebird') }"
         );
       }
-      return new thePromise((resolve, reject) => {
+      return new thePromise((resolve2, reject) => {
         coreConnection.once("connect", () => {
-          resolve(new PromiseConnection(coreConnection, thePromise));
+          resolve2(new PromiseConnection(coreConnection, thePromise));
         });
         coreConnection.once("error", (err) => {
           applyCapturedStack(err, stackHolder);
@@ -19905,7 +19905,7 @@ var require_promise = __commonJS({
       }
       getConnection(pattern, selector) {
         const corePoolCluster = this.poolCluster;
-        return new this.Promise((resolve, reject) => {
+        return new this.Promise((resolve2, reject) => {
           corePoolCluster.getConnection(
             pattern,
             selector,
@@ -19913,7 +19913,7 @@ var require_promise = __commonJS({
               if (err) {
                 reject(err);
               } else {
-                resolve(new PromisePoolConnection(coreConnection, this.Promise));
+                resolve2(new PromisePoolConnection(coreConnection, this.Promise));
               }
             }
           );
@@ -19927,8 +19927,8 @@ var require_promise = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           corePoolCluster.query(sql, args, done);
         });
       }
@@ -19942,8 +19942,8 @@ var require_promise = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve, reject) => {
-          const done = makeDoneCb(resolve, reject, stackHolder);
+        return new this.Promise((resolve2, reject) => {
+          const done = makeDoneCb(resolve2, reject, stackHolder);
           corePoolCluster.execute(sql, args, done);
         });
       }
@@ -19956,13 +19956,13 @@ var require_promise = __commonJS({
       end() {
         const corePoolCluster = this.poolCluster;
         const stackHolder = captureStackHolder(_PromisePoolCluster.prototype.end);
-        return new this.Promise((resolve, reject) => {
+        return new this.Promise((resolve2, reject) => {
           corePoolCluster.end((err) => {
             if (err) {
               applyCapturedStack(err, stackHolder);
               reject(err);
             } else {
-              resolve();
+              resolve2();
             }
           });
         });
@@ -20454,7 +20454,7 @@ var require_postgres_bytea = __commonJS({
 var require_textParsers = __commonJS({
   "node_modules/pg-types/lib/textParsers.js"(exports2, module2) {
     var array = require_postgres_array();
-    var arrayParser = require_arrayParser();
+    var arrayParser2 = require_arrayParser();
     var parseDate = require_postgres_date();
     var parseInterval = require_postgres_interval();
     var parseByteA = require_postgres_bytea();
@@ -20495,7 +20495,7 @@ var require_textParsers = __commonJS({
       if (!value) {
         return null;
       }
-      var p = arrayParser.create(value, function(entry) {
+      var p = arrayParser2.create(value, function(entry) {
         if (entry !== null) {
           entry = parsePoint(entry);
         }
@@ -20507,7 +20507,7 @@ var require_textParsers = __commonJS({
       if (!value) {
         return null;
       }
-      var p = arrayParser.create(value, function(entry) {
+      var p = arrayParser2.create(value, function(entry) {
         if (entry !== null) {
           entry = parseFloat(entry);
         }
@@ -20519,14 +20519,14 @@ var require_textParsers = __commonJS({
       if (!value) {
         return null;
       }
-      var p = arrayParser.create(value);
+      var p = arrayParser2.create(value);
       return p.parse();
     }, "parseStringArray");
     var parseDateArray = /* @__PURE__ */ __name(function(value) {
       if (!value) {
         return null;
       }
-      var p = arrayParser.create(value, function(entry) {
+      var p = arrayParser2.create(value, function(entry) {
         if (entry !== null) {
           entry = parseDate(entry);
         }
@@ -20538,7 +20538,7 @@ var require_textParsers = __commonJS({
       if (!value) {
         return null;
       }
-      var p = arrayParser.create(value, function(entry) {
+      var p = arrayParser2.create(value, function(entry) {
         if (entry !== null) {
           entry = parseInterval(entry);
         }
@@ -21010,11 +21010,11 @@ var require_pg_types = __commonJS({
   "node_modules/pg-types/index.js"(exports2) {
     var textParsers = require_textParsers();
     var binaryParsers = require_binaryParsers();
-    var arrayParser = require_arrayParser();
+    var arrayParser2 = require_arrayParser();
     var builtinTypes = require_builtins();
     exports2.getTypeParser = getTypeParser;
     exports2.setTypeParser = setTypeParser;
-    exports2.arrayParser = arrayParser;
+    exports2.arrayParser = arrayParser2;
     exports2.builtins = builtinTypes;
     var typeParsers = {
       text: {},
@@ -21337,49 +21337,49 @@ var require_cert_signatures = __commonJS({
       return new Error("SASL channel binding: " + msg + " when parsing public certificate " + cert.toString("base64"));
     }
     __name(x509Error, "x509Error");
-    function readASN1Length(data, index) {
-      let length = data[index++];
-      if (length < 128) return { length, index };
+    function readASN1Length(data, index2) {
+      let length = data[index2++];
+      if (length < 128) return { length, index: index2 };
       const lengthBytes = length & 127;
       if (lengthBytes > 4) throw x509Error("bad length", data);
       length = 0;
       for (let i = 0; i < lengthBytes; i++) {
-        length = length << 8 | data[index++];
+        length = length << 8 | data[index2++];
       }
-      return { length, index };
+      return { length, index: index2 };
     }
     __name(readASN1Length, "readASN1Length");
-    function readASN1OID(data, index) {
-      if (data[index++] !== 6) throw x509Error("non-OID data", data);
-      const { length: OIDLength, index: indexAfterOIDLength } = readASN1Length(data, index);
-      index = indexAfterOIDLength;
-      const lastIndex = index + OIDLength;
-      const byte1 = data[index++];
+    function readASN1OID(data, index2) {
+      if (data[index2++] !== 6) throw x509Error("non-OID data", data);
+      const { length: OIDLength, index: indexAfterOIDLength } = readASN1Length(data, index2);
+      index2 = indexAfterOIDLength;
+      const lastIndex = index2 + OIDLength;
+      const byte1 = data[index2++];
       let oid2 = (byte1 / 40 >> 0) + "." + byte1 % 40;
-      while (index < lastIndex) {
+      while (index2 < lastIndex) {
         let value = 0;
-        while (index < lastIndex) {
-          const nextByte = data[index++];
+        while (index2 < lastIndex) {
+          const nextByte = data[index2++];
           value = value << 7 | nextByte & 127;
           if (nextByte < 128) break;
         }
         oid2 += "." + value;
       }
-      return { oid: oid2, index };
+      return { oid: oid2, index: index2 };
     }
     __name(readASN1OID, "readASN1OID");
-    function expectASN1Seq(data, index) {
-      if (data[index++] !== 48) throw x509Error("non-sequence data", data);
-      return readASN1Length(data, index);
+    function expectASN1Seq(data, index2) {
+      if (data[index2++] !== 48) throw x509Error("non-sequence data", data);
+      return readASN1Length(data, index2);
     }
     __name(expectASN1Seq, "expectASN1Seq");
-    function signatureAlgorithmHashFromCertificate(data, index) {
-      if (index === void 0) index = 0;
-      index = expectASN1Seq(data, index).index;
-      const { length: certInfoLength, index: indexAfterCertInfoLength } = expectASN1Seq(data, index);
-      index = indexAfterCertInfoLength + certInfoLength;
-      index = expectASN1Seq(data, index).index;
-      const { oid: oid2, index: indexAfterOID } = readASN1OID(data, index);
+    function signatureAlgorithmHashFromCertificate(data, index2) {
+      if (index2 === void 0) index2 = 0;
+      index2 = expectASN1Seq(data, index2).index;
+      const { length: certInfoLength, index: indexAfterCertInfoLength } = expectASN1Seq(data, index2);
+      index2 = indexAfterCertInfoLength + certInfoLength;
+      index2 = expectASN1Seq(data, index2).index;
+      const { oid: oid2, index: indexAfterOID } = readASN1OID(data, index2);
       switch (oid2) {
         // RSA
         case "1.2.840.113549.1.1.4":
@@ -21411,12 +21411,12 @@ var require_cert_signatures = __commonJS({
           return "SHA-512";
         // RSASSA-PSS: hash is indicated separately
         case "1.2.840.113549.1.1.10": {
-          index = indexAfterOID;
-          index = expectASN1Seq(data, index).index;
-          if (data[index++] !== 160) throw x509Error("non-tag data", data);
-          index = readASN1Length(data, index).index;
-          index = expectASN1Seq(data, index).index;
-          const { oid: hashOID } = readASN1OID(data, index);
+          index2 = indexAfterOID;
+          index2 = expectASN1Seq(data, index2).index;
+          if (data[index2++] !== 160) throw x509Error("non-tag data", data);
+          index2 = readASN1Length(data, index2).index;
+          index2 = expectASN1Seq(data, index2).index;
+          const { oid: hashOID } = readASN1OID(data, index2);
           switch (hashOID) {
             // standalone hash OIDs
             case "1.2.840.113549.2.5":
@@ -22272,12 +22272,12 @@ var require_query3 = __commonJS({
       handlePortalSuspended(connection) {
         this._getRows(connection, this.rows);
       }
-      _getRows(connection, rows4) {
+      _getRows(connection, rows6) {
         connection.execute({
           portal: this.portal,
-          rows: rows4
+          rows: rows6
         });
-        if (!rows4) {
+        if (!rows6) {
           connection.sync();
         } else {
           connection.flush();
@@ -22507,11 +22507,11 @@ var require_messages = __commonJS({
       static {
         __name(this, "DataRowMessage");
       }
-      constructor(length, fields) {
+      constructor(length, fields2) {
         this.length = length;
-        this.fields = fields;
+        this.fields = fields2;
         this.name = "dataRow";
-        this.fieldCount = fields.length;
+        this.fieldCount = fields2.length;
       }
     };
     exports2.DataRowMessage = DataRowMessage;
@@ -22763,7 +22763,7 @@ var require_serializer = __commonJS({
         return emptyExecute;
       }
       const portal = config.portal || "";
-      const rows4 = config.rows || 0;
+      const rows6 = config.rows || 0;
       const portalLength = Buffer.byteLength(portal);
       const len = 4 + portalLength + 1 + 4;
       const buff = Buffer.allocUnsafe(1 + len);
@@ -22771,7 +22771,7 @@ var require_serializer = __commonJS({
       buff.writeInt32BE(len, 1);
       buff.write(portal, 5, "utf-8");
       buff[portalLength + 5] = 0;
-      buff.writeUInt32BE(rows4, buff.length - 4);
+      buff.writeUInt32BE(rows6, buff.length - 4);
       return buff;
     }, "execute");
     var cancel = /* @__PURE__ */ __name((processID, secretKey) => {
@@ -23136,12 +23136,12 @@ var require_parser = __commonJS({
     }, "parseParameterDescriptionMessage");
     var parseDataRowMessage = /* @__PURE__ */ __name((reader) => {
       const fieldCount = reader.int16();
-      const fields = new Array(fieldCount);
+      const fields2 = new Array(fieldCount);
       for (let i = 0; i < fieldCount; i++) {
         const len = reader.int32();
-        fields[i] = len === -1 ? null : reader.string(len);
+        fields2[i] = len === -1 ? null : reader.string(len);
       }
-      return new messages_1.DataRowMessage(LATEINIT_LENGTH, fields);
+      return new messages_1.DataRowMessage(LATEINIT_LENGTH, fields2);
     }, "parseDataRowMessage");
     var parseParameterStatusMessage = /* @__PURE__ */ __name((reader) => {
       const name = reader.cstring();
@@ -23201,30 +23201,30 @@ var require_parser = __commonJS({
       return message;
     }, "parseAuthenticationResponse");
     var parseErrorMessage = /* @__PURE__ */ __name((reader, name) => {
-      const fields = {};
+      const fields2 = {};
       let fieldType = reader.string(1);
       while (fieldType !== "\0") {
-        fields[fieldType] = reader.cstring();
+        fields2[fieldType] = reader.cstring();
         fieldType = reader.string(1);
       }
-      const messageValue = fields.M;
+      const messageValue = fields2.M;
       const message = name === "notice" ? new messages_1.NoticeMessage(LATEINIT_LENGTH, messageValue) : new messages_1.DatabaseError(messageValue, LATEINIT_LENGTH, name);
-      message.severity = fields.S;
-      message.code = fields.C;
-      message.detail = fields.D;
-      message.hint = fields.H;
-      message.position = fields.P;
-      message.internalPosition = fields.p;
-      message.internalQuery = fields.q;
-      message.where = fields.W;
-      message.schema = fields.s;
-      message.table = fields.t;
-      message.column = fields.c;
-      message.dataType = fields.d;
-      message.constraint = fields.n;
-      message.file = fields.F;
-      message.line = fields.L;
-      message.routine = fields.R;
+      message.severity = fields2.S;
+      message.code = fields2.C;
+      message.detail = fields2.D;
+      message.hint = fields2.H;
+      message.position = fields2.P;
+      message.internalPosition = fields2.p;
+      message.internalQuery = fields2.q;
+      message.where = fields2.W;
+      message.schema = fields2.s;
+      message.table = fields2.t;
+      message.column = fields2.c;
+      message.dataType = fields2.d;
+      message.constraint = fields2.n;
+      message.file = fields2.F;
+      message.line = fields2.L;
+      message.routine = fields2.R;
       return message;
     }, "parseErrorMessage");
   }
@@ -23249,7 +23249,7 @@ var require_dist = __commonJS({
     function parse(stream, callback) {
       const parser = new parser_1.Parser();
       stream.on("data", (buffer) => parser.parse(buffer, callback));
-      return new Promise((resolve) => stream.on("end", () => resolve()));
+      return new Promise((resolve2) => stream.on("end", () => resolve2()));
     }
     __name(parse, "parse");
   }
@@ -23648,7 +23648,7 @@ var require_split2 = __commonJS({
 var require_helper = __commonJS({
   "node_modules/pgpass/lib/helper.js"(exports2, module2) {
     "use strict";
-    var path = require("path");
+    var path3 = require("path");
     var Stream = require("stream").Stream;
     var split = require_split2();
     var util = require("util");
@@ -23689,7 +23689,7 @@ var require_helper = __commonJS({
     };
     module2.exports.getFileName = function(rawEnv) {
       var env = rawEnv || process.env;
-      var file = env.PGPASSFILE || (isWin ? path.join(env.APPDATA || "./", "postgresql", "pgpass.conf") : path.join(env.HOME || "./", ".pgpass"));
+      var file = env.PGPASSFILE || (isWin ? path3.join(env.APPDATA || "./", "postgresql", "pgpass.conf") : path3.join(env.HOME || "./", ".pgpass"));
       return file;
     };
     module2.exports.usePgPass = function(stats, fname) {
@@ -23822,7 +23822,7 @@ var require_helper = __commonJS({
 var require_lib5 = __commonJS({
   "node_modules/pgpass/lib/index.js"(exports2, module2) {
     "use strict";
-    var path = require("path");
+    var path3 = require("path");
     var fs = require("fs");
     var helper = require_helper();
     module2.exports = function(connInfo, cb) {
@@ -24033,12 +24033,12 @@ var require_client2 = __commonJS({
           this._connect(callback);
           return;
         }
-        return new this._Promise((resolve, reject) => {
+        return new this._Promise((resolve2, reject) => {
           this._connect((error) => {
             if (error) {
               reject(error);
             } else {
-              resolve(this);
+              resolve2(this);
             }
           });
         });
@@ -24385,8 +24385,8 @@ var require_client2 = __commonJS({
         } else {
           query = new Query2(config, values, callback);
           if (!query.callback) {
-            result = new this._Promise((resolve, reject) => {
-              query.callback = (err, res) => err ? reject(err) : resolve(res);
+            result = new this._Promise((resolve2, reject) => {
+              query.callback = (err, res) => err ? reject(err) : resolve2(res);
             }).catch((err) => {
               Error.captureStackTrace(err);
               throw err;
@@ -24407,9 +24407,9 @@ var require_client2 = __commonJS({
             queryCallback(error);
             query.callback = () => {
             };
-            const index = this._queryQueue.indexOf(query);
-            if (index > -1) {
-              this._queryQueue.splice(index, 1);
+            const index2 = this._queryQueue.indexOf(query);
+            if (index2 > -1) {
+              this._queryQueue.splice(index2, 1);
             }
             this._pulseQueryQueue();
           }, readTimeout);
@@ -24470,8 +24470,8 @@ var require_client2 = __commonJS({
         if (cb) {
           this.connection.once("end", cb);
         } else {
-          return new this._Promise((resolve) => {
-            this.connection.once("end", resolve);
+          return new this._Promise((resolve2) => {
+            this.connection.once("end", resolve2);
           });
         }
       }
@@ -24527,8 +24527,8 @@ var require_pg_pool = __commonJS({
       const cb = /* @__PURE__ */ __name(function(err, client) {
         err ? rej(err) : res(client);
       }, "cb");
-      const result = new Promise2(function(resolve, reject) {
-        res = resolve;
+      const result = new Promise2(function(resolve2, reject) {
+        res = resolve2;
         rej = reject;
       }).catch((err) => {
         Error.captureStackTrace(err);
@@ -24594,7 +24594,7 @@ var require_pg_pool = __commonJS({
         if (typeof Promise2.try === "function") {
           return Promise2.try(f);
         }
-        return new Promise2((resolve) => resolve(f()));
+        return new Promise2((resolve2) => resolve2(f()));
       }
       _isFull() {
         return this._clients.length >= this.options.max;
@@ -24964,11 +24964,11 @@ var require_query4 = __commonJS({
       sourceFunction: "routine"
     };
     NativeQuery.prototype.handleError = function(err) {
-      const fields = this.native.pq.resultErrorFields();
-      if (fields) {
-        for (const key in fields) {
+      const fields2 = this.native.pq.resultErrorFields();
+      if (fields2) {
+        for (const key in fields2) {
           const normalizedFieldName = errorFieldMap[key] || key;
-          err[normalizedFieldName] = fields[key];
+          err[normalizedFieldName] = fields2[key];
         }
       }
       if (this.callback) {
@@ -24987,8 +24987,8 @@ var require_query4 = __commonJS({
     NativeQuery.prototype._getPromise = function() {
       if (this._promise) return this._promise;
       this._promise = new Promise(
-        function(resolve, reject) {
-          this._once("end", resolve);
+        function(resolve2, reject) {
+          this._once("end", resolve2);
           this._once("error", reject);
         }.bind(this)
       );
@@ -24999,7 +24999,7 @@ var require_query4 = __commonJS({
       const self2 = this;
       this.native = client.native;
       client.native.arrayMode = this._arrayMode;
-      let after = /* @__PURE__ */ __name(function(err, rows4, results) {
+      let after = /* @__PURE__ */ __name(function(err, rows6, results) {
         client.native.arrayMode = false;
         setImmediate(function() {
           self2.emit("_done");
@@ -25009,13 +25009,13 @@ var require_query4 = __commonJS({
         }
         if (self2._emitRowEvents) {
           if (results.length > 1) {
-            rows4.forEach((rowOfRows, i) => {
+            rows6.forEach((rowOfRows, i) => {
               rowOfRows.forEach((row) => {
                 self2.emit("row", row, results[i]);
               });
             });
           } else {
-            rows4.forEach(function(row) {
+            rows6.forEach(function(row) {
               self2.emit("row", row, results);
             });
           }
@@ -25165,12 +25165,12 @@ var require_client3 = __commonJS({
         this._connect(callback);
         return;
       }
-      return new this._Promise((resolve, reject) => {
+      return new this._Promise((resolve2, reject) => {
         this._connect((error) => {
           if (error) {
             reject(error);
           } else {
-            resolve(this);
+            resolve2(this);
           }
         });
       });
@@ -25194,8 +25194,8 @@ var require_client3 = __commonJS({
         query = new NativeQuery(config, values, callback);
         if (!query.callback) {
           let resolveOut, rejectOut;
-          result = new this._Promise((resolve, reject) => {
-            resolveOut = resolve;
+          result = new this._Promise((resolve2, reject) => {
+            resolveOut = resolve2;
             rejectOut = reject;
           }).catch((err) => {
             Error.captureStackTrace(err);
@@ -25215,9 +25215,9 @@ var require_client3 = __commonJS({
           queryCallback(error);
           query.callback = () => {
           };
-          const index = this._queryQueue.indexOf(query);
-          if (index > -1) {
-            this._queryQueue.splice(index, 1);
+          const index2 = this._queryQueue.indexOf(query);
+          if (index2 > -1) {
+            this._queryQueue.splice(index2, 1);
           }
           this._pulseQueryQueue();
         }, readTimeout);
@@ -25258,8 +25258,8 @@ var require_client3 = __commonJS({
       }
       let result;
       if (!cb) {
-        result = new this._Promise(function(resolve, reject) {
-          cb = /* @__PURE__ */ __name((err) => err ? reject(err) : resolve(), "cb");
+        result = new this._Promise(function(resolve2, reject) {
+          cb = /* @__PURE__ */ __name((err) => err ? reject(err) : resolve2(), "cb");
         });
       }
       this.native.end(function() {
@@ -25412,7 +25412,8 @@ __export(index_exports, {
   postgresSchemaDatabase: () => postgresSchemaDatabase,
   postgresSchemas: () => postgresSchemas,
   schemaDatabase: () => schemaDatabase,
-  schemas: () => schemas
+  schemas: () => schemas,
+  sqlite: () => sqlite
 });
 module.exports = __toCommonJS(index_exports);
 
@@ -25424,24 +25425,24 @@ function readOptionalConvar(name) {
   return value;
 }
 __name(readOptionalConvar, "readOptionalConvar");
-function firstConvar(...names) {
-  for (const name of names) {
+function firstConvar(...names2) {
+  for (const name of names2) {
     const value = readOptionalConvar(name);
     if (value !== void 0) return value;
   }
   return void 0;
 }
 __name(firstConvar, "firstConvar");
-function integerOption(names, fallback, minimum) {
-  const raw = firstConvar(...names);
+function integerOption(names2, fallback, minimum) {
+  const raw = firstConvar(...names2);
   if (raw === void 0) return { value: fallback, explicit: false };
   if (!/^-?\d+$/.test(raw.trim())) {
-    console.warn(`[qbxsql] Ignoring invalid integer convar ${names[0]}.`);
+    console.warn(`[qbxsql] Ignoring invalid integer convar ${names2[0]}.`);
     return { value: fallback, explicit: false };
   }
   const value = Number.parseInt(raw, 10);
   if (!Number.isSafeInteger(value) || value < minimum) {
-    console.warn(`[qbxsql] Ignoring out-of-range convar ${names[0]}; minimum is ${minimum}.`);
+    console.warn(`[qbxsql] Ignoring out-of-range convar ${names2[0]}; minimum is ${minimum}.`);
     return { value: fallback, explicit: false };
   }
   return { value, explicit: true };
@@ -25505,7 +25506,7 @@ function isolationOption() {
 }
 __name(isolationOption, "isolationOption");
 function databaseConfig(options) {
-  const prefix = options.dialect === "mysql" ? "qbxsql_mysql_" : "qbxsql_postgres_";
+  const prefix = `qbxsql_${options.dialect === "postgresql" ? "postgres" : options.dialect}_`;
   const connectionLimit = integerOption(
     [`${prefix}connection_limit`, "qbxsql_connection_limit"],
     10,
@@ -25579,14 +25580,15 @@ function loadConfig() {
   const mode = schemaMode();
   const allowBlocking = booleanConvar("qbxsql_schema_allow_blocking", false);
   const postgresConnectionString = readOptionalConvar("qbxsql_postgres_connection_string");
+  const sqliteConnectionString = readOptionalConvar("qbxsql_sqlite_connection_string");
   const mysqlConnectionString = firstConvar(
     "qbxsql_mysql_connection_string",
     "qbxsql_connection_string",
     "mysql_connection_string"
   );
-  if (!mysqlConnectionString && !postgresConnectionString) {
+  if (!mysqlConnectionString && !postgresConnectionString && !sqliteConnectionString) {
     throw new Error(
-      "[qbxsql] No database configured. Set mysql_connection_string, qbxsql_mysql_connection_string, or qbxsql_postgres_connection_string."
+      "[qbxsql] No database configured. Set mysql_connection_string, qbxsql_mysql_connection_string, qbxsql_postgres_connection_string, or qbxsql_sqlite_connection_string."
     );
   }
   const mysqlSchemaConnectionString = firstConvar(
@@ -25599,6 +25601,17 @@ function loadConfig() {
   return {
     schemaMode: mode,
     schemaAllowBlocking: allowBlocking,
+    ...sqliteConnectionString ? {
+      sqlite: {
+        ...databaseConfig({ dialect: "sqlite", connectionString: sqliteConnectionString, mode, allowBlocking }),
+        connectionLimit: 1,
+        transactionIsolationLevel: "SERIALIZABLE",
+        workerCount: Math.min(integerOption(["qbxsql_sqlite_workers"], 2, 1).value, 16),
+        maxDatabases: integerOption(["qbxsql_sqlite_max_databases"], 128, 1).value,
+        busyTimeout: integerOption(["qbxsql_sqlite_busy_timeout"], 5e3, 0).value,
+        synchronous: booleanConvar("qbxsql_sqlite_durable", true) ? "FULL" : "NORMAL"
+      }
+    } : {},
     ...mysqlConnectionString ? {
       mysql: databaseConfig({
         dialect: "mysql",
@@ -25679,35 +25692,35 @@ function orderedArray(value) {
   const highest = Math.max(...entries.map(([key]) => Number(key)));
   return Array.from(
     { length: highest - base + 1 },
-    (_, index) => value[String(index + base)]
+    (_, index2) => value[String(index2 + base)]
   );
 }
 __name(orderedArray, "orderedArray");
 function normalizeTransactionStatements(input, sharedParameters) {
   const queries = orderedArray(input);
   if (!queries) throw new TypeError("Transaction queries must be an array.");
-  return queries.map((entry, index) => {
+  return queries.map((entry, index2) => {
     if (typeof entry === "string") {
       const statement2 = { query: entry };
       if (sharedParameters !== void 0) statement2.parameters = sharedParameters;
       return statement2;
     }
     if (!entry || typeof entry !== "object") {
-      throw new TypeError(`Transaction query at index ${index} is invalid.`);
+      throw new TypeError(`Transaction query at index ${index2} is invalid.`);
     }
     const tuple = orderedArray(entry);
     if (tuple && typeof tuple[0] === "string") {
       const parameters2 = tuple[1];
       if (!parameters2 || typeof parameters2 !== "object") {
         throw new TypeError(
-          `Transaction parameters at index ${index} must be an array or object.`
+          `Transaction parameters at index ${index2} must be an array or object.`
         );
       }
       return { query: tuple[0], parameters: parameters2 };
     }
     const legacy = entry;
     if (typeof legacy.query !== "string") {
-      throw new TypeError(`Transaction query at index ${index} is missing a query string.`);
+      throw new TypeError(`Transaction query at index ${index2} is missing a query string.`);
     }
     const statement = { query: legacy.query };
     const parameters = legacy.parameters ?? legacy.values ?? sharedParameters;
@@ -25761,7 +25774,7 @@ function registerCompatibilityExports(database2, bindings = createRuntimeBinding
     return typeof normalizer === "function" ? normalizer.call(database2, query, parameters) : [query, parameters ?? []];
   }
   __name(normalizePrepared, "normalizePrepared");
-  function invokeCallback3(callback, resource, ...args) {
+  function invokeCallback4(callback, resource, ...args) {
     if (!callback) return;
     try {
       detachCallbackResult(callback(...args));
@@ -25775,7 +25788,7 @@ function registerCompatibilityExports(database2, bindings = createRuntimeBinding
       }
     }
   }
-  __name(invokeCallback3, "invokeCallback");
+  __name(invokeCallback4, "invokeCallback");
   function operationError(error, callback, returnCallbackErrors, resource, query, parameters, includeParameters = false) {
     const message = errorMessage(error);
     const output = `${resource} was unable to execute a query!${query ? `
@@ -25790,15 +25803,15 @@ ${message}`;
       resource
     });
     if (callback && returnCallbackErrors) {
-      invokeCallback3(callback, resource, null, output);
+      invokeCallback4(callback, resource, null, output);
       return;
     }
     console.error(output);
   }
   __name(operationError, "operationError");
-  function callbackOperation(operation, callback, resource, returnCallbackErrors, query, parameters, includeParameters = false) {
-    void operation.then(
-      (result) => invokeCallback3(callback, resource, result),
+  function callbackOperation(operation2, callback, resource, returnCallbackErrors, query, parameters, includeParameters = false) {
+    void operation2.then(
+      (result) => invokeCallback4(callback, resource, result),
       (error) => operationError(
         error,
         callback,
@@ -25941,7 +25954,7 @@ ${message}`;
         return;
       }
       void database2.transaction(statements, resource).then(
-        (result) => invokeCallback3(resolvedCallback, resource, result),
+        (result) => invokeCallback4(resolvedCallback, resource, result),
         (error) => {
           const message = errorMessage(error);
           const failedQuery = typeof error === "object" && error && "sql" in error ? String(error.sql ?? "") : statements.map((statement) => statement.query).join("; ");
@@ -25957,12 +25970,12 @@ ${message}`;
 ${failedQuery}
 ${message}`
           );
-          invokeCallback3(resolvedCallback, resource, false);
+          invokeCallback4(resolvedCallback, resource, false);
         }
       );
     },
     store(query, callback) {
-      invokeCallback3(callback, queryResource(void 0, runtime2), query);
+      invokeCallback4(callback, queryResource(void 0, runtime2), query);
       return query;
     },
     startTransaction(work, explicitResource) {
@@ -25981,13 +25994,13 @@ ${message}`
   api.execute = api.query;
   api.fetch = api.query;
   const asyncExport = /* @__PURE__ */ __name((method) => {
-    return (query, parameters = [], explicitResource) => new Promise((resolve, reject) => {
+    return (query, parameters = [], explicitResource) => new Promise((resolve2, reject) => {
       method(
         query,
         parameters,
         (result, error) => {
           if (error) reject(new Error(error));
-          else resolve(result);
+          else resolve2(result);
         },
         explicitResource,
         true
@@ -26199,11 +26212,11 @@ function registerPostgresExports(database2, bindings = createRuntimeBindings()) 
     },
     invokingResource: /* @__PURE__ */ __name(() => "unknown", "invokingResource")
   };
-  function queryMethod(operation) {
+  function queryMethod(operation2) {
     return (query, parameters = [], callback, explicitResource) => {
       const [values, resolvedCallback] = extractCallback2(parameters, callback);
       const resource = resourceName(explicitResource, runtime2);
-      void database2[operation](query, values, { invokingResource: resource }).then(
+      void database2[operation2](query, values, { invokingResource: resource }).then(
         (result) => invokeCallback(resolvedCallback, result),
         (error) => invokeCallback(resolvedCallback, null, errorPayload(error))
       );
@@ -26334,200 +26347,200 @@ function canonicalReferentialAction(value, subject) {
   return canonical;
 }
 __name(canonicalReferentialAction, "canonicalReferentialAction");
-function applyReferentialActions(foreignKey, subject) {
-  const onDelete = canonicalReferentialAction(foreignKey.onDelete, `${subject} onDelete`);
-  const onUpdate = canonicalReferentialAction(foreignKey.onUpdate, `${subject} onUpdate`);
-  if (onDelete === void 0) delete foreignKey.onDelete;
-  else foreignKey.onDelete = onDelete;
-  if (onUpdate === void 0) delete foreignKey.onUpdate;
-  else foreignKey.onUpdate = onUpdate;
+function applyReferentialActions(foreignKey2, subject) {
+  const onDelete = canonicalReferentialAction(foreignKey2.onDelete, `${subject} onDelete`);
+  const onUpdate = canonicalReferentialAction(foreignKey2.onUpdate, `${subject} onUpdate`);
+  if (onDelete === void 0) delete foreignKey2.onDelete;
+  else foreignKey2.onDelete = onDelete;
+  if (onUpdate === void 0) delete foreignKey2.onUpdate;
+  else foreignKey2.onUpdate = onUpdate;
 }
 __name(applyReferentialActions, "applyReferentialActions");
-function validateColumn(name, column) {
+function validateColumn(name, column2) {
   assertIdentifier(name, "column name");
-  if (!column || typeof column !== "object") throw new Error(`Column '${name}' must be an object.`);
-  if (!columnTypes.has(column.type)) throw new Error(`Column '${name}' has unsupported type '${column.type}'.`);
-  if (lengthTypes.has(column.type)) {
-    if (!Number.isInteger(column.length) || (column.length ?? 0) < 1 || (column.length ?? 0) > 65535) {
+  if (!column2 || typeof column2 !== "object") throw new Error(`Column '${name}' must be an object.`);
+  if (!columnTypes.has(column2.type)) throw new Error(`Column '${name}' has unsupported type '${column2.type}'.`);
+  if (lengthTypes.has(column2.type)) {
+    if (!Number.isInteger(column2.length) || (column2.length ?? 0) < 1 || (column2.length ?? 0) > 65535) {
       throw new Error(`Column '${name}' requires a length between 1 and 65535.`);
     }
   }
-  if (column.type === "decimal") {
-    if (!Number.isInteger(column.precision) || (column.precision ?? 0) < 1 || (column.precision ?? 0) > 65) {
+  if (column2.type === "decimal") {
+    if (!Number.isInteger(column2.precision) || (column2.precision ?? 0) < 1 || (column2.precision ?? 0) > 65) {
       throw new Error(`Decimal column '${name}' requires precision between 1 and 65.`);
     }
-    if (!Number.isInteger(column.scale) || (column.scale ?? -1) < 0 || (column.scale ?? 0) > 30) {
+    if (!Number.isInteger(column2.scale) || (column2.scale ?? -1) < 0 || (column2.scale ?? 0) > 30) {
       throw new Error(`Decimal column '${name}' requires scale between 0 and 30.`);
     }
-    if ((column.scale ?? 0) > (column.precision ?? 0)) {
+    if ((column2.scale ?? 0) > (column2.precision ?? 0)) {
       throw new Error(`Decimal column '${name}' cannot have scale greater than precision.`);
     }
   }
-  if (column.type === "enum") {
-    if (!Array.isArray(column.values) || column.values.length === 0) {
+  if (column2.type === "enum") {
+    if (!Array.isArray(column2.values) || column2.values.length === 0) {
       throw new Error(`Enum column '${name}' requires at least one value.`);
     }
-    if (new Set(column.values).size !== column.values.length) {
+    if (new Set(column2.values).size !== column2.values.length) {
       throw new Error(`Enum column '${name}' contains duplicate values.`);
     }
   }
-  if (column.unsigned && !integerTypes.has(column.type) && !["decimal", "float", "double"].includes(column.type)) {
-    throw new Error(`Column '${name}' cannot be unsigned because it is ${column.type}.`);
+  if (column2.unsigned && !integerTypes.has(column2.type) && !["decimal", "float", "double"].includes(column2.type)) {
+    throw new Error(`Column '${name}' cannot be unsigned because it is ${column2.type}.`);
   }
-  if (column.autoIncrement && !integerTypes.has(column.type)) {
+  if (column2.autoIncrement && !integerTypes.has(column2.type)) {
     throw new Error(`Auto-increment column '${name}' must use an integer type.`);
   }
-  if (column.autoIncrement && column.nullable) {
+  if (column2.autoIncrement && column2.nullable) {
     throw new Error(`Auto-increment column '${name}' cannot be nullable.`);
   }
-  if (column.default !== void 0 && column.default !== null && !["string", "number", "boolean"].includes(typeof column.default)) {
+  if (column2.default !== void 0 && column2.default !== null && !["string", "number", "boolean"].includes(typeof column2.default)) {
     throw new Error(`Column '${name}' default must be a string, number, boolean, or null.`);
   }
-  if (column.default !== void 0 && column.defaultExpression !== void 0) {
+  if (column2.default !== void 0 && column2.defaultExpression !== void 0) {
     throw new Error(`Column '${name}' cannot define both default and defaultExpression.`);
   }
-  if (column.defaultExpression && !expressionPattern.test(column.defaultExpression)) {
+  if (column2.defaultExpression && !expressionPattern.test(column2.defaultExpression)) {
     throw new Error(`Column '${name}' has an unsafe default expression.`);
   }
-  if (column.onUpdateCurrentTimestamp && !["datetime", "timestamp"].includes(column.type)) {
+  if (column2.onUpdateCurrentTimestamp && !["datetime", "timestamp"].includes(column2.type)) {
     throw new Error(`Column '${name}' can only use onUpdateCurrentTimestamp with datetime or timestamp.`);
   }
 }
 __name(validateColumn, "validateColumn");
-function validateIndex(tableName, table, index) {
-  assertIdentifier(index.name, "index name");
-  if (!Array.isArray(index.columns) || index.columns.length === 0) {
-    throw new Error(`Index '${index.name}' on '${tableName}' requires columns.`);
+function validateIndex(tableName, table2, index2) {
+  assertIdentifier(index2.name, "index name");
+  if (!Array.isArray(index2.columns) || index2.columns.length === 0) {
+    throw new Error(`Index '${index2.name}' on '${tableName}' requires columns.`);
   }
-  for (const column of index.columns) {
-    if (!table.columns[column]) throw new Error(`Index '${index.name}' references missing column '${column}'.`);
+  for (const column2 of index2.columns) {
+    if (!table2.columns[column2]) throw new Error(`Index '${index2.name}' references missing column '${column2}'.`);
   }
-  if (index.unique && index.fulltext) {
-    throw new Error(`Index '${index.name}' cannot be both unique and fulltext.`);
+  if (index2.unique && index2.fulltext) {
+    throw new Error(`Index '${index2.name}' cannot be both unique and fulltext.`);
   }
 }
 __name(validateIndex, "validateIndex");
-function validateForeignKey(tableName, table, foreignKey) {
-  assertIdentifier(foreignKey.name, "foreign key name");
-  assertIdentifier(foreignKey.references.table, "referenced table name");
-  if (!Array.isArray(foreignKey.columns) || foreignKey.columns.length === 0 || foreignKey.columns.length !== foreignKey.references.columns.length) {
-    throw new Error(`Foreign key '${foreignKey.name}' on '${tableName}' has mismatched columns.`);
+function validateForeignKey(tableName, table2, foreignKey2) {
+  assertIdentifier(foreignKey2.name, "foreign key name");
+  assertIdentifier(foreignKey2.references.table, "referenced table name");
+  if (!Array.isArray(foreignKey2.columns) || foreignKey2.columns.length === 0 || foreignKey2.columns.length !== foreignKey2.references.columns.length) {
+    throw new Error(`Foreign key '${foreignKey2.name}' on '${tableName}' has mismatched columns.`);
   }
-  for (const column of foreignKey.columns) {
-    if (!table.columns[column]) {
-      throw new Error(`Foreign key '${foreignKey.name}' references missing local column '${column}'.`);
+  for (const column2 of foreignKey2.columns) {
+    if (!table2.columns[column2]) {
+      throw new Error(`Foreign key '${foreignKey2.name}' references missing local column '${column2}'.`);
     }
   }
-  for (const column of foreignKey.references.columns) assertIdentifier(column, "referenced column name");
-  applyReferentialActions(foreignKey, `Foreign key '${foreignKey.name}' on '${tableName}'`);
+  for (const column2 of foreignKey2.references.columns) assertIdentifier(column2, "referenced column name");
+  applyReferentialActions(foreignKey2, `Foreign key '${foreignKey2.name}' on '${tableName}'`);
 }
 __name(validateForeignKey, "validateForeignKey");
-function validateTable(name, table) {
+function validateTable(name, table2) {
   assertIdentifier(name, "table name");
   if (name.startsWith("qbxsql_")) throw new Error(`Table '${name}' uses qbxsql's reserved prefix.`);
-  if (!table || typeof table !== "object" || !table.columns || Object.keys(table.columns).length === 0) {
+  if (!table2 || typeof table2 !== "object" || !table2.columns || Object.keys(table2.columns).length === 0) {
     throw new Error(`Table '${name}' requires at least one column.`);
   }
-  for (const [columnName, column] of Object.entries(table.columns)) validateColumn(columnName, column);
-  for (const column of table.primaryKey ?? []) {
-    if (!table.columns[column]) throw new Error(`Primary key on '${name}' references missing column '${column}'.`);
+  for (const [columnName, column2] of Object.entries(table2.columns)) validateColumn(columnName, column2);
+  for (const column2 of table2.primaryKey ?? []) {
+    if (!table2.columns[column2]) throw new Error(`Primary key on '${name}' references missing column '${column2}'.`);
   }
-  for (const [columnName, column] of Object.entries(table.columns)) {
-    if (column.primary && table.primaryKey && !table.primaryKey.includes(columnName)) {
+  for (const [columnName, column2] of Object.entries(table2.columns)) {
+    if (column2.primary && table2.primaryKey && !table2.primaryKey.includes(columnName)) {
       throw new Error(`Column '${columnName}' conflicts with the table-level primary key.`);
     }
   }
-  for (const index of table.indexes ?? []) validateIndex(name, table, index);
-  for (const foreignKey of table.foreignKeys ?? []) validateForeignKey(name, table, foreignKey);
-  assertTableOption(table.engine, "engine", `Table '${name}'`);
-  assertTableOption(table.charset, "charset", `Table '${name}'`);
-  assertTableOption(table.collation, "collation", `Table '${name}'`);
+  for (const index2 of table2.indexes ?? []) validateIndex(name, table2, index2);
+  for (const foreignKey2 of table2.foreignKeys ?? []) validateForeignKey(name, table2, foreignKey2);
+  assertTableOption(table2.engine, "engine", `Table '${name}'`);
+  assertTableOption(table2.charset, "charset", `Table '${name}'`);
+  assertTableOption(table2.collation, "collation", `Table '${name}'`);
 }
 __name(validateTable, "validateTable");
-function validateMigrationOperation(operation) {
-  switch (operation.type) {
+function validateMigrationOperation(operation2) {
+  switch (operation2.type) {
     case "renameTable":
-      assertIdentifier(operation.from, "source table name");
-      assertIdentifier(operation.to, "target table name");
+      assertIdentifier(operation2.from, "source table name");
+      assertIdentifier(operation2.to, "target table name");
       break;
     case "renameColumn":
-      assertIdentifier(operation.table, "table name");
-      assertIdentifier(operation.from, "source column name");
-      assertIdentifier(operation.to, "target column name");
+      assertIdentifier(operation2.table, "table name");
+      assertIdentifier(operation2.from, "source column name");
+      assertIdentifier(operation2.to, "target column name");
       break;
     case "dropTable":
-      assertIdentifier(operation.table, "table name");
-      if (operation.allowDataLoss !== true) throw new Error("dropTable requires allowDataLoss=true.");
+      assertIdentifier(operation2.table, "table name");
+      if (operation2.allowDataLoss !== true) throw new Error("dropTable requires allowDataLoss=true.");
       break;
     case "dropColumn":
-      assertIdentifier(operation.table, "table name");
-      assertIdentifier(operation.column, "column name");
-      if (operation.allowDataLoss !== true) throw new Error("dropColumn requires allowDataLoss=true.");
+      assertIdentifier(operation2.table, "table name");
+      assertIdentifier(operation2.column, "column name");
+      if (operation2.allowDataLoss !== true) throw new Error("dropColumn requires allowDataLoss=true.");
       break;
     case "addColumn":
     case "alterColumn":
-      assertIdentifier(operation.table, "table name");
-      assertIdentifier(operation.column, "column name");
-      validateColumn(operation.column, operation.definition);
+      assertIdentifier(operation2.table, "table name");
+      assertIdentifier(operation2.column, "column name");
+      validateColumn(operation2.column, operation2.definition);
       break;
     case "addIndex":
-      assertIdentifier(operation.table, "table name");
-      assertIdentifier(operation.definition.name, "index name");
-      for (const column of operation.definition.columns) assertIdentifier(column, "index column name");
+      assertIdentifier(operation2.table, "table name");
+      assertIdentifier(operation2.definition.name, "index name");
+      for (const column2 of operation2.definition.columns) assertIdentifier(column2, "index column name");
       break;
     case "dropIndex":
-      assertIdentifier(operation.table, "table name");
-      assertIdentifier(operation.index, "index name");
+      assertIdentifier(operation2.table, "table name");
+      assertIdentifier(operation2.index, "index name");
       break;
     case "addForeignKey":
-      assertIdentifier(operation.table, "table name");
-      assertIdentifier(operation.definition.name, "foreign key name");
-      assertIdentifier(operation.definition.references.table, "referenced table name");
-      if (!Array.isArray(operation.definition.columns) || operation.definition.columns.length === 0 || operation.definition.columns.length !== operation.definition.references.columns.length) {
-        throw new Error(`Foreign key '${operation.definition.name}' has mismatched columns.`);
+      assertIdentifier(operation2.table, "table name");
+      assertIdentifier(operation2.definition.name, "foreign key name");
+      assertIdentifier(operation2.definition.references.table, "referenced table name");
+      if (!Array.isArray(operation2.definition.columns) || operation2.definition.columns.length === 0 || operation2.definition.columns.length !== operation2.definition.references.columns.length) {
+        throw new Error(`Foreign key '${operation2.definition.name}' has mismatched columns.`);
       }
-      for (const column of operation.definition.columns) assertIdentifier(column, "foreign key column");
-      for (const column of operation.definition.references.columns) {
-        assertIdentifier(column, "referenced column name");
+      for (const column2 of operation2.definition.columns) assertIdentifier(column2, "foreign key column");
+      for (const column2 of operation2.definition.references.columns) {
+        assertIdentifier(column2, "referenced column name");
       }
       applyReferentialActions(
-        operation.definition,
-        `Foreign key '${operation.definition.name}'`
+        operation2.definition,
+        `Foreign key '${operation2.definition.name}'`
       );
       break;
     case "dropForeignKey":
-      assertIdentifier(operation.table, "table name");
-      assertIdentifier(operation.foreignKey, "foreign key name");
+      assertIdentifier(operation2.table, "table name");
+      assertIdentifier(operation2.foreignKey, "foreign key name");
       break;
     case "setPrimaryKey":
-      assertIdentifier(operation.table, "table name");
-      if (!Array.isArray(operation.columns) || operation.columns.length === 0) {
+      assertIdentifier(operation2.table, "table name");
+      if (!Array.isArray(operation2.columns) || operation2.columns.length === 0) {
         throw new Error("setPrimaryKey requires at least one column.");
       }
-      for (const column of operation.columns) assertIdentifier(column, "primary key column");
+      for (const column2 of operation2.columns) assertIdentifier(column2, "primary key column");
       break;
     case "dropPrimaryKey":
-      assertIdentifier(operation.table, "table name");
+      assertIdentifier(operation2.table, "table name");
       break;
     case "setTableOptions":
-      assertIdentifier(operation.table, "table name");
-      if (!operation.engine && !operation.charset && !operation.collation) {
+      assertIdentifier(operation2.table, "table name");
+      if (!operation2.engine && !operation2.charset && !operation2.collation) {
         throw new Error("setTableOptions requires engine, charset, or collation.");
       }
-      assertTableOption(operation.engine, "engine", "setTableOptions");
-      assertTableOption(operation.charset, "charset", "setTableOptions");
-      assertTableOption(operation.collation, "collation", "setTableOptions");
+      assertTableOption(operation2.engine, "engine", "setTableOptions");
+      assertTableOption(operation2.charset, "charset", "setTableOptions");
+      assertTableOption(operation2.collation, "collation", "setTableOptions");
       break;
     case "releaseTable":
-      assertIdentifier(operation.table, "table name");
-      if (operation.allowOwnershipTransfer !== true) {
+      assertIdentifier(operation2.table, "table name");
+      if (operation2.allowOwnershipTransfer !== true) {
         throw new Error("releaseTable requires allowOwnershipTransfer=true.");
       }
       break;
     case "sql":
-      if (!operation.sql.trim()) throw new Error("Raw SQL migration cannot be empty.");
-      if (operation.allowDataLoss !== true) throw new Error("Raw SQL migration requires allowDataLoss=true.");
-      if (/qbxsql_schema_/i.test(operation.sql)) {
+      if (!operation2.sql.trim()) throw new Error("Raw SQL migration cannot be empty.");
+      if (operation2.allowDataLoss !== true) throw new Error("Raw SQL migration requires allowDataLoss=true.");
+      if (/qbxsql_schema_/i.test(operation2.sql)) {
         throw new Error("Raw SQL migrations may not reference qbxsql metadata tables.");
       }
       break;
@@ -26552,7 +26565,7 @@ function validateMigrations(migrations) {
     if (!Array.isArray(migration.operations) || migration.operations.length === 0) {
       throw new Error(`Migration ${migration.version} requires at least one operation.`);
     }
-    for (const operation of migration.operations) validateMigrationOperation(operation);
+    for (const operation2 of migration.operations) validateMigrationOperation(operation2);
     previousVersion = migration.version;
   }
 }
@@ -26563,7 +26576,7 @@ function validateSchema(schema) {
     throw new Error("Schema version must be a positive integer.");
   }
   if (!schema.tables || typeof schema.tables !== "object") throw new Error("Schema requires a tables object.");
-  for (const [name, table] of Object.entries(schema.tables)) validateTable(name, table);
+  for (const [name, table2] of Object.entries(schema.tables)) validateTable(name, table2);
   validateMigrations(schema.migrations ?? []);
   if ((schema.migrations ?? []).some((migration) => migration.version > schema.version)) {
     throw new Error("Migration version cannot exceed the schema version.");
@@ -26618,9 +26631,9 @@ function comparePostgresExtensionVersions(left, right) {
   const leftParts = versionParts(left);
   const rightParts = versionParts(right);
   const length = Math.max(leftParts.length, rightParts.length);
-  for (let index = 0; index < length; index += 1) {
-    const a = leftParts[index] ?? 0;
-    const b = rightParts[index] ?? 0;
+  for (let index2 = 0; index2 < length; index2 += 1) {
+    const a = leftParts[index2] ?? 0;
+    const b = rightParts[index2] ?? 0;
     if (a === b) continue;
     if (typeof a === "number" && typeof b === "number") return a < b ? -1 : 1;
     if (typeof a === "number") return 1;
@@ -26643,8 +26656,8 @@ var PostgresExtensionRegistry = class {
   async check(resource, requirements) {
     const normalized = requirements.map((requirement) => ({ ...requirement }));
     this.requirements.set(resource, normalized);
-    const names = normalized.map((requirement) => requirement.name);
-    const available = names.length === 0 ? [] : rows(await this.database.query(
+    const names2 = normalized.map((requirement) => requirement.name);
+    const available = names2.length === 0 ? [] : rows(await this.database.query(
       `SELECT available.name,
                 available.default_version AS "availableVersion",
                 installed.extversion AS "installedVersion",
@@ -26656,7 +26669,7 @@ var PostgresExtensionRegistry = class {
              ON namespace.oid = installed.extnamespace
           WHERE available.name = ANY($1::text[])
           ORDER BY available.name`,
-      [names]
+      [names2]
     ));
     const byName = new Map(available.map((row) => [String(row.name), row]));
     const extensions = normalized.map((requirement) => {
@@ -26710,7 +26723,7 @@ var PostgresExtensionRegistry = class {
       extensions
     };
     this.reports.set(resource, report);
-    if (report.satisfied && names.includes("vector")) {
+    if (report.satisfied && names2.includes("vector")) {
       await this.database.driver.refreshExtensionTypes?.();
     }
     return report;
@@ -26796,8 +26809,8 @@ function checkExpression(definition) {
 }
 __name(checkExpression, "checkExpression");
 async function introspectPostgresDatabase(database2, tableNames) {
-  const names = [...new Set(tableNames)];
-  if (names.length === 0) return /* @__PURE__ */ new Map();
+  const names2 = [...new Set(tableNames)];
+  if (names2.length === 0) return /* @__PURE__ */ new Map();
   const [tableRows, columnRows, indexRows, constraintRows] = await Promise.all([
     database2.query(
       `SELECT c.relname AS "tableName",
@@ -26807,7 +26820,7 @@ async function introspectPostgresDatabase(database2, tableNames) {
         WHERE n.nspname = 'public'
           AND c.relkind IN ('r', 'p')
           AND c.relname = ANY($1::text[])`,
-      [names]
+      [names2]
     ),
     database2.query(
       `SELECT c.relname AS "tableName",
@@ -26826,7 +26839,7 @@ async function introspectPostgresDatabase(database2, tableNames) {
           AND c.relname = ANY($1::text[])
           AND a.attnum > 0
           AND NOT a.attisdropped`,
-      [names]
+      [names2]
     ),
     database2.query(
       `SELECT table_class.relname AS "tableName",
@@ -26868,7 +26881,7 @@ async function introspectPostgresDatabase(database2, tableNames) {
          JOIN pg_catalog.pg_am access_method ON access_method.oid = index_class.relam
         WHERE n.nspname = 'public'
           AND table_class.relname = ANY($1::text[])`,
-      [names]
+      [names2]
     ),
     database2.query(
       `SELECT table_class.relname AS "tableName",
@@ -26904,7 +26917,7 @@ async function introspectPostgresDatabase(database2, tableNames) {
         WHERE n.nspname = 'public'
           AND table_class.relname = ANY($1::text[])
           AND con.contype IN ('p', 'f', 'c', 'x')`,
-      [names]
+      [names2]
     )
   ]);
   const result = /* @__PURE__ */ new Map();
@@ -26923,9 +26936,9 @@ async function introspectPostgresDatabase(database2, tableNames) {
     });
   }
   for (const row of rows2(columnRows)) {
-    const table = result.get(String(row.tableName));
-    if (!table) continue;
-    const column = {
+    const table2 = result.get(String(row.tableName));
+    if (!table2) continue;
+    const column2 = {
       name: String(row.columnName),
       formattedType: String(row.formattedType).toLowerCase(),
       nullable: Boolean(row.nullable),
@@ -26933,12 +26946,12 @@ async function introspectPostgresDatabase(database2, tableNames) {
       identity: row.identity === "a" || row.identity === "d" ? row.identity : "",
       comment: String(row.comment ?? "")
     };
-    table.columns.set(column.name, column);
+    table2.columns.set(column2.name, column2);
   }
   for (const row of rows2(indexRows)) {
-    const table = result.get(String(row.tableName));
-    if (!table) continue;
-    const index = {
+    const table2 = result.get(String(row.tableName));
+    if (!table2) continue;
+    const index2 = {
       name: String(row.indexName),
       columns: stringArray(row.columns),
       include: stringArray(row.include),
@@ -26951,23 +26964,23 @@ async function introspectPostgresDatabase(database2, tableNames) {
       options: indexOptions(row.options),
       predicate: row.predicate === null || row.predicate === void 0 ? null : String(row.predicate)
     };
-    table.indexes.set(index.name, index);
+    table2.indexes.set(index2.name, index2);
   }
   for (const row of rows2(constraintRows)) {
-    const table = result.get(String(row.tableName));
-    if (!table) continue;
+    const table2 = result.get(String(row.tableName));
+    if (!table2) continue;
     if (row.type === "p") {
-      table.primaryKey = stringArray(row.columns);
-      table.primaryKeyName = String(row.name);
+      table2.primaryKey = stringArray(row.columns);
+      table2.primaryKeyName = String(row.name);
     } else if (row.type === "c") {
       const check = {
         name: String(row.name),
         expression: checkExpression(String(row.definition)),
         validated: Boolean(row.validated)
       };
-      table.checks.set(check.name, check);
+      table2.checks.set(check.name, check);
     } else if (row.type === "f") {
-      const foreignKey = {
+      const foreignKey2 = {
         name: String(row.name),
         columns: stringArray(row.columns),
         referencedTable: String(row.referencedTable),
@@ -26978,7 +26991,7 @@ async function introspectPostgresDatabase(database2, tableNames) {
         initiallyDeferred: Boolean(row.initiallyDeferred),
         validated: Boolean(row.validated)
       };
-      table.foreignKeys.set(foreignKey.name, foreignKey);
+      table2.foreignKeys.set(foreignKey2.name, foreignKey2);
     } else if (row.type === "x") {
       const exclusion = {
         name: String(row.name),
@@ -26986,13 +26999,13 @@ async function introspectPostgresDatabase(database2, tableNames) {
         deferrable: Boolean(row.deferrable),
         initiallyDeferred: Boolean(row.initiallyDeferred)
       };
-      table.exclusions.set(exclusion.name, exclusion);
+      table2.exclusions.set(exclusion.name, exclusion);
     }
   }
-  for (const table of result.values()) {
-    if (table.primaryKey.length > 0) continue;
-    const primary = [...table.indexes.values()].find((index) => index.primary);
-    if (primary) table.primaryKey = [...primary.columns];
+  for (const table2 of result.values()) {
+    if (table2.primaryKey.length > 0) continue;
+    const primary = [...table2.indexes.values()].find((index2) => index2.primary);
+    if (primary) table2.primaryKey = [...primary.columns];
   }
   return result;
 }
@@ -27065,8 +27078,8 @@ var defaultExpressions = /* @__PURE__ */ new Set([
   "CURRENT_TIME",
   "gen_random_uuid()"
 ]);
-function rejectFields(value, fields, label) {
-  for (const field of fields) {
+function rejectFields(value, fields2, label) {
+  for (const field of fields2) {
     if (Object.hasOwn(value, field)) {
       throw new Error(`${label} cannot define MySQL-only field '${field}'.`);
     }
@@ -27091,21 +27104,21 @@ function orderedArray2(value, label) {
   const highest = Math.max(...entries.map(([key]) => Number(key)));
   return Array.from(
     { length: highest - base + 1 },
-    (_, index) => value[String(index + base)]
+    (_, index2) => value[String(index2 + base)]
   );
 }
 __name(orderedArray2, "orderedArray");
 function skipQuotedSpan(text2, start, quote) {
   const escapes = quote === "'" && /[eE]/.test(text2[start - 1] ?? "") && !/[\p{L}\p{N}_$]/u.test(text2[start - 2] ?? "");
-  let index = start + 1;
-  while (index < text2.length) {
-    if (escapes && text2[index] === "\\") {
-      index += 2;
-    } else if (text2[index] === quote) {
-      if (text2[index + 1] === quote) index += 2;
-      else return index;
+  let index2 = start + 1;
+  while (index2 < text2.length) {
+    if (escapes && text2[index2] === "\\") {
+      index2 += 2;
+    } else if (text2[index2] === quote) {
+      if (text2[index2 + 1] === quote) index2 += 2;
+      else return index2;
     } else {
-      index += 1;
+      index2 += 1;
     }
   }
   throw new Error("Schema SQL expression has an unterminated quoted value.");
@@ -27116,13 +27129,13 @@ function sqlFragment(value, label) {
     throw new Error(`${label} must be one SQL expression without a semicolon.`);
   }
   let depth = 0;
-  for (let index = 0; index < value.length; index += 1) {
-    const char = value[index];
+  for (let index2 = 0; index2 < value.length; index2 += 1) {
+    const char = value[index2];
     if (char === "'" || char === '"') {
-      index = skipQuotedSpan(value, index, char);
+      index2 = skipQuotedSpan(value, index2, char);
       continue;
     }
-    const next = value[index + 1];
+    const next = value[index2 + 1];
     if (char === "-" && next === "-" || char === "/" && next === "*") {
       throw new Error(`${label} must not contain SQL comments.`);
     }
@@ -27161,96 +27174,96 @@ function validateColumn2(name, source) {
     throw new Error(`Column '${name}' has unsupported PostgreSQL type '${source.type}'.`);
   }
   const type = source.type === "int" ? "integer" : source.type === "decimal" ? "numeric" : source.type;
-  const column = { ...source, type };
+  const column2 = { ...source, type };
   if (type === "char" || type === "varchar") {
-    if (!Number.isInteger(column.length) || (column.length ?? 0) < 1 || (column.length ?? 0) > 10485760) {
+    if (!Number.isInteger(column2.length) || (column2.length ?? 0) < 1 || (column2.length ?? 0) > 10485760) {
       throw new Error(`Column '${name}' requires a length between 1 and 10485760.`);
     }
-  } else if (column.length !== void 0) {
+  } else if (column2.length !== void 0) {
     throw new Error(`Column '${name}' cannot define length for type '${type}'.`);
   }
   if (type === "numeric") {
-    if (!Number.isInteger(column.precision) || (column.precision ?? 0) < 1 || (column.precision ?? 0) > 1e3) {
+    if (!Number.isInteger(column2.precision) || (column2.precision ?? 0) < 1 || (column2.precision ?? 0) > 1e3) {
       throw new Error(`Numeric column '${name}' requires precision between 1 and 1000.`);
     }
-    if (!Number.isInteger(column.scale) || (column.scale ?? -1) < 0 || (column.scale ?? 0) > (column.precision ?? 0)) {
+    if (!Number.isInteger(column2.scale) || (column2.scale ?? -1) < 0 || (column2.scale ?? 0) > (column2.precision ?? 0)) {
       throw new Error(`Numeric column '${name}' requires scale between 0 and precision.`);
     }
-  } else if (column.precision !== void 0 || column.scale !== void 0) {
+  } else if (column2.precision !== void 0 || column2.scale !== void 0) {
     throw new Error(`Column '${name}' can only define precision/scale for numeric.`);
   }
   if (vectorTypes.has(type)) {
     const maximumDimensions = type === "sparsevec" ? 1e9 : 16e3;
-    if (!Number.isInteger(column.dimensions) || (column.dimensions ?? 0) < 1 || (column.dimensions ?? 0) > maximumDimensions) {
+    if (!Number.isInteger(column2.dimensions) || (column2.dimensions ?? 0) < 1 || (column2.dimensions ?? 0) > maximumDimensions) {
       throw new Error(
         `Vector column '${name}' requires dimensions between 1 and ${maximumDimensions}.`
       );
     }
-  } else if (column.dimensions !== void 0) {
+  } else if (column2.dimensions !== void 0) {
     throw new Error(`Column '${name}' can only define dimensions for vector types.`);
   }
   if (spatialTypes.has(type)) {
-    if (column.spatialType === void 0 !== (column.srid === void 0)) {
+    if (column2.spatialType === void 0 !== (column2.srid === void 0)) {
       throw new Error(
         `Spatial column '${name}' must define spatialType and srid together or omit both.`
       );
     }
-    if (column.spatialType !== void 0 && (!spatialSubtypes.has(column.spatialType) || !Number.isInteger(column.srid) || (column.srid ?? -1) < 0 || (column.srid ?? 1e6) > 999999)) {
+    if (column2.spatialType !== void 0 && (!spatialSubtypes.has(column2.spatialType) || !Number.isInteger(column2.srid) || (column2.srid ?? -1) < 0 || (column2.srid ?? 1e6) > 999999)) {
       throw new Error(`Spatial column '${name}' has an invalid spatialType or srid.`);
     }
-  } else if (column.spatialType !== void 0 || column.srid !== void 0) {
+  } else if (column2.spatialType !== void 0 || column2.srid !== void 0) {
     throw new Error(`Column '${name}' can only define spatialType/srid for PostGIS types.`);
   }
-  if (column.default !== void 0 && column.defaultExpression !== void 0) {
+  if (column2.default !== void 0 && column2.defaultExpression !== void 0) {
     throw new Error(`Column '${name}' cannot define both default and defaultExpression.`);
   }
-  if (column.defaultExpression !== void 0 && !defaultExpressions.has(column.defaultExpression)) {
+  if (column2.defaultExpression !== void 0 && !defaultExpressions.has(column2.defaultExpression)) {
     throw new Error(`Column '${name}' has an unsupported default expression.`);
   }
-  if (column.default !== void 0 && column.default !== null && typeof column.default === "object" && type !== "json" && type !== "jsonb") {
+  if (column2.default !== void 0 && column2.default !== null && typeof column2.default === "object" && type !== "json" && type !== "jsonb") {
     throw new Error(`Object defaults are only supported for json/jsonb column '${name}'.`);
   }
-  if (column.identity && !integerTypes2.has(type)) {
+  if (column2.identity && !integerTypes2.has(type)) {
     throw new Error(`Identity column '${name}' must use an integer type.`);
   }
-  if (column.identity && column.nullable) {
+  if (column2.identity && column2.nullable) {
     throw new Error(`Identity column '${name}' cannot be nullable.`);
   }
-  if (column.comment !== void 0 && typeof column.comment !== "string") {
+  if (column2.comment !== void 0 && typeof column2.comment !== "string") {
     throw new Error(`Column '${name}' comment must be a string.`);
   }
-  return column;
+  return column2;
 }
 __name(validateColumn2, "validateColumn");
-function validateIndex2(index, columns, checkColumnExistence = true) {
-  assertPostgresIdentifier(index.name, "index name");
+function validateIndex2(index2, columns, checkColumnExistence = true) {
+  assertPostgresIdentifier(index2.name, "index name");
   const indexColumns = orderedArray2(
-    index.columns,
-    `Index '${index.name}' columns`
+    index2.columns,
+    `Index '${index2.name}' columns`
   );
-  if (indexColumns.length === 0) throw new Error(`Index '${index.name}' requires columns.`);
-  const normalizedColumns = indexColumns.map((column) => {
-    const definition = typeof column === "string" ? { name: column } : column;
+  if (indexColumns.length === 0) throw new Error(`Index '${index2.name}' requires columns.`);
+  const normalizedColumns = indexColumns.map((column2) => {
+    const definition = typeof column2 === "string" ? { name: column2 } : column2;
     if (!definition || typeof definition !== "object") {
-      throw new Error(`Index '${index.name}' columns must be strings or objects.`);
+      throw new Error(`Index '${index2.name}' columns must be strings or objects.`);
     }
-    assertPostgresIdentifier(definition.name, `index '${index.name}' column`);
+    assertPostgresIdentifier(definition.name, `index '${index2.name}' column`);
     if (checkColumnExistence && !columns[definition.name]) {
-      throw new Error(`Index '${index.name}' references missing column '${definition.name}'.`);
+      throw new Error(`Index '${index2.name}' references missing column '${definition.name}'.`);
     }
     if (definition.operatorClass !== void 0) {
       assertPostgresIdentifier(
         definition.operatorClass,
-        `index '${index.name}' operator class`
+        `index '${index2.name}' operator class`
       );
     }
     if (definition.order !== void 0 && !["ASC", "DESC"].includes(definition.order)) {
-      throw new Error(`Index '${index.name}' order must be ASC or DESC.`);
+      throw new Error(`Index '${index2.name}' order must be ASC or DESC.`);
     }
     if (definition.nulls !== void 0 && !["FIRST", "LAST"].includes(definition.nulls)) {
-      throw new Error(`Index '${index.name}' nulls must be FIRST or LAST.`);
+      throw new Error(`Index '${index2.name}' nulls must be FIRST or LAST.`);
     }
-    if (typeof column === "string") return column;
+    if (typeof column2 === "string") return column2;
     return {
       name: definition.name,
       ...definition.operatorClass ? { operatorClass: definition.operatorClass } : {},
@@ -27258,56 +27271,56 @@ function validateIndex2(index, columns, checkColumnExistence = true) {
       ...definition.nulls ? { nulls: definition.nulls } : {}
     };
   });
-  const include = index.include ? orderedArray2(index.include, `Index '${index.name}' include`) : void 0;
-  for (const column of include ?? []) {
-    assertPostgresIdentifier(column, `index '${index.name}' include column`);
-    if (checkColumnExistence && !columns[column]) {
-      throw new Error(`Index '${index.name}' includes missing column '${column}'.`);
+  const include = index2.include ? orderedArray2(index2.include, `Index '${index2.name}' include`) : void 0;
+  for (const column2 of include ?? []) {
+    assertPostgresIdentifier(column2, `index '${index2.name}' include column`);
+    if (checkColumnExistence && !columns[column2]) {
+      throw new Error(`Index '${index2.name}' includes missing column '${column2}'.`);
     }
   }
-  if (index.unique && index.method && index.method !== "btree") {
-    throw new Error(`Unique index '${index.name}' must use btree.`);
+  if (index2.unique && index2.method && index2.method !== "btree") {
+    throw new Error(`Unique index '${index2.name}' must use btree.`);
   }
-  if (index.method && !indexMethods.has(index.method)) {
-    throw new Error(`Index '${index.name}' has unsupported method '${index.method}'.`);
+  if (index2.method && !indexMethods.has(index2.method)) {
+    throw new Error(`Index '${index2.name}' has unsupported method '${index2.method}'.`);
   }
-  if (checkColumnExistence && (index.method === "hnsw" || index.method === "ivfflat")) {
-    for (const column of normalizedColumns) {
-      const name = typeof column === "string" ? column : column.name;
+  if (checkColumnExistence && (index2.method === "hnsw" || index2.method === "ivfflat")) {
+    for (const column2 of normalizedColumns) {
+      const name = typeof column2 === "string" ? column2 : column2.name;
       const definition = columns[name];
       if (!definition || !vectorTypes.has(definition.type)) {
         throw new Error(
-          `${index.method.toUpperCase()} index '${index.name}' requires vector, halfvec, or sparsevec columns.`
+          `${index2.method.toUpperCase()} index '${index2.name}' requires vector, halfvec, or sparsevec columns.`
         );
       }
       const maximumIndexedDimensions = definition.type === "vector" ? 2e3 : definition.type === "halfvec" ? 4e3 : Number.POSITIVE_INFINITY;
       if ((definition.dimensions ?? 0) > maximumIndexedDimensions) {
         throw new Error(
-          `${index.method.toUpperCase()} index '${index.name}' supports at most ${maximumIndexedDimensions} dimensions for ${definition.type}.`
+          `${index2.method.toUpperCase()} index '${index2.name}' supports at most ${maximumIndexedDimensions} dimensions for ${definition.type}.`
         );
       }
     }
   }
   let options;
-  if (index.options !== void 0) {
-    if (!index.options || typeof index.options !== "object" || Array.isArray(index.options)) {
-      throw new Error(`Index '${index.name}' options must be an object.`);
+  if (index2.options !== void 0) {
+    if (!index2.options || typeof index2.options !== "object" || Array.isArray(index2.options)) {
+      throw new Error(`Index '${index2.name}' options must be an object.`);
     }
     options = {};
-    for (const [key, value] of Object.entries(index.options)) {
-      assertPostgresIdentifier(key, `index '${index.name}' option`);
+    for (const [key, value] of Object.entries(index2.options)) {
+      assertPostgresIdentifier(key, `index '${index2.name}' option`);
       if (!["string", "number", "boolean"].includes(typeof value) || typeof value === "number" && !Number.isFinite(value) || typeof value === "string" && (value.length === 0 || value.includes("\0"))) {
-        throw new Error(`Index '${index.name}' option '${key}' has an unsupported value.`);
+        throw new Error(`Index '${index2.name}' option '${key}' has an unsupported value.`);
       }
       options[key] = value;
     }
   }
   return {
-    ...index,
+    ...index2,
     columns: normalizedColumns,
     ...include ? { include } : {},
     ...options ? { options } : {},
-    ...index.where ? { where: sqlFragment(index.where, `Index '${index.name}' predicate`) } : {}
+    ...index2.where ? { where: sqlFragment(index2.where, `Index '${index2.name}' predicate`) } : {}
   };
 }
 __name(validateIndex2, "validateIndex");
@@ -27355,41 +27368,41 @@ function validateCheck(check) {
   };
 }
 __name(validateCheck, "validateCheck");
-function validateForeignKey2(foreignKey, columns, checkColumnExistence = true) {
-  assertPostgresIdentifier(foreignKey.name, "foreign key name");
-  assertPostgresIdentifier(foreignKey.references?.table, `foreign key '${foreignKey.name}' table`);
-  const local = orderedArray2(foreignKey.columns, `Foreign key '${foreignKey.name}' columns`);
+function validateForeignKey2(foreignKey2, columns, checkColumnExistence = true) {
+  assertPostgresIdentifier(foreignKey2.name, "foreign key name");
+  assertPostgresIdentifier(foreignKey2.references?.table, `foreign key '${foreignKey2.name}' table`);
+  const local = orderedArray2(foreignKey2.columns, `Foreign key '${foreignKey2.name}' columns`);
   const referenced = orderedArray2(
-    foreignKey.references?.columns,
-    `Foreign key '${foreignKey.name}' referenced columns`
+    foreignKey2.references?.columns,
+    `Foreign key '${foreignKey2.name}' referenced columns`
   );
   if (local.length === 0 || local.length !== referenced.length) {
-    throw new Error(`Foreign key '${foreignKey.name}' requires matching non-empty column lists.`);
+    throw new Error(`Foreign key '${foreignKey2.name}' requires matching non-empty column lists.`);
   }
-  for (const column of local) {
-    assertPostgresIdentifier(column, `foreign key '${foreignKey.name}' column`);
-    if (checkColumnExistence && !columns[column]) {
-      throw new Error(`Foreign key '${foreignKey.name}' references missing local column '${column}'.`);
+  for (const column2 of local) {
+    assertPostgresIdentifier(column2, `foreign key '${foreignKey2.name}' column`);
+    if (checkColumnExistence && !columns[column2]) {
+      throw new Error(`Foreign key '${foreignKey2.name}' references missing local column '${column2}'.`);
     }
   }
-  for (const column of referenced) {
-    assertPostgresIdentifier(column, `foreign key '${foreignKey.name}' referenced column`);
+  for (const column2 of referenced) {
+    assertPostgresIdentifier(column2, `foreign key '${foreignKey2.name}' referenced column`);
   }
-  if (foreignKey.initiallyDeferred && !foreignKey.deferrable) {
-    throw new Error(`Foreign key '${foreignKey.name}' cannot be initially deferred unless deferrable.`);
+  if (foreignKey2.initiallyDeferred && !foreignKey2.deferrable) {
+    throw new Error(`Foreign key '${foreignKey2.name}' cannot be initially deferred unless deferrable.`);
   }
   const onDelete = canonicalReferentialAction2(
-    foreignKey.onDelete,
-    `Foreign key '${foreignKey.name}' onDelete`
+    foreignKey2.onDelete,
+    `Foreign key '${foreignKey2.name}' onDelete`
   );
   const onUpdate = canonicalReferentialAction2(
-    foreignKey.onUpdate,
-    `Foreign key '${foreignKey.name}' onUpdate`
+    foreignKey2.onUpdate,
+    `Foreign key '${foreignKey2.name}' onUpdate`
   );
   return {
-    ...foreignKey,
+    ...foreignKey2,
     columns: local,
-    references: { table: foreignKey.references.table, columns: referenced },
+    references: { table: foreignKey2.references.table, columns: referenced },
     ...onDelete ? { onDelete } : {},
     ...onUpdate ? { onUpdate } : {}
   };
@@ -27406,28 +27419,28 @@ function validateTable2(name, source) {
     `PostgreSQL table '${name}'`
   );
   const columns = Object.fromEntries(
-    Object.entries(source.columns).map(([column, definition]) => [
-      column,
-      validateColumn2(column, definition)
+    Object.entries(source.columns).map(([column2, definition]) => [
+      column2,
+      validateColumn2(column2, definition)
     ])
   );
   if (Object.keys(columns).length === 0) throw new Error(`Table '${name}' requires columns.`);
-  const primaryKey = source.primaryKey ? orderedArray2(source.primaryKey, `Table '${name}' primary key`) : Object.entries(columns).filter(([, column]) => column.primary).map(([column]) => column);
-  for (const column of primaryKey) {
-    if (!columns[column]) throw new Error(`Table '${name}' primary key references '${column}'.`);
+  const primaryKey = source.primaryKey ? orderedArray2(source.primaryKey, `Table '${name}' primary key`) : Object.entries(columns).filter(([, column2]) => column2.primary).map(([column2]) => column2);
+  for (const column2 of primaryKey) {
+    if (!columns[column2]) throw new Error(`Table '${name}' primary key references '${column2}'.`);
   }
-  const indexes = orderedArray2(source.indexes ?? [], `Table '${name}' indexes`).map((index) => validateIndex2(index, columns));
+  const indexes = orderedArray2(source.indexes ?? [], `Table '${name}' indexes`).map((index2) => validateIndex2(index2, columns));
   const checks = orderedArray2(source.checks ?? [], `Table '${name}' checks`).map(validateCheck);
   const foreignKeys = orderedArray2(
     source.foreignKeys ?? [],
     `Table '${name}' foreign keys`
-  ).map((foreignKey) => validateForeignKey2(foreignKey, columns));
+  ).map((foreignKey2) => validateForeignKey2(foreignKey2, columns));
   const exclusions = orderedArray2(
     source.exclusions ?? [],
     `Table '${name}' exclusions`
   ).map((exclusion) => validateExclusion(exclusion, columns));
-  const names = [...indexes, ...checks, ...foreignKeys, ...exclusions].map((entry) => entry.name);
-  if (new Set(names).size !== names.length) {
+  const names2 = [...indexes, ...checks, ...foreignKeys, ...exclusions].map((entry) => entry.name);
+  if (new Set(names2).size !== names2.length) {
     throw new Error(`Table '${name}' contains duplicate index or constraint names.`);
   }
   return {
@@ -27441,58 +27454,58 @@ function validateTable2(name, source) {
   };
 }
 __name(validateTable2, "validateTable");
-function validateOperation(operation) {
-  if (!operation || typeof operation !== "object" || typeof operation.type !== "string") {
+function validateOperation(operation2) {
+  if (!operation2 || typeof operation2 !== "object" || typeof operation2.type !== "string") {
     throw new Error("Migration operation must be an object with a type.");
   }
-  const operationRecord = operation;
+  const operationRecord = operation2;
   for (const key of ["table", "from", "to", "column", "index", "constraint"]) {
     if (typeof operationRecord[key] === "string") {
       assertPostgresIdentifier(operationRecord[key], `migration ${key}`);
     }
   }
-  if (["dropTable", "dropColumn", "sql"].includes(operation.type) && operationRecord.allowDataLoss !== true) {
-    throw new Error(`${operation.type} requires allowDataLoss=true.`);
+  if (["dropTable", "dropColumn", "sql"].includes(operation2.type) && operationRecord.allowDataLoss !== true) {
+    throw new Error(`${operation2.type} requires allowDataLoss=true.`);
   }
-  if ("definition" in operation) {
-    if (operation.type === "addColumn" || operation.type === "alterColumn") {
+  if ("definition" in operation2) {
+    if (operation2.type === "addColumn" || operation2.type === "alterColumn") {
       return {
-        ...operation,
-        definition: validateColumn2(operation.column, operation.definition),
-        ...operation.type === "alterColumn" && operation.using ? { using: sqlFragment(operation.using, "ALTER COLUMN USING expression") } : {}
+        ...operation2,
+        definition: validateColumn2(operation2.column, operation2.definition),
+        ...operation2.type === "alterColumn" && operation2.using ? { using: sqlFragment(operation2.using, "ALTER COLUMN USING expression") } : {}
       };
     }
-    if (operation.type === "addIndex") {
+    if (operation2.type === "addIndex") {
       return {
-        ...operation,
-        definition: validateIndex2(operation.definition, {}, false)
+        ...operation2,
+        definition: validateIndex2(operation2.definition, {}, false)
       };
-    } else if (operation.type === "addCheck") {
-      return { ...operation, definition: validateCheck(operation.definition) };
-    } else if (operation.type === "addForeignKey") {
+    } else if (operation2.type === "addCheck") {
+      return { ...operation2, definition: validateCheck(operation2.definition) };
+    } else if (operation2.type === "addForeignKey") {
       return {
-        ...operation,
-        definition: validateForeignKey2(operation.definition, {}, false)
+        ...operation2,
+        definition: validateForeignKey2(operation2.definition, {}, false)
       };
-    } else if (operation.type === "addExclusion") {
+    } else if (operation2.type === "addExclusion") {
       return {
-        ...operation,
-        definition: validateExclusion(operation.definition, {}, false)
+        ...operation2,
+        definition: validateExclusion(operation2.definition, {}, false)
       };
     }
   }
-  if (operation.type === "sql") {
-    if (typeof operation.sql !== "string" || operation.sql.trim().length === 0) {
+  if (operation2.type === "sql") {
+    if (typeof operation2.sql !== "string" || operation2.sql.trim().length === 0) {
       throw new Error("Raw migration SQL cannot be empty.");
     }
-    if (/qbxsql_internal/i.test(operation.sql)) {
+    if (/qbxsql_internal/i.test(operation2.sql)) {
       throw new Error("Raw SQL migrations may not reference qbxsql metadata tables.");
     }
   }
-  if (operation.type === "releaseTable" && operation.allowOwnershipTransfer !== true) {
+  if (operation2.type === "releaseTable" && operation2.allowOwnershipTransfer !== true) {
     throw new Error("releaseTable requires allowOwnershipTransfer=true.");
   }
-  return operation;
+  return operation2;
 }
 __name(validateOperation, "validateOperation");
 function validateExtensions(source) {
@@ -27517,8 +27530,8 @@ function validateExtensions(source) {
       ...requirement.minimumVersion ? { minimumVersion: requirement.minimumVersion } : {}
     };
   });
-  const names = requirements.map((requirement) => requirement.name);
-  if (new Set(names).size !== names.length) {
+  const names2 = requirements.map((requirement) => requirement.name);
+  if (new Set(names2).size !== names2.length) {
     throw new Error("PostgreSQL extension requirements cannot contain duplicate names.");
   }
   return requirements.sort((left, right) => left.name.localeCompare(right.name));
@@ -27529,17 +27542,17 @@ function assertExtensionDeclarations(extensions, tables) {
   let needsVector = false;
   let needsTrigram = false;
   let needsPostgis = false;
-  for (const table of Object.values(tables)) {
-    if (Object.values(table.columns).some((column) => vectorTypes.has(column.type))) {
+  for (const table2 of Object.values(tables)) {
+    if (Object.values(table2.columns).some((column2) => vectorTypes.has(column2.type))) {
       needsVector = true;
     }
-    if (Object.values(table.columns).some((column) => spatialTypes.has(column.type))) {
+    if (Object.values(table2.columns).some((column2) => spatialTypes.has(column2.type))) {
       needsPostgis = true;
     }
-    for (const index of table.indexes ?? []) {
-      if (index.method === "hnsw" || index.method === "ivfflat") needsVector = true;
-      for (const column of index.columns) {
-        const operatorClass = typeof column === "string" ? void 0 : column.operatorClass;
+    for (const index2 of table2.indexes ?? []) {
+      if (index2.method === "hnsw" || index2.method === "ivfflat") needsVector = true;
+      for (const column2 of index2.columns) {
+        const operatorClass = typeof column2 === "string" ? void 0 : column2.operatorClass;
         if (operatorClass === "gin_trgm_ops" || operatorClass === "gist_trgm_ops") {
           needsTrigram = true;
         }
@@ -27588,7 +27601,7 @@ function validatePostgresSchema(input) {
     throw new Error("PostgreSQL schema must define tables.");
   }
   const tables = Object.fromEntries(
-    Object.entries(input.tables).map(([name, table]) => [name, validateTable2(name, table)])
+    Object.entries(input.tables).map(([name, table2]) => [name, validateTable2(name, table2)])
   );
   const extensions = validateExtensions(input.extensions);
   assertExtensionDeclarations(extensions, tables);
@@ -27611,8 +27624,8 @@ function quotePostgresIdentifier(identifier) {
   return `"${identifier}"`;
 }
 __name(quotePostgresIdentifier, "quotePostgresIdentifier");
-function qualifiedTable(table) {
-  return `"public".${quotePostgresIdentifier(table)}`;
+function qualifiedTable(table2) {
+  return `"public".${quotePostgresIdentifier(table2)}`;
 }
 __name(qualifiedTable, "qualifiedTable");
 function postgresLiteral(value, type) {
@@ -27630,25 +27643,25 @@ function postgresLiteral(value, type) {
   throw new Error(`Unsupported PostgreSQL literal of type ${typeof value}.`);
 }
 __name(postgresLiteral, "postgresLiteral");
-function postgresType(column) {
-  if (column.type === "vector" || column.type === "halfvec" || column.type === "sparsevec") {
-    return `${column.type.toUpperCase()}(${column.dimensions})`;
+function postgresType(column2) {
+  if (column2.type === "vector" || column2.type === "halfvec" || column2.type === "sparsevec") {
+    return `${column2.type.toUpperCase()}(${column2.dimensions})`;
   }
-  if ((column.type === "geometry" || column.type === "geography") && column.spatialType && column.srid !== void 0) {
-    return `${column.type.toUpperCase()}(${column.spatialType.toUpperCase()},${column.srid})`;
+  if ((column2.type === "geometry" || column2.type === "geography") && column2.spatialType && column2.srid !== void 0) {
+    return `${column2.type.toUpperCase()}(${column2.spatialType.toUpperCase()},${column2.srid})`;
   }
-  switch (column.type) {
+  switch (column2.type) {
     case "int":
       return "INTEGER";
     case "decimal":
     case "numeric":
-      return `NUMERIC(${column.precision},${column.scale})`;
+      return `NUMERIC(${column2.precision},${column2.scale})`;
     case "double":
       return "DOUBLE PRECISION";
     case "char":
-      return `CHARACTER(${column.length})`;
+      return `CHARACTER(${column2.length})`;
     case "varchar":
-      return `CHARACTER VARYING(${column.length})`;
+      return `CHARACTER VARYING(${column2.length})`;
     case "timestamptz":
       return "TIMESTAMP WITH TIME ZONE";
     // format_type() spells these out, and the planner compares against it, so
@@ -27658,16 +27671,16 @@ function postgresType(column) {
     case "time":
       return "TIME WITHOUT TIME ZONE";
     default:
-      return column.type.toUpperCase();
+      return column2.type.toUpperCase();
   }
 }
 __name(postgresType, "postgresType");
-function postgresIndexColumnSql(column) {
-  if (typeof column === "string") return quotePostgresIdentifier(column);
-  const parts = [quotePostgresIdentifier(column.name)];
-  if (column.operatorClass) parts.push(quotePostgresIdentifier(column.operatorClass));
-  if (column.order) parts.push(column.order);
-  if (column.nulls) parts.push(`NULLS ${column.nulls}`);
+function postgresIndexColumnSql(column2) {
+  if (typeof column2 === "string") return quotePostgresIdentifier(column2);
+  const parts = [quotePostgresIdentifier(column2.name)];
+  if (column2.operatorClass) parts.push(quotePostgresIdentifier(column2.operatorClass));
+  if (column2.order) parts.push(column2.order);
+  if (column2.nulls) parts.push(`NULLS ${column2.nulls}`);
   return parts.join(" ");
 }
 __name(postgresIndexColumnSql, "postgresIndexColumnSql");
@@ -27675,22 +27688,22 @@ function postgresIndexOptionSql(value) {
   return typeof value === "string" ? postgresLiteral(value) : postgresLiteral(value);
 }
 __name(postgresIndexOptionSql, "postgresIndexOptionSql");
-function postgresDefault(column) {
-  if (column.defaultExpression !== void 0) return column.defaultExpression;
-  if (column.default !== void 0) return postgresLiteral(column.default, column.type);
+function postgresDefault(column2) {
+  if (column2.defaultExpression !== void 0) return column2.defaultExpression;
+  if (column2.default !== void 0) return postgresLiteral(column2.default, column2.type);
   return null;
 }
 __name(postgresDefault, "postgresDefault");
-function postgresColumnSql(name, column) {
-  const parts = [quotePostgresIdentifier(name), postgresType(column)];
-  if (column.identity) {
+function postgresColumnSql(name, column2) {
+  const parts = [quotePostgresIdentifier(name), postgresType(column2)];
+  if (column2.identity) {
     parts.push(
-      `GENERATED ${column.identity === "always" ? "ALWAYS" : "BY DEFAULT"} AS IDENTITY`
+      `GENERATED ${column2.identity === "always" ? "ALWAYS" : "BY DEFAULT"} AS IDENTITY`
     );
   }
-  const defaultValue = postgresDefault(column);
+  const defaultValue = postgresDefault(column2);
   if (defaultValue !== null) parts.push(`DEFAULT ${defaultValue}`);
-  parts.push(column.nullable ? "NULL" : "NOT NULL");
+  parts.push(column2.nullable ? "NULL" : "NOT NULL");
   return parts.join(" ");
 }
 __name(postgresColumnSql, "postgresColumnSql");
@@ -27698,17 +27711,17 @@ function postgresCheckSql(check, notValid = false) {
   return `CONSTRAINT ${quotePostgresIdentifier(check.name)} CHECK (${check.expression})${notValid ? " NOT VALID" : ""}`;
 }
 __name(postgresCheckSql, "postgresCheckSql");
-function postgresForeignKeySql(foreignKey, notValid = false) {
+function postgresForeignKeySql(foreignKey2, notValid = false) {
   const parts = [
-    `CONSTRAINT ${quotePostgresIdentifier(foreignKey.name)}`,
-    `FOREIGN KEY (${foreignKey.columns.map(quotePostgresIdentifier).join(", ")})`,
-    `REFERENCES ${qualifiedTable(foreignKey.references.table)} (${foreignKey.references.columns.map(quotePostgresIdentifier).join(", ")})`
+    `CONSTRAINT ${quotePostgresIdentifier(foreignKey2.name)}`,
+    `FOREIGN KEY (${foreignKey2.columns.map(quotePostgresIdentifier).join(", ")})`,
+    `REFERENCES ${qualifiedTable(foreignKey2.references.table)} (${foreignKey2.references.columns.map(quotePostgresIdentifier).join(", ")})`
   ];
-  if (foreignKey.onDelete) parts.push(`ON DELETE ${foreignKey.onDelete}`);
-  if (foreignKey.onUpdate) parts.push(`ON UPDATE ${foreignKey.onUpdate}`);
-  if (foreignKey.deferrable) {
+  if (foreignKey2.onDelete) parts.push(`ON DELETE ${foreignKey2.onDelete}`);
+  if (foreignKey2.onUpdate) parts.push(`ON UPDATE ${foreignKey2.onUpdate}`);
+  if (foreignKey2.deferrable) {
     parts.push("DEFERRABLE");
-    if (foreignKey.initiallyDeferred) parts.push("INITIALLY DEFERRED");
+    if (foreignKey2.initiallyDeferred) parts.push("INITIALLY DEFERRED");
   }
   if (notValid) parts.push("NOT VALID");
   return parts.join(" ");
@@ -27732,16 +27745,16 @@ function postgresExclusionSql(exclusion) {
   return parts.join(" ");
 }
 __name(postgresExclusionSql, "postgresExclusionSql");
-function createPostgresTableSql(name, table) {
-  const definitions = Object.entries(table.columns).map(
-    ([column, definition]) => postgresColumnSql(column, definition)
+function createPostgresTableSql(name, table2) {
+  const definitions = Object.entries(table2.columns).map(
+    ([column2, definition]) => postgresColumnSql(column2, definition)
   );
-  const primary = table.primaryKey ?? Object.entries(table.columns).filter(([, column]) => column.primary).map(([column]) => column);
+  const primary = table2.primaryKey ?? Object.entries(table2.columns).filter(([, column2]) => column2.primary).map(([column2]) => column2);
   if (primary.length > 0) {
     definitions.push(`PRIMARY KEY (${primary.map(quotePostgresIdentifier).join(", ")})`);
   }
-  for (const check of table.checks ?? []) definitions.push(postgresCheckSql(check));
-  for (const exclusion of table.exclusions ?? []) {
+  for (const check of table2.checks ?? []) definitions.push(postgresCheckSql(check));
+  for (const exclusion of table2.exclusions ?? []) {
     definitions.push(postgresExclusionSql(exclusion));
   }
   return `CREATE TABLE ${qualifiedTable(name)} (
@@ -27749,117 +27762,117 @@ function createPostgresTableSql(name, table) {
 )`;
 }
 __name(createPostgresTableSql, "createPostgresTableSql");
-function createPostgresIndexSql(table, index, concurrently, ifNotExists = false) {
-  const method = (index.method ?? "btree").toUpperCase();
-  const include = index.include && index.include.length > 0 ? ` INCLUDE (${index.include.map(quotePostgresIdentifier).join(", ")})` : "";
-  const predicate = index.where ? ` WHERE (${index.where})` : "";
-  const options = index.options && Object.keys(index.options).length > 0 ? ` WITH (${Object.entries(index.options).map(([key, value]) => `${quotePostgresIdentifier(key)} = ${postgresIndexOptionSql(value)}`).join(", ")})` : "";
-  return `CREATE ${index.unique ? "UNIQUE " : ""}INDEX${concurrently ? " CONCURRENTLY" : ""}${ifNotExists ? " IF NOT EXISTS" : ""} ${quotePostgresIdentifier(index.name)} ON ${qualifiedTable(table)} USING ${method} (${index.columns.map(postgresIndexColumnSql).join(", ")})${include}${options}${predicate}`;
+function createPostgresIndexSql(table2, index2, concurrently, ifNotExists = false) {
+  const method = (index2.method ?? "btree").toUpperCase();
+  const include = index2.include && index2.include.length > 0 ? ` INCLUDE (${index2.include.map(quotePostgresIdentifier).join(", ")})` : "";
+  const predicate = index2.where ? ` WHERE (${index2.where})` : "";
+  const options = index2.options && Object.keys(index2.options).length > 0 ? ` WITH (${Object.entries(index2.options).map(([key, value]) => `${quotePostgresIdentifier(key)} = ${postgresIndexOptionSql(value)}`).join(", ")})` : "";
+  return `CREATE ${index2.unique ? "UNIQUE " : ""}INDEX${concurrently ? " CONCURRENTLY" : ""}${ifNotExists ? " IF NOT EXISTS" : ""} ${quotePostgresIdentifier(index2.name)} ON ${qualifiedTable(table2)} USING ${method} (${index2.columns.map(postgresIndexColumnSql).join(", ")})${include}${options}${predicate}`;
 }
 __name(createPostgresIndexSql, "createPostgresIndexSql");
-function postgresMigrationStatements(operation) {
-  switch (operation.type) {
+function postgresMigrationStatements(operation2) {
+  switch (operation2.type) {
     case "renameTable":
       return [{
-        sql: `ALTER TABLE ${qualifiedTable(operation.from)} RENAME TO ${quotePostgresIdentifier(operation.to)}`,
-        renameOwnership: { from: operation.from, to: operation.to }
+        sql: `ALTER TABLE ${qualifiedTable(operation2.from)} RENAME TO ${quotePostgresIdentifier(operation2.to)}`,
+        renameOwnership: { from: operation2.from, to: operation2.to }
       }];
     case "renameColumn":
       return [{
-        sql: `ALTER TABLE ${qualifiedTable(operation.table)} RENAME COLUMN ${quotePostgresIdentifier(operation.from)} TO ${quotePostgresIdentifier(operation.to)}`
+        sql: `ALTER TABLE ${qualifiedTable(operation2.table)} RENAME COLUMN ${quotePostgresIdentifier(operation2.from)} TO ${quotePostgresIdentifier(operation2.to)}`
       }];
     case "dropTable":
       return [{
-        sql: `DROP TABLE IF EXISTS ${qualifiedTable(operation.table)}`,
-        dropOwnership: operation.table
+        sql: `DROP TABLE IF EXISTS ${qualifiedTable(operation2.table)}`,
+        dropOwnership: operation2.table
       }];
     case "dropColumn":
       return [{
-        sql: `ALTER TABLE ${qualifiedTable(operation.table)} DROP COLUMN IF EXISTS ${quotePostgresIdentifier(operation.column)}`
+        sql: `ALTER TABLE ${qualifiedTable(operation2.table)} DROP COLUMN IF EXISTS ${quotePostgresIdentifier(operation2.column)}`
       }];
     case "addColumn":
       return [{
-        sql: `ALTER TABLE ${qualifiedTable(operation.table)} ADD COLUMN ${postgresColumnSql(operation.column, operation.definition)}`
+        sql: `ALTER TABLE ${qualifiedTable(operation2.table)} ADD COLUMN ${postgresColumnSql(operation2.column, operation2.definition)}`
       }];
     case "alterColumn": {
-      const table = qualifiedTable(operation.table);
-      const column = quotePostgresIdentifier(operation.column);
+      const table2 = qualifiedTable(operation2.table);
+      const column2 = quotePostgresIdentifier(operation2.column);
       const statements = [{
-        sql: `ALTER TABLE ${table} ALTER COLUMN ${column} TYPE ${postgresType(operation.definition)}${operation.using ? ` USING ${operation.using}` : ""}`
+        sql: `ALTER TABLE ${table2} ALTER COLUMN ${column2} TYPE ${postgresType(operation2.definition)}${operation2.using ? ` USING ${operation2.using}` : ""}`
       }];
-      const defaultValue = postgresDefault(operation.definition);
+      const defaultValue = postgresDefault(operation2.definition);
       statements.push({
-        sql: `ALTER TABLE ${table} ALTER COLUMN ${column} ${defaultValue === null ? "DROP DEFAULT" : `SET DEFAULT ${defaultValue}`}`
+        sql: `ALTER TABLE ${table2} ALTER COLUMN ${column2} ${defaultValue === null ? "DROP DEFAULT" : `SET DEFAULT ${defaultValue}`}`
       });
       statements.push({
-        sql: `ALTER TABLE ${table} ALTER COLUMN ${column} ${operation.definition.nullable ? "DROP" : "SET"} NOT NULL`
+        sql: `ALTER TABLE ${table2} ALTER COLUMN ${column2} ${operation2.definition.nullable ? "DROP" : "SET"} NOT NULL`
       });
       return statements;
     }
     case "addIndex":
       return [{
-        sql: createPostgresIndexSql(operation.table, operation.definition, true, true),
+        sql: createPostgresIndexSql(operation2.table, operation2.definition, true, true),
         concurrent: true
       }];
     case "dropIndex":
       return [{
-        sql: `DROP INDEX CONCURRENTLY IF EXISTS "public".${quotePostgresIdentifier(operation.index)}`,
+        sql: `DROP INDEX CONCURRENTLY IF EXISTS "public".${quotePostgresIdentifier(operation2.index)}`,
         concurrent: true
       }];
     case "addForeignKey":
       return [
         {
-          sql: `ALTER TABLE ${qualifiedTable(operation.table)} ADD ${postgresForeignKeySql(operation.definition, true)}`
+          sql: `ALTER TABLE ${qualifiedTable(operation2.table)} ADD ${postgresForeignKeySql(operation2.definition, true)}`
         },
         {
-          sql: `ALTER TABLE ${qualifiedTable(operation.table)} VALIDATE CONSTRAINT ${quotePostgresIdentifier(operation.definition.name)}`
+          sql: `ALTER TABLE ${qualifiedTable(operation2.table)} VALIDATE CONSTRAINT ${quotePostgresIdentifier(operation2.definition.name)}`
         }
       ];
     case "addExclusion":
       return [{
-        sql: `ALTER TABLE ${qualifiedTable(operation.table)} ADD ${postgresExclusionSql(operation.definition)}`
+        sql: `ALTER TABLE ${qualifiedTable(operation2.table)} ADD ${postgresExclusionSql(operation2.definition)}`
       }];
     case "addCheck":
       return [
         {
-          sql: `ALTER TABLE ${qualifiedTable(operation.table)} ADD ${postgresCheckSql(operation.definition, true)}`
+          sql: `ALTER TABLE ${qualifiedTable(operation2.table)} ADD ${postgresCheckSql(operation2.definition, true)}`
         },
         {
-          sql: `ALTER TABLE ${qualifiedTable(operation.table)} VALIDATE CONSTRAINT ${quotePostgresIdentifier(operation.definition.name)}`
+          sql: `ALTER TABLE ${qualifiedTable(operation2.table)} VALIDATE CONSTRAINT ${quotePostgresIdentifier(operation2.definition.name)}`
         }
       ];
     case "dropConstraint":
       return [{
-        sql: `ALTER TABLE ${qualifiedTable(operation.table)} DROP CONSTRAINT IF EXISTS ${quotePostgresIdentifier(operation.constraint)}`
+        sql: `ALTER TABLE ${qualifiedTable(operation2.table)} DROP CONSTRAINT IF EXISTS ${quotePostgresIdentifier(operation2.constraint)}`
       }];
     case "validateConstraint":
       return [{
-        sql: `ALTER TABLE ${qualifiedTable(operation.table)} VALIDATE CONSTRAINT ${quotePostgresIdentifier(operation.constraint)}`
+        sql: `ALTER TABLE ${qualifiedTable(operation2.table)} VALIDATE CONSTRAINT ${quotePostgresIdentifier(operation2.constraint)}`
       }];
     case "setPrimaryKey":
       return [{
-        sql: `ALTER TABLE ${qualifiedTable(operation.table)} ADD PRIMARY KEY (${operation.columns.map(quotePostgresIdentifier).join(", ")})`
+        sql: `ALTER TABLE ${qualifiedTable(operation2.table)} ADD PRIMARY KEY (${operation2.columns.map(quotePostgresIdentifier).join(", ")})`
       }];
     case "dropPrimaryKey":
       return [{
-        sql: `ALTER TABLE ${qualifiedTable(operation.table)} DROP CONSTRAINT IF EXISTS ${quotePostgresIdentifier(operation.constraint ?? `${operation.table}_pkey`)}`
+        sql: `ALTER TABLE ${qualifiedTable(operation2.table)} DROP CONSTRAINT IF EXISTS ${quotePostgresIdentifier(operation2.constraint ?? `${operation2.table}_pkey`)}`
       }];
     case "releaseTable":
       return [{
-        sql: `-- release qbxsql ownership of ${qualifiedTable(operation.table)}`,
-        releaseOwnership: operation.table
+        sql: `-- release qbxsql ownership of ${qualifiedTable(operation2.table)}`,
+        releaseOwnership: operation2.table
       }];
     case "sql":
-      return [{ sql: operation.sql }];
+      return [{ sql: operation2.sql }];
   }
 }
 __name(postgresMigrationStatements, "postgresMigrationStatements");
-function commentOnTableSql(table, comment) {
-  return `COMMENT ON TABLE ${qualifiedTable(table)} IS ${postgresLiteral(comment)}`;
+function commentOnTableSql(table2, comment) {
+  return `COMMENT ON TABLE ${qualifiedTable(table2)} IS ${postgresLiteral(comment)}`;
 }
 __name(commentOnTableSql, "commentOnTableSql");
-function commentOnColumnSql(table, column, comment) {
-  return `COMMENT ON COLUMN ${qualifiedTable(table)}.${quotePostgresIdentifier(column)} IS ${postgresLiteral(comment)}`;
+function commentOnColumnSql(table2, column2, comment) {
+  return `COMMENT ON COLUMN ${qualifiedTable(table2)}.${quotePostgresIdentifier(column2)} IS ${postgresLiteral(comment)}`;
 }
 __name(commentOnColumnSql, "commentOnColumnSql");
 
@@ -27871,19 +27884,19 @@ function resultRows(result) {
   return Array.isArray(result.rows) ? result.rows : [];
 }
 __name(resultRows, "resultRows");
-function needsCanonicalization(table) {
-  return Object.values(table.columns).some(
-    (column) => column.default !== void 0 || column.defaultExpression !== void 0
-  ) || (table.checks ?? []).length > 0 || (table.exclusions ?? []).length > 0 || (table.indexes ?? []).some((index) => index.where !== void 0);
+function needsCanonicalization(table2) {
+  return Object.values(table2.columns).some(
+    (column2) => column2.default !== void 0 || column2.defaultExpression !== void 0
+  ) || (table2.checks ?? []).length > 0 || (table2.exclusions ?? []).length > 0 || (table2.indexes ?? []).some((index2) => index2.where !== void 0);
 }
 __name(needsCanonicalization, "needsCanonicalization");
-async function canonicalizeTable(connection, table) {
-  if (table.columns[probeColumn]) {
+async function canonicalizeTable(connection, table2) {
+  if (table2.columns[probeColumn]) {
     throw new Error(`column name '${probeColumn}' is reserved for canonicalization`);
   }
   const definitions = [`${quotePostgresIdentifier(probeColumn)} integer`];
-  for (const [column, definition] of Object.entries(table.columns)) {
-    const parts = [quotePostgresIdentifier(column), postgresType(definition)];
+  for (const [column2, definition] of Object.entries(table2.columns)) {
+    const parts = [quotePostgresIdentifier(column2), postgresType(definition)];
     const defaultValue = postgresDefault(definition);
     if (defaultValue !== null) parts.push(`DEFAULT ${defaultValue}`);
     definitions.push(parts.join(" "));
@@ -27891,8 +27904,8 @@ async function canonicalizeTable(connection, table) {
   await connection.query(
     `CREATE TEMPORARY TABLE ${quotePostgresIdentifier(scratchTable)} (${definitions.join(", ")})`
   );
-  const hasDefaults = Object.values(table.columns).some(
-    (column) => column.default !== void 0 || column.defaultExpression !== void 0
+  const hasDefaults = Object.values(table2.columns).some(
+    (column2) => column2.default !== void 0 || column2.defaultExpression !== void 0
   );
   if (hasDefaults) {
     const defaults2 = new Map(
@@ -27903,13 +27916,13 @@ async function canonicalizeTable(connection, table) {
           WHERE d.adrelid = ${scratchRegclass}`
       )).map((row) => [String(row.name), String(row.expression)])
     );
-    for (const [column, definition] of Object.entries(table.columns)) {
+    for (const [column2, definition] of Object.entries(table2.columns)) {
       if (definition.default === void 0 && definition.defaultExpression === void 0) continue;
-      const expression = defaults2.get(column);
+      const expression = defaults2.get(column2);
       if (expression !== void 0) definition.canonicalDefault = expression;
     }
   }
-  for (const check of table.checks ?? []) {
+  for (const check of table2.checks ?? []) {
     try {
       await connection.query(
         `ALTER TABLE pg_temp.${quotePostgresIdentifier(scratchTable)} ADD ${postgresCheckSql(check)}`
@@ -27924,13 +27937,13 @@ async function canonicalizeTable(connection, table) {
     } catch {
     }
   }
-  const predicated = (table.indexes ?? []).filter((index) => index.where !== void 0);
+  const predicated = (table2.indexes ?? []).filter((index2) => index2.where !== void 0);
   for (let position = 0; position < predicated.length; position += 1) {
-    const index = predicated[position];
+    const index2 = predicated[position];
     const probeName = `${scratchTable}_p${position}`;
     try {
       await connection.query(
-        `CREATE INDEX ${quotePostgresIdentifier(probeName)} ON pg_temp.${quotePostgresIdentifier(scratchTable)} (${quotePostgresIdentifier(probeColumn)}) WHERE (${index.where})`
+        `CREATE INDEX ${quotePostgresIdentifier(probeName)} ON pg_temp.${quotePostgresIdentifier(scratchTable)} (${quotePostgresIdentifier(probeColumn)}) WHERE (${index2.where})`
       );
       const row = resultRows(await connection.query(
         `SELECT pg_catalog.pg_get_expr(idx.indpred, idx.indrelid) AS predicate
@@ -27939,11 +27952,11 @@ async function canonicalizeTable(connection, table) {
           WHERE idx.indrelid = ${scratchRegclass} AND index_class.relname = $1`,
         [probeName]
       ))[0];
-      if (row?.predicate) index.canonicalPredicate = String(row.predicate);
+      if (row?.predicate) index2.canonicalPredicate = String(row.predicate);
     } catch {
     }
   }
-  for (const exclusion of table.exclusions ?? []) {
+  for (const exclusion of table2.exclusions ?? []) {
     try {
       await connection.query(
         `ALTER TABLE pg_temp.${quotePostgresIdentifier(scratchTable)} ADD ${postgresExclusionSql(exclusion)}`
@@ -27993,12 +28006,12 @@ function stripOuterParens(value) {
   while (normalized.startsWith("(") && normalized.endsWith(")")) {
     let depth = 0;
     let wraps = true;
-    for (let index = 0; index < normalized.length; index += 1) {
-      const char = normalized[index];
+    for (let index2 = 0; index2 < normalized.length; index2 += 1) {
+      const char = normalized[index2];
       if (char === "(") depth += 1;
       else if (char === ")") {
         depth -= 1;
-        if (depth === 0 && index < normalized.length - 1) {
+        if (depth === 0 && index2 < normalized.length - 1) {
           wraps = false;
           break;
         }
@@ -28024,11 +28037,11 @@ function normalizeExpression(value) {
 }
 __name(normalizeExpression, "normalizeExpression");
 function sameArray(left, right) {
-  return left.length === right.length && left.every((value, index) => normalizeSql(value) === normalizeSql(right[index]));
+  return left.length === right.length && left.every((value, index2) => normalizeSql(value) === normalizeSql(right[index2]));
 }
 __name(sameArray, "sameArray");
-function desiredPrimary(table) {
-  return table.primaryKey ?? Object.entries(table.columns).filter(([, column]) => column.primary).map(([column]) => column);
+function desiredPrimary(table2) {
+  return table2.primaryKey ?? Object.entries(table2.columns).filter(([, column2]) => column2.primary).map(([column2]) => column2);
 }
 __name(desiredPrimary, "desiredPrimary");
 function automaticAction(input) {
@@ -28067,15 +28080,15 @@ function indexOrderingMatches(actual, desired) {
   const options = actual.columnOptions;
   if (!options || options.length === 0) {
     return desired.columns.every(
-      (column) => typeof column === "string" || !column.order && !column.nulls
+      (column2) => typeof column2 === "string" || !column2.order && !column2.nulls
     );
   }
-  return desired.columns.every((column, index) => {
-    const option = options[index] ?? 0;
+  return desired.columns.every((column2, index2) => {
+    const option = options[index2] ?? 0;
     const actualDescending = (option & indoptionDesc) !== 0;
     const actualNullsFirst = (option & indoptionNullsFirst) !== 0;
-    const desiredDescending = typeof column === "string" ? false : column.order === "DESC";
-    const desiredNulls = typeof column === "string" ? void 0 : column.nulls;
+    const desiredDescending = typeof column2 === "string" ? false : column2.order === "DESC";
+    const desiredNulls = typeof column2 === "string" ? void 0 : column2.nulls;
     const desiredNullsFirst = desiredNulls === void 0 ? desiredDescending : desiredNulls === "FIRST";
     return actualDescending === desiredDescending && actualNullsFirst === desiredNullsFirst;
   });
@@ -28083,13 +28096,13 @@ function indexOrderingMatches(actual, desired) {
 __name(indexOrderingMatches, "indexOrderingMatches");
 function indexMatches(actual, desired) {
   const desiredColumns = desired.columns.map(
-    (column) => typeof column === "string" ? column : column.name
+    (column2) => typeof column2 === "string" ? column2 : column2.name
   );
   const desiredOptions = Object.fromEntries(
     Object.entries(desired.options ?? {}).map(([key, value]) => [key, String(value)])
   );
   const actualOptions = actual.options ?? {};
-  return actual.valid && actual.unique === (desired.unique ?? false) && actual.method === (desired.method ?? "btree") && sameArray(actual.columns, desiredColumns) && desired.columns.every((column, index) => typeof column === "string" || column.operatorClass === void 0 || (actual.operatorClasses ?? [])[index] === column.operatorClass) && indexOrderingMatches(actual, desired) && sameArray(actual.include, desired.include ?? []) && Object.keys(desiredOptions).length === Object.keys(actualOptions).length && Object.entries(desiredOptions).every(([key, value]) => actualOptions[key] === value) && normalizeSql(actual.predicate) === normalizeSql(desired.canonicalPredicate ?? desired.where);
+  return actual.valid && actual.unique === (desired.unique ?? false) && actual.method === (desired.method ?? "btree") && sameArray(actual.columns, desiredColumns) && desired.columns.every((column2, index2) => typeof column2 === "string" || column2.operatorClass === void 0 || (actual.operatorClasses ?? [])[index2] === column2.operatorClass) && indexOrderingMatches(actual, desired) && sameArray(actual.include, desired.include ?? []) && Object.keys(desiredOptions).length === Object.keys(actualOptions).length && Object.entries(desiredOptions).every(([key, value]) => actualOptions[key] === value) && normalizeSql(actual.predicate) === normalizeSql(desired.canonicalPredicate ?? desired.where);
 }
 __name(indexMatches, "indexMatches");
 function foreignKeyMatches(actual, desired) {
@@ -28106,13 +28119,13 @@ function planExistingTable(name, desired, actual, actions, warnings) {
       table: name
     }));
   }
-  for (const [columnName, column] of Object.entries(desired.columns)) {
+  for (const [columnName, column2] of Object.entries(desired.columns)) {
     const current = actual.columns.get(columnName);
     if (!current) {
-      const metadataSafe = column.nullable === true || column.default !== void 0 || column.defaultExpression !== void 0 && column.defaultExpression !== "gen_random_uuid()";
+      const metadataSafe = column2.nullable === true || column2.default !== void 0 || column2.defaultExpression !== void 0 && column2.defaultExpression !== "gen_random_uuid()";
       const action2 = {
         kind: "addColumn",
-        sql: `ALTER TABLE ${qualifiedTable(name)} ADD COLUMN ${postgresColumnSql(columnName, column)}`,
+        sql: `ALTER TABLE ${qualifiedTable(name)} ADD COLUMN ${postgresColumnSql(columnName, column2)}`,
         algorithm: "TRANSACTIONAL",
         reason: metadataSafe ? `add metadata-safe column public.${name}.${columnName}` : `column public.${name}.${columnName} requires a backfill or volatile default`,
         table: name
@@ -28123,12 +28136,12 @@ function planExistingTable(name, desired, actual, actions, warnings) {
       }));
       continue;
     }
-    const desiredType = normalizeSql(postgresType(column));
+    const desiredType = normalizeSql(postgresType(column2));
     if (normalizeSql(current.formattedType) !== desiredType) {
-      const widening = safeWidening(current.formattedType, column);
+      const widening = safeWidening(current.formattedType, column2);
       const action2 = {
         kind: "alterColumnType",
-        sql: `ALTER TABLE ${qualifiedTable(name)} ALTER COLUMN ${quotePostgresIdentifier(columnName)} TYPE ${postgresType(column)}`,
+        sql: `ALTER TABLE ${qualifiedTable(name)} ALTER COLUMN ${quotePostgresIdentifier(columnName)} TYPE ${postgresType(column2)}`,
         algorithm: "TRANSACTIONAL",
         reason: widening ? `widen public.${name}.${columnName} without a table rewrite` : `type conversion for public.${name}.${columnName} requires an explicit migration and USING expression when needed`,
         table: name
@@ -28139,7 +28152,7 @@ function planExistingTable(name, desired, actual, actions, warnings) {
         risk: "high"
       }));
     }
-    const desiredNullable = column.nullable === true;
+    const desiredNullable = column2.nullable === true;
     if (current.nullable !== desiredNullable) {
       const relaxing = desiredNullable;
       const action2 = {
@@ -28154,8 +28167,8 @@ function planExistingTable(name, desired, actual, actions, warnings) {
         risk: "high"
       }));
     }
-    const desiredDefault = postgresDefault(column);
-    const comparableDefault = column.canonicalDefault !== void 0 && desiredDefault !== null ? column.canonicalDefault : desiredDefault;
+    const desiredDefault = postgresDefault(column2);
+    const comparableDefault = column2.canonicalDefault !== void 0 && desiredDefault !== null ? column2.canonicalDefault : desiredDefault;
     if (normalizeDefault(current.defaultExpression) !== normalizeDefault(comparableDefault)) {
       actions.push(automaticAction({
         kind: desiredDefault === null ? "dropDefault" : "setDefault",
@@ -28165,7 +28178,7 @@ function planExistingTable(name, desired, actual, actions, warnings) {
         table: name
       }));
     }
-    const desiredIdentity = column.identity === "always" ? "a" : column.identity === "byDefault" ? "d" : "";
+    const desiredIdentity = column2.identity === "always" ? "a" : column2.identity === "byDefault" ? "d" : "";
     if (current.identity !== desiredIdentity) {
       actions.push(manualAction({
         kind: "alterIdentity",
@@ -28176,19 +28189,19 @@ function planExistingTable(name, desired, actual, actions, warnings) {
         risk: "high"
       }));
     }
-    if (current.comment !== (column.comment ?? "")) {
+    if (current.comment !== (column2.comment ?? "")) {
       actions.push(automaticAction({
         kind: "setColumnComment",
-        sql: commentOnColumnSql(name, columnName, column.comment ?? ""),
+        sql: commentOnColumnSql(name, columnName, column2.comment ?? ""),
         algorithm: "TRANSACTIONAL",
         reason: `update comment on public.${name}.${columnName}`,
         table: name
       }));
     }
   }
-  for (const column of actual.columns.keys()) {
-    if (!desired.columns[column]) {
-      warnings.push(`public.${name}.${column} exists but is not declared; it will not be dropped automatically`);
+  for (const column2 of actual.columns.keys()) {
+    if (!desired.columns[column2]) {
+      warnings.push(`public.${name}.${column2} exists but is not declared; it will not be dropped automatically`);
     }
   }
   const primary = desiredPrimary(desired);
@@ -28202,45 +28215,45 @@ function planExistingTable(name, desired, actual, actions, warnings) {
       risk: "high"
     }));
   }
-  const desiredIndexes = new Map((desired.indexes ?? []).map((index) => [index.name, index]));
-  for (const index of desired.indexes ?? []) {
-    const current = actual.indexes.get(index.name);
+  const desiredIndexes = new Map((desired.indexes ?? []).map((index2) => [index2.name, index2]));
+  for (const index2 of desired.indexes ?? []) {
+    const current = actual.indexes.get(index2.name);
     if (!current) {
       actions.push(automaticAction({
         kind: "addIndex",
-        sql: createPostgresIndexSql(name, index, true),
+        sql: createPostgresIndexSql(name, index2, true),
         algorithm: "CONCURRENT",
-        reason: `build index ${index.name} without blocking writes`,
+        reason: `build index ${index2.name} without blocking writes`,
         table: name
       }));
     } else if (!current.valid) {
       actions.push(automaticAction({
         kind: "dropInvalidIndex",
-        sql: `DROP INDEX CONCURRENTLY IF EXISTS "public".${quotePostgresIdentifier(index.name)}`,
+        sql: `DROP INDEX CONCURRENTLY IF EXISTS "public".${quotePostgresIdentifier(index2.name)}`,
         algorithm: "CONCURRENT",
-        reason: `remove invalid interrupted index ${index.name}`,
+        reason: `remove invalid interrupted index ${index2.name}`,
         table: name
       }));
       actions.push(automaticAction({
         kind: "addIndex",
-        sql: createPostgresIndexSql(name, index, true),
+        sql: createPostgresIndexSql(name, index2, true),
         algorithm: "CONCURRENT",
-        reason: `rebuild invalid index ${index.name}`,
+        reason: `rebuild invalid index ${index2.name}`,
         table: name
       }));
-    } else if (!indexMatches(current, index)) {
+    } else if (!indexMatches(current, index2)) {
       actions.push(manualAction({
         kind: "replaceIndex",
-        sql: createPostgresIndexSql(name, index, true),
+        sql: createPostgresIndexSql(name, index2, true),
         algorithm: "CONCURRENT",
-        reason: `index ${index.name} differs and requires an explicit drop/replacement migration`,
+        reason: `index ${index2.name} differs and requires an explicit drop/replacement migration`,
         table: name
       }));
     }
   }
-  for (const index of actual.indexes.values()) {
-    if (!index.primary && !desiredIndexes.has(index.name)) {
-      warnings.push(`index public.${index.name} is not declared; it will not be dropped automatically`);
+  for (const index2 of actual.indexes.values()) {
+    if (!index2.primary && !desiredIndexes.has(index2.name)) {
+      warnings.push(`index public.${index2.name} is not declared; it will not be dropped automatically`);
     }
   }
   const desiredChecks = new Map((desired.checks ?? []).map((check) => [check.name, check]));
@@ -28285,46 +28298,46 @@ function planExistingTable(name, desired, actual, actions, warnings) {
     }
   }
   const desiredForeignKeys = new Map(
-    (desired.foreignKeys ?? []).map((foreignKey) => [foreignKey.name, foreignKey])
+    (desired.foreignKeys ?? []).map((foreignKey2) => [foreignKey2.name, foreignKey2])
   );
-  for (const foreignKey of desired.foreignKeys ?? []) {
-    const current = actual.foreignKeys.get(foreignKey.name);
+  for (const foreignKey2 of desired.foreignKeys ?? []) {
+    const current = actual.foreignKeys.get(foreignKey2.name);
     if (!current) {
       actions.push(automaticAction({
         kind: "addForeignKey",
-        sql: `ALTER TABLE ${qualifiedTable(name)} ADD ${postgresForeignKeySql(foreignKey, true)}`,
+        sql: `ALTER TABLE ${qualifiedTable(name)} ADD ${postgresForeignKeySql(foreignKey2, true)}`,
         algorithm: "NOT VALID",
-        reason: `enforce ${foreignKey.name} for new writes before validating existing rows`,
+        reason: `enforce ${foreignKey2.name} for new writes before validating existing rows`,
         table: name
       }));
       actions.push(automaticAction({
         kind: "validateForeignKey",
-        sql: `ALTER TABLE ${qualifiedTable(name)} VALIDATE CONSTRAINT ${quotePostgresIdentifier(foreignKey.name)}`,
+        sql: `ALTER TABLE ${qualifiedTable(name)} VALIDATE CONSTRAINT ${quotePostgresIdentifier(foreignKey2.name)}`,
         algorithm: "VALIDATE",
-        reason: `validate existing rows for ${foreignKey.name}`,
+        reason: `validate existing rows for ${foreignKey2.name}`,
         table: name
       }));
-    } else if (!foreignKeyMatches(current, foreignKey)) {
+    } else if (!foreignKeyMatches(current, foreignKey2)) {
       actions.push(manualAction({
         kind: "replaceForeignKey",
-        sql: `ALTER TABLE ${qualifiedTable(name)} ADD ${postgresForeignKeySql(foreignKey, true)}`,
+        sql: `ALTER TABLE ${qualifiedTable(name)} ADD ${postgresForeignKeySql(foreignKey2, true)}`,
         algorithm: "MANUAL",
-        reason: `foreign key ${foreignKey.name} differs and requires an explicit replacement migration`,
+        reason: `foreign key ${foreignKey2.name} differs and requires an explicit replacement migration`,
         table: name
       }));
     } else if (!current.validated) {
       actions.push(automaticAction({
         kind: "validateForeignKey",
-        sql: `ALTER TABLE ${qualifiedTable(name)} VALIDATE CONSTRAINT ${quotePostgresIdentifier(foreignKey.name)}`,
+        sql: `ALTER TABLE ${qualifiedTable(name)} VALIDATE CONSTRAINT ${quotePostgresIdentifier(foreignKey2.name)}`,
         algorithm: "VALIDATE",
-        reason: `complete validation for ${foreignKey.name}`,
+        reason: `complete validation for ${foreignKey2.name}`,
         table: name
       }));
     }
   }
-  for (const foreignKey of actual.foreignKeys.values()) {
-    if (!desiredForeignKeys.has(foreignKey.name)) {
-      warnings.push(`foreign key public.${name}.${foreignKey.name} is not declared`);
+  for (const foreignKey2 of actual.foreignKeys.values()) {
+    if (!desiredForeignKeys.has(foreignKey2.name)) {
+      warnings.push(`foreign key public.${name}.${foreignKey2.name} is not declared`);
     }
   }
   const desiredExclusions = new Map(
@@ -28365,53 +28378,53 @@ function planPostgresSchema(resource, schema, actual) {
   const actions = [];
   const warnings = [];
   const deferred = [];
-  for (const [name, table] of Object.entries(schema.tables)) {
+  for (const [name, table2] of Object.entries(schema.tables)) {
     const current = actual.get(name);
     if (current) {
-      planExistingTable(name, table, current, actions, warnings);
+      planExistingTable(name, table2, current, actions, warnings);
       continue;
     }
     actions.push(automaticAction({
       kind: "createTable",
-      sql: createPostgresTableSql(name, table),
+      sql: createPostgresTableSql(name, table2),
       algorithm: "CREATE",
       reason: `create missing table public.${name}`,
       table: name
     }));
-    if (table.comment) {
+    if (table2.comment) {
       actions.push(automaticAction({
         kind: "setTableComment",
-        sql: commentOnTableSql(name, table.comment),
+        sql: commentOnTableSql(name, table2.comment),
         algorithm: "TRANSACTIONAL",
         reason: `set comment on public.${name}`,
         table: name
       }));
     }
-    for (const [column, definition] of Object.entries(table.columns)) {
+    for (const [column2, definition] of Object.entries(table2.columns)) {
       if (!definition.comment) continue;
       actions.push(automaticAction({
         kind: "setColumnComment",
-        sql: commentOnColumnSql(name, column, definition.comment),
+        sql: commentOnColumnSql(name, column2, definition.comment),
         algorithm: "TRANSACTIONAL",
-        reason: `set comment on public.${name}.${column}`,
+        reason: `set comment on public.${name}.${column2}`,
         table: name
       }));
     }
-    for (const index of table.indexes ?? []) {
+    for (const index2 of table2.indexes ?? []) {
       actions.push(automaticAction({
         kind: "addIndex",
-        sql: createPostgresIndexSql(name, index, false),
+        sql: createPostgresIndexSql(name, index2, false),
         algorithm: "CREATE",
-        reason: `create ${index.name} on new table public.${name}`,
+        reason: `create ${index2.name} on new table public.${name}`,
         table: name
       }));
     }
-    for (const foreignKey of table.foreignKeys ?? []) {
+    for (const foreignKey2 of table2.foreignKeys ?? []) {
       deferred.push(automaticAction({
         kind: "addForeignKey",
-        sql: `ALTER TABLE ${qualifiedTable(name)} ADD ${postgresForeignKeySql(foreignKey)}`,
+        sql: `ALTER TABLE ${qualifiedTable(name)} ADD ${postgresForeignKeySql(foreignKey2)}`,
         algorithm: "CREATE",
-        reason: `create ${foreignKey.name} after all new tables exist`,
+        reason: `create ${foreignKey2.name} after all new tables exist`,
         table: name
       }));
     }
@@ -28427,8 +28440,8 @@ var advisoryLockPollMs = 100;
 function advisoryLockKey(database2, subject) {
   const text2 = `${database2 ?? ""}:${subject}`;
   let hash = 2166136261;
-  for (let index = 0; index < text2.length; index += 1) {
-    hash ^= text2.charCodeAt(index);
+  for (let index2 = 0; index2 < text2.length; index2 += 1) {
+    hash ^= text2.charCodeAt(index2);
     hash = Math.imul(hash, 16777619);
   }
   return hash | 0;
@@ -28502,18 +28515,18 @@ function validateResource(resource) {
   }
 }
 __name(validateResource, "validateResource");
-function operationTable(operation) {
-  switch (operation.type) {
+function operationTable(operation2) {
+  switch (operation2.type) {
     case "renameTable":
-      return [operation.from, operation.to];
+      return [operation2.from, operation2.to];
     case "sql":
       return [];
     default:
-      return "table" in operation ? [operation.table] : [];
+      return "table" in operation2 ? [operation2.table] : [];
   }
 }
 __name(operationTable, "operationTable");
-function requiresBlocking(operation) {
+function requiresBlocking(operation2) {
   return [
     "renameTable",
     "renameColumn",
@@ -28525,7 +28538,7 @@ function requiresBlocking(operation) {
     "dropConstraint",
     "addExclusion",
     "sql"
-  ].includes(operation.type);
+  ].includes(operation2.type);
 }
 __name(requiresBlocking, "requiresBlocking");
 function extensionPlanActions(report) {
@@ -28544,22 +28557,22 @@ function extensionPlanActions(report) {
 __name(extensionPlanActions, "extensionPlanActions");
 function migrationPlanActions(migrations, operatorAllowsBlocking) {
   return migrations.flatMap(
-    (migration) => migration.operations.flatMap((operation) => {
+    (migration) => migration.operations.flatMap((operation2) => {
       const authorized = migration.allowBlocking === true && operatorAllowsBlocking;
-      const conversion = operation.type === "alterColumn";
-      const missingDataLossApproval = conversion && operation.allowDataLoss !== true;
-      const blocked = missingDataLossApproval || requiresBlocking(operation) && !authorized;
-      return postgresMigrationStatements(operation).map((statement) => ({
-        kind: `migration:${operation.type}`,
+      const conversion = operation2.type === "alterColumn";
+      const missingDataLossApproval = conversion && operation2.allowDataLoss !== true;
+      const blocked = missingDataLossApproval || requiresBlocking(operation2) && !authorized;
+      return postgresMigrationStatements(operation2).map((statement) => ({
+        kind: `migration:${operation2.type}`,
         sql: statement.sql,
-        safe: !conversion && !("allowDataLoss" in operation && operation.allowDataLoss === true),
-        dataSafe: !conversion && !("allowDataLoss" in operation && operation.allowDataLoss === true),
-        onlineSafe: statement.concurrent === true || !requiresBlocking(operation),
+        safe: !conversion && !("allowDataLoss" in operation2 && operation2.allowDataLoss === true),
+        dataSafe: !conversion && !("allowDataLoss" in operation2 && operation2.allowDataLoss === true),
+        onlineSafe: statement.concurrent === true || !requiresBlocking(operation2),
         automatic: !blocked,
-        risk: requiresBlocking(operation) || "allowDataLoss" in operation ? "high" : "medium",
-        algorithm: statement.concurrent ? "CONCURRENT" : operation.type === "addForeignKey" || operation.type === "addCheck" ? statement.sql.includes("VALIDATE") ? "VALIDATE" : "NOT VALID" : blocked ? "MANUAL" : "TRANSACTIONAL",
+        risk: requiresBlocking(operation2) || "allowDataLoss" in operation2 ? "high" : "medium",
+        algorithm: statement.concurrent ? "CONCURRENT" : operation2.type === "addForeignKey" || operation2.type === "addCheck" ? statement.sql.includes("VALIDATE") ? "VALIDATE" : "NOT VALID" : blocked ? "MANUAL" : "TRANSACTIONAL",
         reason: missingDataLossApproval ? `migration ${migration.version} (${migration.name}): alterColumn requires allowDataLoss=true` : blocked ? `migration ${migration.version} (${migration.name}) requires allowBlocking=true and qbxsql_schema_allow_blocking=true` : `migration ${migration.version} (${migration.name})`,
-        ...operationTable(operation)[0] ? { table: operationTable(operation)[0] } : {}
+        ...operationTable(operation2)[0] ? { table: operationTable(operation2)[0] } : {}
       }));
     })
   );
@@ -28958,18 +28971,18 @@ var PostgresSchemaManager = class {
   async acquireLock(connection, key) {
     const deadline = Date.now() + this.lockAcquireTimeout;
     for (; ; ) {
-      const { rows: rows4 } = await connection.query("SELECT pg_try_advisory_lock($1, $2) AS acquired", [
+      const { rows: rows6 } = await connection.query("SELECT pg_try_advisory_lock($1, $2) AS acquired", [
         advisoryLockNamespace,
         key
       ]);
-      const acquired = (Array.isArray(rows4) ? rows4[0] : void 0)?.acquired;
+      const acquired = (Array.isArray(rows6) ? rows6[0] : void 0)?.acquired;
       if (acquired === true || acquired === "t" || Number(acquired) === 1) return;
       if (Date.now() >= deadline) {
         throw new Error(
           `Timed out after ${this.lockAcquireTimeout}ms waiting for the qbxsql PostgreSQL schema lock.`
         );
       }
-      await new Promise((resolve) => setTimeout(resolve, advisoryLockPollMs));
+      await new Promise((resolve2) => setTimeout(resolve2, advisoryLockPollMs));
     }
   }
   async releaseLock(connection, key) {
@@ -29078,17 +29091,17 @@ var PostgresSchemaManager = class {
     const actual = await introspectPostgresDatabase(this.database, tableNames);
     if (actual.size === 0) return;
     const unmanaged = [];
-    for (const table of actual.keys()) {
-      const owner = first(await this.database.query(
+    for (const table2 of actual.keys()) {
+      const owner2 = first(await this.database.query(
         `SELECT resource_name AS resource
            FROM qbxsql_internal.owned_tables
           WHERE table_schema = 'public' AND table_name = $1`,
-        [table]
+        [table2]
       ));
-      if (!owner) unmanaged.push(table);
-      else if (owner.resource !== resource) {
+      if (!owner2) unmanaged.push(table2);
+      else if (owner2.resource !== resource) {
         throw new PostgresSchemaAdoptionConflictError(
-          `PostgreSQL table public.${table} is owned by resource '${String(owner.resource)}'.`
+          `PostgreSQL table public.${table2} is owned by resource '${String(owner2.resource)}'.`
         );
       }
     }
@@ -29102,13 +29115,13 @@ var PostgresSchemaManager = class {
   async assertOwnership(connection, resource, tableNames) {
     const unique = [...new Set(tableNames)];
     if (unique.length === 0) return;
-    const { rows: rows4 } = await connection.query(
+    const { rows: rows6 } = await connection.query(
       `SELECT table_name AS "tableName", resource_name AS resource
          FROM qbxsql_internal.owned_tables
         WHERE table_schema = 'public' AND table_name = ANY($1::text[])`,
       [unique]
     );
-    for (const row of Array.isArray(rows4) ? rows4 : []) {
+    for (const row of Array.isArray(rows6) ? rows6 : []) {
       if (String(row.resource) !== resource) {
         throw new PostgresSchemaAdoptionConflictError(
           `PostgreSQL table public.${String(row.tableName)} is owned by resource '${String(row.resource)}', not '${resource}'.`
@@ -29130,15 +29143,15 @@ var PostgresSchemaManager = class {
     const desired = new Set(Object.keys(schema.tables));
     const released = /* @__PURE__ */ new Set();
     for (const migration of migrations) {
-      for (const operation of migration.operations) {
-        if (operation.type === "releaseTable" || operation.type === "dropTable") {
-          released.add(operation.table);
-        } else if (operation.type === "renameTable") {
-          released.add(operation.from);
+      for (const operation2 of migration.operations) {
+        if (operation2.type === "releaseTable" || operation2.type === "dropTable") {
+          released.add(operation2.table);
+        } else if (operation2.type === "renameTable") {
+          released.add(operation2.from);
         }
       }
     }
-    const abandoned = registry.tables.filter((table) => !desired.has(table) && !released.has(table));
+    const abandoned = registry.tables.filter((table2) => !desired.has(table2) && !released.has(table2));
     if (abandoned.length > 0) {
       throw new Error(
         `PostgreSQL schema '${resource}' removed owned tables without releaseTable/dropTable/renameTable: ${abandoned.join(", ")}.`
@@ -29163,16 +29176,16 @@ var PostgresSchemaManager = class {
         (migration) => migration.operations.flatMap(operationTable)
       )
     ]);
-    for (const table of tables) {
-      const owner = first(await this.database.query(
+    for (const table2 of tables) {
+      const owner2 = first(await this.database.query(
         `SELECT resource_name AS resource
            FROM qbxsql_internal.owned_tables
           WHERE table_schema = 'public' AND table_name = $1`,
-        [table]
+        [table2]
       ));
-      if (owner) {
+      if (owner2) {
         throw new PostgresSchemaAdoptionConflictError(
-          `PostgreSQL table public.${table} is already owned by '${String(owner.resource)}'.`
+          `PostgreSQL table public.${table2} is already owned by '${String(owner2.resource)}'.`
         );
       }
     }
@@ -29201,8 +29214,8 @@ var PostgresSchemaManager = class {
     );
     try {
       for (let operationIndex = 0; operationIndex < migration.operations.length; operationIndex += 1) {
-        const operation = migration.operations[operationIndex];
-        const statements = postgresMigrationStatements(operation);
+        const operation2 = migration.operations[operationIndex];
+        const statements = postgresMigrationStatements(operation2);
         for (let statementIndex = 0; statementIndex < statements.length; statementIndex += 1) {
           const statement = statements[statementIndex];
           const actionKey = `migration:${migration.version}:${operationIndex}:${statementIndex}`;
@@ -29307,15 +29320,15 @@ var PostgresSchemaManager = class {
                  updated_at = CURRENT_TIMESTAMP`,
               [resource, statement.claimOwnership]
             );
-            const owner = first((await connection.query(
+            const owner2 = first((await connection.query(
               `SELECT resource_name AS resource
                  FROM qbxsql_internal.owned_tables
                 WHERE table_schema = 'public' AND table_name = $1`,
               [statement.claimOwnership]
             )).rows);
-            if (owner?.resource !== resource) {
+            if (owner2?.resource !== resource) {
               throw new Error(
-                `PostgreSQL table public.${statement.claimOwnership} is owned by '${String(owner?.resource)}'.`
+                `PostgreSQL table public.${statement.claimOwnership} is owned by '${String(owner2?.resource)}'.`
               );
             }
           }
@@ -29357,7 +29370,7 @@ var PostgresSchemaManager = class {
     await connection.beginTransaction();
     try {
       await connection.query(`SET LOCAL lock_timeout = '${this.lockTimeout}ms'`);
-      for (const table of Object.keys(schema.tables)) {
+      for (const table2 of Object.keys(schema.tables)) {
         await connection.query(
           `INSERT INTO qbxsql_internal.owned_tables
              (table_schema, table_name, resource_name, updated_at)
@@ -29369,17 +29382,17 @@ var PostgresSchemaManager = class {
                ELSE qbxsql_internal.owned_tables.resource_name
              END,
              updated_at = CURRENT_TIMESTAMP`,
-          [table, resource]
+          [table2, resource]
         );
-        const owner = first(await connection.query(
+        const owner2 = first(await connection.query(
           `SELECT resource_name AS resource
              FROM qbxsql_internal.owned_tables
             WHERE table_schema = 'public' AND table_name = $1`,
-          [table]
+          [table2]
         ).then((result) => result.rows));
-        if (owner?.resource !== resource) {
+        if (owner2?.resource !== resource) {
           throw new Error(
-            `PostgreSQL table public.${table} is owned by '${String(owner?.resource)}'.`
+            `PostgreSQL table public.${table2} is owned by '${String(owner2?.resource)}'.`
           );
         }
       }
@@ -29643,9 +29656,9 @@ async function introspectDatabase(database2, tableNames) {
     });
   }
   for (const row of columnRows) {
-    const table = tables.get(text(row.tableName));
-    if (!table) continue;
-    const column = {
+    const table2 = tables.get(text(row.tableName));
+    if (!table2) continue;
+    const column2 = {
       name: text(row.columnName),
       type: text(row.dataType).toLowerCase(),
       columnType: text(row.columnType).toLowerCase(),
@@ -29658,32 +29671,32 @@ async function introspectDatabase(database2, tableNames) {
       numericScale: numberOrNull(row.numericScale),
       comment: text(row.comment)
     };
-    table.columns.set(column.name, column);
+    table2.columns.set(column2.name, column2);
   }
   for (const row of indexRows) {
-    const table = tables.get(text(row.tableName));
-    if (!table) continue;
+    const table2 = tables.get(text(row.tableName));
+    if (!table2) continue;
     const name = text(row.indexName);
-    let index = table.indexes.get(name);
-    if (!index) {
-      index = {
+    let index2 = table2.indexes.get(name);
+    if (!index2) {
+      index2 = {
         name,
         columns: [],
         unique: Number(row.nonUnique) === 0,
         primary: name === "PRIMARY",
         indexType: text(row.indexType).toUpperCase()
       };
-      table.indexes.set(name, index);
+      table2.indexes.set(name, index2);
     }
-    index.columns.push(text(row.columnName));
+    index2.columns.push(text(row.columnName));
   }
   for (const row of foreignKeyRows) {
-    const table = tables.get(text(row.tableName));
-    if (!table) continue;
+    const table2 = tables.get(text(row.tableName));
+    if (!table2) continue;
     const name = text(row.constraintName);
-    let foreignKey = table.foreignKeys.get(name);
-    if (!foreignKey) {
-      foreignKey = {
+    let foreignKey2 = table2.foreignKeys.get(name);
+    if (!foreignKey2) {
+      foreignKey2 = {
         name,
         columns: [],
         referencedTable: text(row.referencedTable),
@@ -29691,10 +29704,10 @@ async function introspectDatabase(database2, tableNames) {
         onDelete: text(row.deleteRule),
         onUpdate: text(row.updateRule)
       };
-      table.foreignKeys.set(name, foreignKey);
+      table2.foreignKeys.set(name, foreignKey2);
     }
-    foreignKey.columns.push(text(row.columnName));
-    foreignKey.referencedColumns.push(text(row.referencedColumn));
+    foreignKey2.columns.push(text(row.columnName));
+    foreignKey2.referencedColumns.push(text(row.referencedColumn));
   }
   return tables;
 }
@@ -29707,117 +29720,117 @@ function quoteIdentifier(identifier) {
   return `\`${identifier}\``;
 }
 __name(quoteIdentifier, "quoteIdentifier");
-function sqlType(column) {
-  switch (column.type) {
+function sqlType(column2) {
+  switch (column2.type) {
     case "boolean":
       return "TINYINT(1)";
     case "char":
     case "varchar":
     case "binary":
     case "varbinary":
-      return `${column.type.toUpperCase()}(${column.length})`;
+      return `${column2.type.toUpperCase()}(${column2.length})`;
     case "decimal":
-      return `DECIMAL(${column.precision},${column.scale})`;
+      return `DECIMAL(${column2.precision},${column2.scale})`;
     case "enum":
-      return `ENUM(${column.values.map((value) => (0, import_mysql2.escape)(value)).join(", ")})`;
+      return `ENUM(${column2.values.map((value) => (0, import_mysql2.escape)(value)).join(", ")})`;
     default:
-      return column.type.toUpperCase();
+      return column2.type.toUpperCase();
   }
 }
 __name(sqlType, "sqlType");
-function columnSql(name, column) {
-  const parts = [quoteIdentifier(name), sqlType(column)];
-  if (column.unsigned) parts.push("UNSIGNED");
-  parts.push(column.nullable ? "NULL" : "NOT NULL");
-  if (column.defaultExpression !== void 0) parts.push(`DEFAULT ${column.defaultExpression}`);
-  else if (column.default !== void 0) {
-    if (column.default === null) parts.push("DEFAULT NULL");
-    else if (typeof column.default === "boolean") parts.push(`DEFAULT ${column.default ? 1 : 0}`);
-    else parts.push(`DEFAULT ${(0, import_mysql2.escape)(column.default)}`);
+function columnSql(name, column2) {
+  const parts = [quoteIdentifier(name), sqlType(column2)];
+  if (column2.unsigned) parts.push("UNSIGNED");
+  parts.push(column2.nullable ? "NULL" : "NOT NULL");
+  if (column2.defaultExpression !== void 0) parts.push(`DEFAULT ${column2.defaultExpression}`);
+  else if (column2.default !== void 0) {
+    if (column2.default === null) parts.push("DEFAULT NULL");
+    else if (typeof column2.default === "boolean") parts.push(`DEFAULT ${column2.default ? 1 : 0}`);
+    else parts.push(`DEFAULT ${(0, import_mysql2.escape)(column2.default)}`);
   }
-  if (column.autoIncrement) parts.push("AUTO_INCREMENT");
-  if (column.onUpdateCurrentTimestamp) parts.push("ON UPDATE CURRENT_TIMESTAMP");
-  if (column.comment) parts.push(`COMMENT ${(0, import_mysql2.escape)(column.comment)}`);
+  if (column2.autoIncrement) parts.push("AUTO_INCREMENT");
+  if (column2.onUpdateCurrentTimestamp) parts.push("ON UPDATE CURRENT_TIMESTAMP");
+  if (column2.comment) parts.push(`COMMENT ${(0, import_mysql2.escape)(column2.comment)}`);
   return parts.join(" ");
 }
 __name(columnSql, "columnSql");
-function primaryColumns(table) {
-  const inline = Object.entries(table.columns).filter(([, column]) => column.primary).map(([name]) => name);
-  return table.primaryKey ?? inline;
+function primaryColumns(table2) {
+  const inline = Object.entries(table2.columns).filter(([, column2]) => column2.primary).map(([name]) => name);
+  return table2.primaryKey ?? inline;
 }
 __name(primaryColumns, "primaryColumns");
-function indexSql(index) {
-  const prefix = index.fulltext ? "FULLTEXT KEY" : index.unique ? "UNIQUE KEY" : "KEY";
-  return `${prefix} ${quoteIdentifier(index.name)} (${index.columns.map(quoteIdentifier).join(", ")})`;
+function indexSql(index2) {
+  const prefix = index2.fulltext ? "FULLTEXT KEY" : index2.unique ? "UNIQUE KEY" : "KEY";
+  return `${prefix} ${quoteIdentifier(index2.name)} (${index2.columns.map(quoteIdentifier).join(", ")})`;
 }
 __name(indexSql, "indexSql");
-function foreignKeySql(foreignKey) {
+function foreignKeySql(foreignKey2) {
   const parts = [
-    `CONSTRAINT ${quoteIdentifier(foreignKey.name)}`,
-    `FOREIGN KEY (${foreignKey.columns.map(quoteIdentifier).join(", ")})`,
-    `REFERENCES ${quoteIdentifier(foreignKey.references.table)} (${foreignKey.references.columns.map(quoteIdentifier).join(", ")})`
+    `CONSTRAINT ${quoteIdentifier(foreignKey2.name)}`,
+    `FOREIGN KEY (${foreignKey2.columns.map(quoteIdentifier).join(", ")})`,
+    `REFERENCES ${quoteIdentifier(foreignKey2.references.table)} (${foreignKey2.references.columns.map(quoteIdentifier).join(", ")})`
   ];
-  if (foreignKey.onDelete) parts.push(`ON DELETE ${foreignKey.onDelete}`);
-  if (foreignKey.onUpdate) parts.push(`ON UPDATE ${foreignKey.onUpdate}`);
+  if (foreignKey2.onDelete) parts.push(`ON DELETE ${foreignKey2.onDelete}`);
+  if (foreignKey2.onUpdate) parts.push(`ON UPDATE ${foreignKey2.onUpdate}`);
   return parts.join(" ");
 }
 __name(foreignKeySql, "foreignKeySql");
-function createTableSql(name, table, includeForeignKeys = false) {
-  const definitions = Object.entries(table.columns).map(
-    ([columnName, column]) => columnSql(columnName, column)
+function createTableSql(name, table2, includeForeignKeys = false) {
+  const definitions = Object.entries(table2.columns).map(
+    ([columnName, column2]) => columnSql(columnName, column2)
   );
-  const primary = primaryColumns(table);
+  const primary = primaryColumns(table2);
   if (primary.length > 0) definitions.push(`PRIMARY KEY (${primary.map(quoteIdentifier).join(", ")})`);
-  for (const index of table.indexes ?? []) definitions.push(indexSql(index));
+  for (const index2 of table2.indexes ?? []) definitions.push(indexSql(index2));
   if (includeForeignKeys) {
-    for (const foreignKey of table.foreignKeys ?? []) definitions.push(foreignKeySql(foreignKey));
+    for (const foreignKey2 of table2.foreignKeys ?? []) definitions.push(foreignKeySql(foreignKey2));
   }
   return `CREATE TABLE ${quoteIdentifier(name)} (
   ${definitions.join(",\n  ")}
-) ENGINE=${table.engine ?? "InnoDB"} DEFAULT CHARSET=${table.charset ?? "utf8mb4"}${table.collation ? ` COLLATE=${table.collation}` : ""}`;
+) ENGINE=${table2.engine ?? "InnoDB"} DEFAULT CHARSET=${table2.charset ?? "utf8mb4"}${table2.collation ? ` COLLATE=${table2.collation}` : ""}`;
 }
 __name(createTableSql, "createTableSql");
-function addForeignKeySql(table, foreignKey) {
-  return `ALTER TABLE ${quoteIdentifier(table)} ADD ${foreignKeySql(foreignKey)}`;
+function addForeignKeySql(table2, foreignKey2) {
+  return `ALTER TABLE ${quoteIdentifier(table2)} ADD ${foreignKeySql(foreignKey2)}`;
 }
 __name(addForeignKeySql, "addForeignKeySql");
-function migrationOperationSql(operation) {
-  switch (operation.type) {
+function migrationOperationSql(operation2) {
+  switch (operation2.type) {
     case "renameTable":
-      return `RENAME TABLE ${quoteIdentifier(operation.from)} TO ${quoteIdentifier(operation.to)}`;
+      return `RENAME TABLE ${quoteIdentifier(operation2.from)} TO ${quoteIdentifier(operation2.to)}`;
     case "renameColumn":
-      return `ALTER TABLE ${quoteIdentifier(operation.table)} RENAME COLUMN ${quoteIdentifier(operation.from)} TO ${quoteIdentifier(operation.to)}`;
+      return `ALTER TABLE ${quoteIdentifier(operation2.table)} RENAME COLUMN ${quoteIdentifier(operation2.from)} TO ${quoteIdentifier(operation2.to)}`;
     case "dropTable":
-      return `DROP TABLE IF EXISTS ${quoteIdentifier(operation.table)}`;
+      return `DROP TABLE IF EXISTS ${quoteIdentifier(operation2.table)}`;
     case "dropColumn":
-      return `ALTER TABLE ${quoteIdentifier(operation.table)} DROP COLUMN ${quoteIdentifier(operation.column)}`;
+      return `ALTER TABLE ${quoteIdentifier(operation2.table)} DROP COLUMN ${quoteIdentifier(operation2.column)}`;
     case "addColumn":
-      return `ALTER TABLE ${quoteIdentifier(operation.table)} ADD COLUMN ${columnSql(operation.column, operation.definition)}`;
+      return `ALTER TABLE ${quoteIdentifier(operation2.table)} ADD COLUMN ${columnSql(operation2.column, operation2.definition)}`;
     case "alterColumn":
-      return `ALTER TABLE ${quoteIdentifier(operation.table)} MODIFY COLUMN ${columnSql(operation.column, operation.definition)}`;
+      return `ALTER TABLE ${quoteIdentifier(operation2.table)} MODIFY COLUMN ${columnSql(operation2.column, operation2.definition)}`;
     case "addIndex":
-      return `ALTER TABLE ${quoteIdentifier(operation.table)} ADD ${indexSql(operation.definition)}`;
+      return `ALTER TABLE ${quoteIdentifier(operation2.table)} ADD ${indexSql(operation2.definition)}`;
     case "dropIndex":
-      return `ALTER TABLE ${quoteIdentifier(operation.table)} DROP INDEX ${quoteIdentifier(operation.index)}`;
+      return `ALTER TABLE ${quoteIdentifier(operation2.table)} DROP INDEX ${quoteIdentifier(operation2.index)}`;
     case "addForeignKey":
-      return addForeignKeySql(operation.table, operation.definition);
+      return addForeignKeySql(operation2.table, operation2.definition);
     case "dropForeignKey":
-      return `ALTER TABLE ${quoteIdentifier(operation.table)} DROP FOREIGN KEY ${quoteIdentifier(operation.foreignKey)}`;
+      return `ALTER TABLE ${quoteIdentifier(operation2.table)} DROP FOREIGN KEY ${quoteIdentifier(operation2.foreignKey)}`;
     case "setPrimaryKey":
-      return `ALTER TABLE ${quoteIdentifier(operation.table)} DROP PRIMARY KEY, ADD PRIMARY KEY (${operation.columns.map(quoteIdentifier).join(", ")})`;
+      return `ALTER TABLE ${quoteIdentifier(operation2.table)} DROP PRIMARY KEY, ADD PRIMARY KEY (${operation2.columns.map(quoteIdentifier).join(", ")})`;
     case "dropPrimaryKey":
-      return `ALTER TABLE ${quoteIdentifier(operation.table)} DROP PRIMARY KEY`;
+      return `ALTER TABLE ${quoteIdentifier(operation2.table)} DROP PRIMARY KEY`;
     case "setTableOptions": {
       const options = [];
-      if (operation.engine) options.push(`ENGINE=${operation.engine}`);
-      if (operation.charset) options.push(`DEFAULT CHARACTER SET=${operation.charset}`);
-      if (operation.collation) options.push(`COLLATE=${operation.collation}`);
-      return `ALTER TABLE ${quoteIdentifier(operation.table)} ${options.join(" ")}`;
+      if (operation2.engine) options.push(`ENGINE=${operation2.engine}`);
+      if (operation2.charset) options.push(`DEFAULT CHARACTER SET=${operation2.charset}`);
+      if (operation2.collation) options.push(`COLLATE=${operation2.collation}`);
+      return `ALTER TABLE ${quoteIdentifier(operation2.table)} ${options.join(" ")}`;
     }
     case "releaseTable":
-      return `-- release qbxsql ownership of ${quoteIdentifier(operation.table)}`;
+      return `-- release qbxsql ownership of ${quoteIdentifier(operation2.table)}`;
     case "sql":
-      return operation.sql;
+      return operation2.sql;
   }
 }
 __name(migrationOperationSql, "migrationOperationSql");
@@ -29826,9 +29839,9 @@ var allOnlineCapabilities = {
   inplaceAlterColumn: true,
   inplaceAddIndex: true
 };
-function onlineMigrationOperationSql(operation, capabilities = allOnlineCapabilities) {
-  const sql = migrationOperationSql(operation);
-  switch (operation.type) {
+function onlineMigrationOperationSql(operation2, capabilities = allOnlineCapabilities) {
+  const sql = migrationOperationSql(operation2);
+  switch (operation2.type) {
     case "addColumn":
       return capabilities.instantAddColumn ? `${sql}, ALGORITHM=INSTANT` : capabilities.inplaceAlterColumn ? `${sql}, ALGORITHM=INPLACE, LOCK=NONE` : sql;
     case "dropColumn":
@@ -29847,8 +29860,8 @@ function onlineMigrationOperationSql(operation, capabilities = allOnlineCapabili
   }
 }
 __name(onlineMigrationOperationSql, "onlineMigrationOperationSql");
-function operationOnlineCapable(operation, capabilities) {
-  switch (operation.type) {
+function operationOnlineCapable(operation2, capabilities) {
+  switch (operation2.type) {
     case "addColumn":
       return capabilities.instantAddColumn || capabilities.inplaceAlterColumn;
     case "dropColumn":
@@ -29893,14 +29906,14 @@ function capabilitiesForVersion(serverVersion) {
   };
 }
 __name(capabilitiesForVersion, "capabilitiesForVersion");
-function desiredPrimaryKey(table) {
-  return table.primaryKey ?? Object.entries(table.columns).filter(([, column]) => column.primary).map(([name]) => name);
+function desiredPrimaryKey(table2) {
+  return table2.primaryKey ?? Object.entries(table2.columns).filter(([, column2]) => column2.primary).map(([name]) => name);
 }
 __name(desiredPrimaryKey, "desiredPrimaryKey");
-function expectedType(column, capabilities) {
-  if (column.type === "boolean") return "tinyint";
-  if (column.type === "json" && capabilities?.jsonStoredAsLongtext === true) return "longtext";
-  return column.type;
+function expectedType(column2, capabilities) {
+  if (column2.type === "boolean") return "tinyint";
+  if (column2.type === "json" && capabilities?.jsonStoredAsLongtext === true) return "longtext";
+  return column2.type;
 }
 __name(expectedType, "expectedType");
 function normalizedDefault(value) {
@@ -29923,18 +29936,18 @@ function parseEnumValues(columnType) {
   const values = [];
   let value = "";
   let quoted = false;
-  for (let index = 0; index < source.length; index += 1) {
-    const character = source[index];
+  for (let index2 = 0; index2 < source.length; index2 += 1) {
+    const character = source[index2];
     if (!quoted) {
       if (character === "'") quoted = true;
       continue;
     }
     if (character === "\\") {
-      index += 1;
-      value += source[index] ?? "";
-    } else if (character === "'" && source[index + 1] === "'") {
+      index2 += 1;
+      value += source[index2] ?? "";
+    } else if (character === "'" && source[index2 + 1] === "'") {
       value += "'";
-      index += 1;
+      index2 += 1;
     } else if (character === "'") {
       values.push(value);
       value = "";
@@ -29983,7 +29996,7 @@ function compareColumn(name, desired, actual, capabilities) {
     if (!sameColumns(desiredValues, actualValues)) {
       changed = true;
       const preservesExistingValues = actualValues.every(
-        (value, index) => desiredValues[index] === value
+        (value, index2) => desiredValues[index2] === value
       );
       if (!preservesExistingValues) safe = false;
       reasons.push(`enum (${actualValues.join(", ")}) -> (${desiredValues.join(", ")})`);
@@ -30028,7 +30041,7 @@ function compareColumn(name, desired, actual, capabilities) {
 }
 __name(compareColumn, "compareColumn");
 function sameColumns(left, right) {
-  return left.length === right.length && left.every((column, index) => column === right[index]);
+  return left.length === right.length && left.every((column2, index2) => column2 === right[index2]);
 }
 __name(sameColumns, "sameColumns");
 function sameIndex(desired, actual) {
@@ -30053,17 +30066,17 @@ function action(actions, value) {
   });
 }
 __name(action, "action");
-function onlineAlterSql(table, clause, algorithm) {
+function onlineAlterSql(table2, clause, algorithm) {
   const enforcement = algorithm === "INSTANT" ? "ALGORITHM=INSTANT" : "ALGORITHM=INPLACE, LOCK=NONE";
-  return `ALTER TABLE ${quoteIdentifier(table)} ${clause}, ${enforcement}`;
+  return `ALTER TABLE ${quoteIdentifier(table2)} ${clause}, ${enforcement}`;
 }
 __name(onlineAlterSql, "onlineAlterSql");
-function varcharWideningIsOnline(desired, actual, table) {
+function varcharWideningIsOnline(desired, actual, table2) {
   if (desired.type !== "varchar" || actual.type !== "varchar") return true;
   const from = actual.maximumLength;
   const to = desired.length;
   if (from === null || to === void 0 || to <= from) return true;
-  const collation = table.collation?.toLowerCase() ?? "";
+  const collation = table2.collation?.toLowerCase() ?? "";
   const bytesPerCharacter = collation.startsWith("utf8mb4_") ? 4 : collation.startsWith("utf8_") || collation.startsWith("utf8mb3_") ? 3 : collation.startsWith("ucs2_") ? 2 : 1;
   const oneByteLimit = Math.floor(255 / bytesPerCharacter);
   return !(from <= oneByteLimit && to > oneByteLimit);
@@ -30077,10 +30090,10 @@ function orderedTables(schema, actualTables) {
   const inlineForeignKeys = /* @__PURE__ */ new Set();
   while (pending.size > 0) {
     let progressed = false;
-    for (const [name, table] of pending) {
-      const dependencies = (table.foreignKeys ?? []).map((foreignKey) => foreignKey.references.table).filter((dependency) => dependency !== name);
+    for (const [name, table2] of pending) {
+      const dependencies = (table2.foreignKeys ?? []).map((foreignKey2) => foreignKey2.references.table).filter((dependency) => dependency !== name);
       if (dependencies.every((dependency) => available.has(dependency))) {
-        ordered.push([name, table]);
+        ordered.push([name, table2]);
         inlineForeignKeys.add(name);
         available.add(name);
         pending.delete(name);
@@ -30099,14 +30112,14 @@ function planSchema(resource, schema, actualTables, capabilities = currentCapabi
   const warnings = [];
   const createdTables = /* @__PURE__ */ new Set();
   const ordering = orderedTables(schema, actualTables);
-  for (const [tableName, table] of ordering.entries) {
+  for (const [tableName, table2] of ordering.entries) {
     const actual = actualTables.get(tableName);
     if (!actual) {
       createdTables.add(tableName);
       action(actions, {
         kind: "createTable",
         table: tableName,
-        sql: createTableSql(tableName, table, ordering.inlineForeignKeys.has(tableName)),
+        sql: createTableSql(tableName, table2, ordering.inlineForeignKeys.has(tableName)),
         safe: true,
         onlineSafe: true,
         algorithm: "CREATE",
@@ -30114,16 +30127,16 @@ function planSchema(resource, schema, actualTables, capabilities = currentCapabi
       });
       continue;
     }
-    for (const [columnName, column] of Object.entries(table.columns)) {
+    for (const [columnName, column2] of Object.entries(table2.columns)) {
       const actualColumn = actual.columns.get(columnName);
       if (!actualColumn) {
-        const safe = Boolean(column.nullable) || column.default !== void 0 || column.defaultExpression !== void 0;
+        const safe = Boolean(column2.nullable) || column2.default !== void 0 || column2.defaultExpression !== void 0;
         action(actions, {
           kind: "addColumn",
           table: tableName,
           sql: onlineAlterSql(
             tableName,
-            `ADD COLUMN ${columnSql(columnName, column)}`,
+            `ADD COLUMN ${columnSql(columnName, column2)}`,
             capabilities.instantAddColumn ? "INSTANT" : "INPLACE"
           ),
           safe,
@@ -30133,15 +30146,15 @@ function planSchema(resource, schema, actualTables, capabilities = currentCapabi
         });
         continue;
       }
-      const change = compareColumn(columnName, column, actualColumn, capabilities);
+      const change = compareColumn(columnName, column2, actualColumn, capabilities);
       if (change.changed) {
-        const onlineSafe = capabilities.inplaceAlterColumn && varcharWideningIsOnline(column, actualColumn, actual);
+        const onlineSafe = capabilities.inplaceAlterColumn && varcharWideningIsOnline(column2, actualColumn, actual);
         action(actions, {
           kind: "alterColumn",
           table: tableName,
           sql: onlineAlterSql(
             tableName,
-            `MODIFY COLUMN ${columnSql(columnName, column)}`,
+            `MODIFY COLUMN ${columnSql(columnName, column2)}`,
             "INPLACE"
           ),
           safe: change.safe,
@@ -30152,13 +30165,13 @@ function planSchema(resource, schema, actualTables, capabilities = currentCapabi
       }
     }
     for (const columnName of actual.columns.keys()) {
-      if (!table.columns[columnName]) {
+      if (!table2.columns[columnName]) {
         warnings.push(
           `Table '${tableName}' contains unmanaged column '${columnName}'; qbxsql will not drop it automatically.`
         );
       }
     }
-    const desiredPrimary2 = desiredPrimaryKey(table);
+    const desiredPrimary2 = desiredPrimaryKey(table2);
     const actualPrimary = actual.indexes.get("PRIMARY")?.columns ?? [];
     if (!sameColumns(desiredPrimary2, actualPrimary)) {
       const clauses = [];
@@ -30178,64 +30191,64 @@ function planSchema(resource, schema, actualTables, capabilities = currentCapabi
         });
       }
     }
-    for (const index of table.indexes ?? []) {
-      const actualIndex = actual.indexes.get(index.name);
+    for (const index2 of table2.indexes ?? []) {
+      const actualIndex = actual.indexes.get(index2.name);
       if (!actualIndex) {
         action(actions, {
           kind: "addIndex",
           table: tableName,
-          sql: onlineAlterSql(tableName, `ADD ${indexSql(index)}`, "INPLACE"),
-          safe: !index.unique,
+          sql: onlineAlterSql(tableName, `ADD ${indexSql(index2)}`, "INPLACE"),
+          safe: !index2.unique,
           onlineSafe: capabilities.inplaceAddIndex,
           algorithm: "INPLACE",
-          reason: index.unique ? `unique index '${index.name}' requires duplicate validation` : `add missing index '${index.name}'`
+          reason: index2.unique ? `unique index '${index2.name}' requires duplicate validation` : `add missing index '${index2.name}'`
         });
-      } else if (!sameIndex(index, actualIndex)) {
+      } else if (!sameIndex(index2, actualIndex)) {
         action(actions, {
           kind: "replaceIndex",
           table: tableName,
-          sql: `ALTER TABLE ${quoteIdentifier(tableName)} DROP INDEX ${quoteIdentifier(index.name)}, ADD ${indexSql(index)}`,
+          sql: `ALTER TABLE ${quoteIdentifier(tableName)} DROP INDEX ${quoteIdentifier(index2.name)}, ADD ${indexSql(index2)}`,
           safe: false,
           onlineSafe: false,
           algorithm: "MANUAL",
-          reason: `changing index '${index.name}' requires an explicit migration`
+          reason: `changing index '${index2.name}' requires an explicit migration`
         });
       }
     }
-    for (const foreignKey of table.foreignKeys ?? []) {
-      const actualForeignKey = actual.foreignKeys.get(foreignKey.name);
+    for (const foreignKey2 of table2.foreignKeys ?? []) {
+      const actualForeignKey = actual.foreignKeys.get(foreignKey2.name);
       if (!actualForeignKey) {
         action(actions, {
           kind: "addForeignKey",
           table: tableName,
-          sql: addForeignKeySql(tableName, foreignKey),
+          sql: addForeignKeySql(tableName, foreignKey2),
           safe: false,
           onlineSafe: false,
           algorithm: "MANUAL",
-          reason: `foreign key '${foreignKey.name}' requires existing-row validation`
+          reason: `foreign key '${foreignKey2.name}' requires existing-row validation`
         });
-      } else if (!sameForeignKey(foreignKey, actualForeignKey)) {
+      } else if (!sameForeignKey(foreignKey2, actualForeignKey)) {
         action(actions, {
           kind: "replaceForeignKey",
           table: tableName,
-          sql: `ALTER TABLE ${quoteIdentifier(tableName)} DROP FOREIGN KEY ${quoteIdentifier(foreignKey.name)}, ADD ${foreignKeySql(foreignKey)}`,
+          sql: `ALTER TABLE ${quoteIdentifier(tableName)} DROP FOREIGN KEY ${quoteIdentifier(foreignKey2.name)}, ADD ${foreignKeySql(foreignKey2)}`,
           safe: false,
           onlineSafe: false,
           algorithm: "MANUAL",
-          reason: `changing foreign key '${foreignKey.name}' requires an explicit migration`
+          reason: `changing foreign key '${foreignKey2.name}' requires an explicit migration`
         });
       }
     }
-    const desiredIndexNames = new Set((table.indexes ?? []).map((index) => index.name));
-    for (const [indexName, index] of actual.indexes) {
-      if (!index.primary && !desiredIndexNames.has(indexName)) {
+    const desiredIndexNames = new Set((table2.indexes ?? []).map((index2) => index2.name));
+    for (const [indexName, index2] of actual.indexes) {
+      if (!index2.primary && !desiredIndexNames.has(indexName)) {
         warnings.push(
           `Table '${tableName}' contains unmanaged index '${indexName}'; qbxsql will not drop it automatically.`
         );
       }
     }
     const desiredForeignKeyNames = new Set(
-      (table.foreignKeys ?? []).map((foreignKey) => foreignKey.name)
+      (table2.foreignKeys ?? []).map((foreignKey2) => foreignKey2.name)
     );
     for (const foreignKeyName of actual.foreignKeys.keys()) {
       if (!desiredForeignKeyNames.has(foreignKeyName)) {
@@ -30244,7 +30257,7 @@ function planSchema(resource, schema, actualTables, capabilities = currentCapabi
         );
       }
     }
-    const desiredEngine = table.engine ?? "InnoDB";
+    const desiredEngine = table2.engine ?? "InnoDB";
     if (actual.engine.toLowerCase() !== desiredEngine.toLowerCase()) {
       action(actions, {
         kind: "alterTableEngine",
@@ -30256,11 +30269,11 @@ function planSchema(resource, schema, actualTables, capabilities = currentCapabi
         reason: `table engine ${actual.engine || "?"} -> ${desiredEngine}`
       });
     }
-    const desiredCharset = table.charset ?? "utf8mb4";
+    const desiredCharset = table2.charset ?? "utf8mb4";
     const charsetChanged = actual.charset?.toLowerCase() !== desiredCharset.toLowerCase();
-    const collationChanged = table.collation !== void 0 && actual.collation?.toLowerCase() !== table.collation.toLowerCase();
+    const collationChanged = table2.collation !== void 0 && actual.collation?.toLowerCase() !== table2.collation.toLowerCase();
     if (charsetChanged || collationChanged) {
-      const collation = table.collation ? ` COLLATE ${table.collation}` : "";
+      const collation = table2.collation ? ` COLLATE ${table2.collation}` : "";
       action(actions, {
         kind: "alterTableCharset",
         table: tableName,
@@ -30268,21 +30281,21 @@ function planSchema(resource, schema, actualTables, capabilities = currentCapabi
         safe: false,
         onlineSafe: false,
         algorithm: "MANUAL",
-        reason: `table charset/collation ${actual.charset ?? "?"}/${actual.collation ?? "?"} -> ${desiredCharset}/${table.collation ?? "database default"}`
+        reason: `table charset/collation ${actual.charset ?? "?"}/${actual.collation ?? "?"} -> ${desiredCharset}/${table2.collation ?? "database default"}`
       });
     }
   }
   for (const tableName of createdTables) {
     if (ordering.inlineForeignKeys.has(tableName)) continue;
-    for (const foreignKey of schema.tables[tableName]?.foreignKeys ?? []) {
+    for (const foreignKey2 of schema.tables[tableName]?.foreignKeys ?? []) {
       action(actions, {
         kind: "addForeignKey",
         table: tableName,
-        sql: addForeignKeySql(tableName, foreignKey),
+        sql: addForeignKeySql(tableName, foreignKey2),
         safe: false,
         onlineSafe: false,
         algorithm: "MANUAL",
-        reason: `cyclic foreign key '${foreignKey.name}' requires an explicit migration`
+        reason: `cyclic foreign key '${foreignKey2.name}' requires an explicit migration`
       });
     }
   }
@@ -30349,8 +30362,8 @@ function validateResourceName(resource) {
   }
 }
 __name(validateResourceName, "validateResourceName");
-function operationAlgorithm(operation) {
-  switch (operation.type) {
+function operationAlgorithm(operation2) {
+  switch (operation2.type) {
     case "addColumn":
       return "INSTANT";
     case "renameColumn":
@@ -30371,47 +30384,47 @@ function operationAlgorithm(operation) {
   }
 }
 __name(operationAlgorithm, "operationAlgorithm");
-function requiresBlockingAuthorization(operation, actual) {
-  if (operation.type === "setPrimaryKey") {
-    const table = actual?.get(operation.table);
-    return table ? table.indexes.has("PRIMARY") : true;
+function requiresBlockingAuthorization(operation2, actual) {
+  if (operation2.type === "setPrimaryKey") {
+    const table2 = actual?.get(operation2.table);
+    return table2 ? table2.indexes.has("PRIMARY") : true;
   }
-  return operation.type === "renameTable" || operation.type === "dropTable" || operation.type === "sql" || operation.type === "setTableOptions" || operation.type === "dropColumn" || operation.type === "dropPrimaryKey";
+  return operation2.type === "renameTable" || operation2.type === "dropTable" || operation2.type === "sql" || operation2.type === "setTableOptions" || operation2.type === "dropColumn" || operation2.type === "dropPrimaryKey";
 }
 __name(requiresBlockingAuthorization, "requiresBlockingAuthorization");
 function enforcedAlgorithm(action2) {
   return action2.algorithm === "INSTANT" ? "INSTANT" : action2.algorithm === "INPLACE" ? "INPLACE/LOCK=NONE" : action2.algorithm;
 }
 __name(enforcedAlgorithm, "enforcedAlgorithm");
-function primaryKeyMigrationSql(operation, blockingAllowed, capabilities, actual) {
-  if (operation.type !== "setPrimaryKey" || !actual) return null;
-  const hasPrimaryKey = actual.get(operation.table)?.indexes.has("PRIMARY") === true;
+function primaryKeyMigrationSql(operation2, blockingAllowed, capabilities, actual) {
+  if (operation2.type !== "setPrimaryKey" || !actual) return null;
+  const hasPrimaryKey = actual.get(operation2.table)?.indexes.has("PRIMARY") === true;
   const clauses = [
     ...hasPrimaryKey ? ["DROP PRIMARY KEY"] : [],
-    `ADD PRIMARY KEY (${operation.columns.map(quoteIdentifier).join(", ")})`
+    `ADD PRIMARY KEY (${operation2.columns.map(quoteIdentifier).join(", ")})`
   ];
-  const sql = `ALTER TABLE ${quoteIdentifier(operation.table)} ${clauses.join(", ")}`;
+  const sql = `ALTER TABLE ${quoteIdentifier(operation2.table)} ${clauses.join(", ")}`;
   if (blockingAllowed) return sql;
   return capabilities?.inplaceAlterColumn ?? true ? `${sql}, ALGORITHM=INPLACE, LOCK=NONE` : sql;
 }
 __name(primaryKeyMigrationSql, "primaryKeyMigrationSql");
 function migrationActions(migrations, operatorAllowsBlocking, capabilities, actual) {
   return migrations.flatMap(
-    (migration) => migration.operations.map((operation) => {
+    (migration) => migration.operations.map((operation2) => {
       const blockingAllowed = migration.allowBlocking === true && operatorAllowsBlocking;
-      const requiresBlocking2 = requiresBlockingAuthorization(operation, actual);
-      const algorithm = blockingAllowed ? "MANUAL" : operationAlgorithm(operation);
+      const requiresBlocking2 = requiresBlockingAuthorization(operation2, actual);
+      const algorithm = blockingAllowed ? "MANUAL" : operationAlgorithm(operation2);
       return {
-        kind: `migration:${operation.type}`,
-        sql: primaryKeyMigrationSql(operation, blockingAllowed, capabilities, actual) ?? (blockingAllowed ? migrationOperationSql(operation) : onlineMigrationOperationSql(operation, capabilities)),
-        safe: !("allowDataLoss" in operation && operation.allowDataLoss === true),
-        dataSafe: !("allowDataLoss" in operation && operation.allowDataLoss === true),
+        kind: `migration:${operation2.type}`,
+        sql: primaryKeyMigrationSql(operation2, blockingAllowed, capabilities, actual) ?? (blockingAllowed ? migrationOperationSql(operation2) : onlineMigrationOperationSql(operation2, capabilities)),
+        safe: !("allowDataLoss" in operation2 && operation2.allowDataLoss === true),
+        dataSafe: !("allowDataLoss" in operation2 && operation2.allowDataLoss === true),
         onlineSafe: !blockingAllowed && !requiresBlocking2,
         automatic: !requiresBlocking2 || blockingAllowed,
-        risk: requiresBlocking2 || "allowDataLoss" in operation ? "high" : "medium",
+        risk: requiresBlocking2 || "allowDataLoss" in operation2 ? "high" : "medium",
         algorithm,
         reason: requiresBlocking2 && !blockingAllowed ? `migration ${migration.version} (${migration.name}) requires both allowBlocking=true and qbxsql_schema_allow_blocking=true` : `migration ${migration.version} (${migration.name})`,
-        ..."table" in operation && typeof operation.table === "string" ? { table: operation.table } : {}
+        ..."table" in operation2 && typeof operation2.table === "string" ? { table: operation2.table } : {}
       };
     })
   );
@@ -30528,7 +30541,7 @@ var SchemaManager = class {
       };
     } finally {
       await this.releaseLock(lock);
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve2) => setTimeout(resolve2, 0));
     }
   }
   async plan(resource, input) {
@@ -30720,14 +30733,14 @@ var SchemaManager = class {
       };
     } catch (error) {
       if (adoptionRecorded) {
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise((resolve2) => setTimeout(resolve2, 0));
         await this.failAdoption(resource, error).catch(() => {
         });
       }
       throw error;
     } finally {
       await this.releaseLock(lock);
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve2) => setTimeout(resolve2, 0));
     }
   }
   async createMetadataTables() {
@@ -30801,8 +30814,8 @@ var SchemaManager = class {
       this.database.single(identitySql, [], { invokingResource: "qbxsql:schema" })
     ]);
     if (!application || !schema) throw new Error("Unable to verify the schema database target.");
-    const fields = ["databaseName", "hostname", "port", "serverId", "version"];
-    const mismatch = fields.find((field) => String(application[field]) !== String(schema[field]));
+    const fields2 = ["databaseName", "hostname", "port", "serverId", "version"];
+    const mismatch = fields2.find((field) => String(application[field]) !== String(schema[field]));
     if (mismatch) {
       throw new Error(
         `qbxsql_schema_connection_string points to a different server or database (${mismatch} mismatch).`
@@ -30833,8 +30846,8 @@ var SchemaManager = class {
     const name = `qbxsql:schema:${database2}`;
     if (name.length <= 64) return name;
     let hash = 2166136261;
-    for (let index = 0; index < database2.length; index += 1) {
-      hash ^= database2.charCodeAt(index);
+    for (let index2 = 0; index2 < database2.length; index2 += 1) {
+      hash ^= database2.charCodeAt(index2);
       hash = Math.imul(hash, 16777619);
     }
     return `qbxsql:schema:${(hash >>> 0).toString(16)}`;
@@ -30852,8 +30865,8 @@ var SchemaManager = class {
       this.lockName(),
       seconds
     ]);
-    const rows4 = result.rows;
-    if (Number(rows4[0]?.acquired) !== 1) throw new Error("Timed out waiting for the qbxsql schema lock.");
+    const rows6 = result.rows;
+    if (Number(rows6[0]?.acquired) !== 1) throw new Error("Timed out waiting for the qbxsql schema lock.");
   }
   lockTimeoutSeconds() {
     return Math.max(1, Math.ceil(this.lockTimeout / 1e3));
@@ -30907,13 +30920,13 @@ var SchemaManager = class {
     };
   }
   async readMigrationRows(resource) {
-    const rows4 = await this.database.query(
+    const rows6 = await this.database.query(
       `SELECT version, checksum, status FROM qbxsql_schema_migrations WHERE resource_name = ?`,
       [resource],
       { invokingResource: "qbxsql:schema" }
     );
     return new Map(
-      rows4.map((row) => [
+      rows6.map((row) => [
         Number(row.version),
         {
           version: Number(row.version),
@@ -30950,22 +30963,22 @@ var SchemaManager = class {
     }
   }
   async assertOwnership(resource, tableNames) {
-    for (const [table, owner] of await this.readOwnership(tableNames)) {
-      if (owner !== resource) {
-        throw new Error(`Table '${table}' is owned by resource '${owner}', not '${resource}'.`);
+    for (const [table2, owner2] of await this.readOwnership(tableNames)) {
+      if (owner2 !== resource) {
+        throw new Error(`Table '${table2}' is owned by resource '${owner2}', not '${resource}'.`);
       }
     }
   }
   async applyMigration(lock, resource, migration, existing, actual, introspectionTables) {
     const checksum = stableChecksum(migration);
     const blockingAllowed = migration.allowBlocking === true && this.allowBlocking;
-    const blockedOperation = migration.operations.find((operation) => requiresBlockingAuthorization(operation, actual));
+    const blockedOperation = migration.operations.find((operation2) => requiresBlockingAuthorization(operation2, actual));
     if (blockedOperation && !blockingAllowed) {
       throw new Error(
         `Migration ${migration.version} operation '${blockedOperation.type}' requires both migration allowBlocking=true and qbxsql_schema_allow_blocking=true.`
       );
     }
-    if (existing && existing.status !== "success" && migration.operations.some((operation) => operation.type === "sql")) {
+    if (existing && existing.status !== "success" && migration.operations.some((operation2) => operation2.type === "sql")) {
       const history = existing.status === "failed" ? "previously failed" : `did not record completion (status '${existing.status}')`;
       throw new Error(
         `Migration ${migration.version} contains raw SQL and ${history}; qbxsql cannot tell how much of it applied. Inspect the database, then either clear the row from qbxsql_schema_migrations to retry it or supersede it with a new migration version.`
@@ -30981,20 +30994,20 @@ var SchemaManager = class {
       { invokingResource: resource }
     );
     try {
-      for (const [operationIndex, operation] of migration.operations.entries()) {
-        const needed = await this.operationNeeded(resource, operation, actual);
+      for (const [operationIndex, operation2] of migration.operations.entries()) {
+        const needed = await this.operationNeeded(resource, operation2, actual);
         if (needed) {
-          if (operation.type === "releaseTable") {
-            await this.releaseTable(resource, operation.table);
-          } else if (operation.type === "addForeignKey" && !blockingAllowed) {
-            await this.applyOnlineForeignKey(resource, operation.table, operation.definition);
+          if (operation2.type === "releaseTable") {
+            await this.releaseTable(resource, operation2.table);
+          } else if (operation2.type === "addForeignKey" && !blockingAllowed) {
+            await this.applyOnlineForeignKey(resource, operation2.table, operation2.definition);
           } else {
-            this.assertOnlineEnforceable(operation, blockingAllowed);
-            const sql = this.migrationSql(operation, blockingAllowed, actual);
+            this.assertOnlineEnforceable(operation2, blockingAllowed);
+            const sql = this.migrationSql(operation2, blockingAllowed, actual);
             try {
               await this.database.runOn(lock, sql, [], { invokingResource: resource });
             } catch (error) {
-              if (!blockingAllowed && operationAlgorithm(operation) !== "MANUAL") {
+              if (!blockingAllowed && operationAlgorithm(operation2) !== "MANUAL") {
                 const reason = error instanceof Error ? error.message : String(error);
                 const action2 = migrationActions([migration], false)[operationIndex];
                 throw new SchemaMigrationRequiredError({
@@ -31017,8 +31030,8 @@ var SchemaManager = class {
             }
           }
         }
-        await this.reconcileOwnershipTransition(resource, operation);
-        if (needed && operation.type !== "releaseTable") {
+        await this.reconcileOwnershipTransition(resource, operation2);
+        if (needed && operation2.type !== "releaseTable") {
           actual = await introspectDatabase(this.database, introspectionTables);
         }
       }
@@ -31031,7 +31044,7 @@ var SchemaManager = class {
       );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve2) => setTimeout(resolve2, 0));
       try {
         await this.database.update(
           `UPDATE qbxsql_schema_migrations SET status = 'failed', error = ?
@@ -31074,16 +31087,16 @@ var SchemaManager = class {
     }
     return appliedActions;
   }
-  migrationSql(operation, blockingAllowed, actual) {
+  migrationSql(operation2, blockingAllowed, actual) {
     const capabilities = capabilitiesForVersion(this.database.driver.serverVersion);
-    return primaryKeyMigrationSql(operation, blockingAllowed, capabilities, actual) ?? (blockingAllowed ? migrationOperationSql(operation) : onlineMigrationOperationSql(operation, capabilities));
+    return primaryKeyMigrationSql(operation2, blockingAllowed, capabilities, actual) ?? (blockingAllowed ? migrationOperationSql(operation2) : onlineMigrationOperationSql(operation2, capabilities));
   }
-  assertOnlineEnforceable(operation, blockingAllowed) {
+  assertOnlineEnforceable(operation2, blockingAllowed) {
     if (blockingAllowed) return;
     const capabilities = capabilitiesForVersion(this.database.driver.serverVersion);
-    if (!operationOnlineCapable(operation, capabilities)) {
+    if (!operationOnlineCapable(operation2, capabilities)) {
       throw new Error(
-        `Migration operation '${operation.type}' cannot be enforced as online DDL on ${this.database.driver.serverVersion ?? "an unknown server version"}, and there is no automatic fallback to blocking DDL. Set migration allowBlocking=true and qbxsql_schema_allow_blocking=true to run it as blocking DDL.`
+        `Migration operation '${operation2.type}' cannot be enforced as online DDL on ${this.database.driver.serverVersion ?? "an unknown server version"}, and there is no automatic fallback to blocking DDL. Set migration allowBlocking=true and qbxsql_schema_allow_blocking=true to run it as blocking DDL.`
       );
     }
   }
@@ -31097,12 +31110,12 @@ var SchemaManager = class {
    * The session is destroyed rather than pooled on any failure so checks-off
    * never leaks into other queries.
    */
-  async applyOnlineForeignKey(resource, table, foreignKey) {
-    this.assertOnlineEnforceable({ type: "addForeignKey", table, definition: foreignKey }, false);
-    const before = await this.countForeignKeyOrphans(resource, table, foreignKey);
+  async applyOnlineForeignKey(resource, table2, foreignKey2) {
+    this.assertOnlineEnforceable({ type: "addForeignKey", table: table2, definition: foreignKey2 }, false);
+    const before = await this.countForeignKeyOrphans(resource, table2, foreignKey2);
     if (before > 0) {
       throw new Error(
-        `Cannot add foreign key '${foreignKey.name}' online: ${before} row(s) in '${table}' reference missing rows in '${foreignKey.references.table}'. Clean them up first, or set migration allowBlocking=true and qbxsql_schema_allow_blocking=true to run a validating blocking ALTER.`
+        `Cannot add foreign key '${foreignKey2.name}' online: ${before} row(s) in '${table2}' reference missing rows in '${foreignKey2.references.table}'. Clean them up first, or set migration allowBlocking=true and qbxsql_schema_allow_blocking=true to run a validating blocking ALTER.`
       );
     }
     const connection = await this.database.driver.acquire();
@@ -31114,7 +31127,7 @@ var SchemaManager = class {
       );
       await this.database.runOn(
         connection,
-        `${addForeignKeySql(table, foreignKey)}, ALGORITHM=INPLACE, LOCK=NONE`,
+        `${addForeignKeySql(table2, foreignKey2)}, ALGORITHM=INPLACE, LOCK=NONE`,
         [],
         { invokingResource: resource }
       );
@@ -31126,103 +31139,103 @@ var SchemaManager = class {
       if (healthy) connection.release();
       else connection.destroy();
     }
-    const after = await this.countForeignKeyOrphans(resource, table, foreignKey);
+    const after = await this.countForeignKeyOrphans(resource, table2, foreignKey2);
     if (after > 0) {
       console.warn(
-        `[qbxsql] foreign key '${foreignKey.name}' on '${table}' was added online, but ${after} orphaned row(s) appeared while it was being created. New writes are enforced; these rows predate the constraint and need manual cleanup.`
+        `[qbxsql] foreign key '${foreignKey2.name}' on '${table2}' was added online, but ${after} orphaned row(s) appeared while it was being created. New writes are enforced; these rows predate the constraint and need manual cleanup.`
       );
     }
   }
-  async countForeignKeyOrphans(resource, table, foreignKey) {
-    const join = foreignKey.columns.map((column, index) => `child.${quoteIdentifier(column)} = parent.${quoteIdentifier(foreignKey.references.columns[index])}`).join(" AND ");
-    const notNull = foreignKey.columns.map((column) => `child.${quoteIdentifier(column)} IS NOT NULL`).join(" AND ");
+  async countForeignKeyOrphans(resource, table2, foreignKey2) {
+    const join = foreignKey2.columns.map((column2, index2) => `child.${quoteIdentifier(column2)} = parent.${quoteIdentifier(foreignKey2.references.columns[index2])}`).join(" AND ");
+    const notNull = foreignKey2.columns.map((column2) => `child.${quoteIdentifier(column2)} IS NOT NULL`).join(" AND ");
     return Number(await this.database.scalar(
-      `SELECT COUNT(*) FROM ${quoteIdentifier(table)} child
-        LEFT JOIN ${quoteIdentifier(foreignKey.references.table)} parent ON ${join}
-       WHERE parent.${quoteIdentifier(foreignKey.references.columns[0])} IS NULL AND ${notNull}`,
+      `SELECT COUNT(*) FROM ${quoteIdentifier(table2)} child
+        LEFT JOIN ${quoteIdentifier(foreignKey2.references.table)} parent ON ${join}
+       WHERE parent.${quoteIdentifier(foreignKey2.references.columns[0])} IS NULL AND ${notNull}`,
       [],
       { invokingResource: resource }
     ));
   }
-  async operationNeeded(resource, operation, actual) {
-    switch (operation.type) {
+  async operationNeeded(resource, operation2, actual) {
+    switch (operation2.type) {
       case "renameTable": {
-        const source = actual.has(operation.from);
-        const target = actual.has(operation.to);
+        const source = actual.has(operation2.from);
+        const target = actual.has(operation2.to);
         if (!source && target) return false;
-        if (!source) throw new Error(`Cannot rename missing table '${operation.from}'.`);
-        if (target) throw new Error(`Cannot rename '${operation.from}' because '${operation.to}' exists.`);
+        if (!source) throw new Error(`Cannot rename missing table '${operation2.from}'.`);
+        if (target) throw new Error(`Cannot rename '${operation2.from}' because '${operation2.to}' exists.`);
         return true;
       }
       case "renameColumn": {
-        const table = actual.get(operation.table);
-        if (!table) throw new Error(`Cannot rename a column on missing table '${operation.table}'.`);
-        const source = table.columns.has(operation.from);
-        const target = table.columns.has(operation.to);
+        const table2 = actual.get(operation2.table);
+        if (!table2) throw new Error(`Cannot rename a column on missing table '${operation2.table}'.`);
+        const source = table2.columns.has(operation2.from);
+        const target = table2.columns.has(operation2.to);
         if (!source && target) return false;
-        if (!source) throw new Error(`Cannot rename missing column '${operation.table}.${operation.from}'.`);
-        if (target) throw new Error(`Target column '${operation.table}.${operation.to}' already exists.`);
+        if (!source) throw new Error(`Cannot rename missing column '${operation2.table}.${operation2.from}'.`);
+        if (target) throw new Error(`Target column '${operation2.table}.${operation2.to}' already exists.`);
         return true;
       }
       case "dropTable":
-        return actual.has(operation.table);
+        return actual.has(operation2.table);
       case "dropColumn":
-        return actual.get(operation.table)?.columns.has(operation.column) ?? false;
+        return actual.get(operation2.table)?.columns.has(operation2.column) ?? false;
       case "addColumn": {
-        const table = actual.get(operation.table);
-        if (!table) throw new Error(`Cannot add a column to missing table '${operation.table}'.`);
-        return !table.columns.has(operation.column);
+        const table2 = actual.get(operation2.table);
+        if (!table2) throw new Error(`Cannot add a column to missing table '${operation2.table}'.`);
+        return !table2.columns.has(operation2.column);
       }
       case "alterColumn": {
-        const column = actual.get(operation.table)?.columns.get(operation.column);
-        if (!column) throw new Error(`Cannot alter missing column '${operation.table}.${operation.column}'.`);
+        const column2 = actual.get(operation2.table)?.columns.get(operation2.column);
+        if (!column2) throw new Error(`Cannot alter missing column '${operation2.table}.${operation2.column}'.`);
         const comparison = compareColumn(
-          operation.column,
-          operation.definition,
-          column,
+          operation2.column,
+          operation2.definition,
+          column2,
           capabilitiesForVersion(this.database.driver.serverVersion)
         );
         if (!comparison.changed) return false;
-        if (!comparison.safe && operation.allowDataLoss !== true) {
+        if (!comparison.safe && operation2.allowDataLoss !== true) {
           throw new Error(
-            `Alter of '${operation.table}.${operation.column}' may lose data; set allowDataLoss=true.`
+            `Alter of '${operation2.table}.${operation2.column}' may lose data; set allowDataLoss=true.`
           );
         }
         return true;
       }
       case "addIndex": {
-        const table = actual.get(operation.table);
-        if (!table) throw new Error(`Cannot add an index to missing table '${operation.table}'.`);
-        return !table.indexes.has(operation.definition.name);
+        const table2 = actual.get(operation2.table);
+        if (!table2) throw new Error(`Cannot add an index to missing table '${operation2.table}'.`);
+        return !table2.indexes.has(operation2.definition.name);
       }
       case "dropIndex":
-        return actual.get(operation.table)?.indexes.has(operation.index) ?? false;
+        return actual.get(operation2.table)?.indexes.has(operation2.index) ?? false;
       case "addForeignKey": {
-        const table = actual.get(operation.table);
-        if (!table) throw new Error(`Cannot add a foreign key to missing table '${operation.table}'.`);
-        return !table.foreignKeys.has(operation.definition.name);
+        const table2 = actual.get(operation2.table);
+        if (!table2) throw new Error(`Cannot add a foreign key to missing table '${operation2.table}'.`);
+        return !table2.foreignKeys.has(operation2.definition.name);
       }
       case "dropForeignKey":
-        return actual.get(operation.table)?.foreignKeys.has(operation.foreignKey) ?? false;
+        return actual.get(operation2.table)?.foreignKeys.has(operation2.foreignKey) ?? false;
       case "setPrimaryKey": {
-        const table = actual.get(operation.table);
-        if (!table) throw new Error(`Cannot set a primary key on missing table '${operation.table}'.`);
-        const existing = table.indexes.get("PRIMARY")?.columns ?? [];
-        return existing.length !== operation.columns.length || existing.some((column, index) => column !== operation.columns[index]);
+        const table2 = actual.get(operation2.table);
+        if (!table2) throw new Error(`Cannot set a primary key on missing table '${operation2.table}'.`);
+        const existing = table2.indexes.get("PRIMARY")?.columns ?? [];
+        return existing.length !== operation2.columns.length || existing.some((column2, index2) => column2 !== operation2.columns[index2]);
       }
       case "dropPrimaryKey":
-        return actual.get(operation.table)?.indexes.has("PRIMARY") ?? false;
+        return actual.get(operation2.table)?.indexes.has("PRIMARY") ?? false;
       case "setTableOptions": {
-        const table = actual.get(operation.table);
-        if (!table) throw new Error(`Cannot alter options on missing table '${operation.table}'.`);
-        return operation.engine !== void 0 && table.engine !== operation.engine || operation.charset !== void 0 && table.charset !== operation.charset || operation.collation !== void 0 && table.collation !== operation.collation;
+        const table2 = actual.get(operation2.table);
+        if (!table2) throw new Error(`Cannot alter options on missing table '${operation2.table}'.`);
+        return operation2.engine !== void 0 && table2.engine !== operation2.engine || operation2.charset !== void 0 && table2.charset !== operation2.charset || operation2.collation !== void 0 && table2.collation !== operation2.collation;
       }
       case "releaseTable":
         return Number(
           await this.database.scalar(
             `SELECT COUNT(*) FROM qbxsql_schema_tables
                WHERE table_name = ? AND resource_name = ?`,
-            [operation.table, resource],
+            [operation2.table, resource],
             { invokingResource: "qbxsql:schema" }
           )
         ) === 1;
@@ -31249,14 +31262,14 @@ var SchemaManager = class {
         [tableName, resource],
         { invokingResource: "qbxsql:schema" }
       );
-      const owner = await this.database.scalar(
+      const owner2 = await this.database.scalar(
         `SELECT resource_name FROM qbxsql_schema_tables WHERE table_name = ?`,
         [tableName],
         { invokingResource: "qbxsql:schema" }
       );
-      if (String(owner) !== resource) {
+      if (String(owner2) !== resource) {
         throw new Error(
-          `Table '${tableName}' is owned by resource '${String(owner)}', not '${resource}'.`
+          `Table '${tableName}' is owned by resource '${String(owner2)}', not '${resource}'.`
         );
       }
     }
@@ -31279,23 +31292,23 @@ var SchemaManager = class {
     }
   }
   async refuseImplicitAdoption(resource, tableNames, actual) {
-    const existing = tableNames.filter((table) => actual.has(table));
+    const existing = tableNames.filter((table2) => actual.has(table2));
     if (existing.length === 0) return;
     const ownership = await this.readOwnership(existing);
-    const unmanaged = existing.filter((table) => !ownership.has(table));
+    const unmanaged = existing.filter((table2) => !ownership.has(table2));
     if (unmanaged.length > 0) throw new SchemaAdoptionRequiredError(resource, unmanaged);
   }
   async assertAdoptionOwnership(resource, tableNames) {
     const ownership = await this.readOwnership(tableNames);
     if (ownership.size === 0) return;
-    const conflicts = [...ownership].map(([table, owner]) => `${table} (${owner})`).join(", ");
+    const conflicts = [...ownership].map(([table2, owner2]) => `${table2} (${owner2})`).join(", ");
     throw new SchemaAdoptionConflictError(
       `Cannot adopt '${resource}' because tables are already owned: ${conflicts}.`
     );
   }
   assertAdoptionHasLegacyTables(resource, schema, migrations, actual) {
     const relevant = this.relevantOwnershipTables(schema, migrations);
-    if (!relevant.some((table) => actual.has(table))) {
+    if (!relevant.some((table2) => actual.has(table2))) {
       throw new SchemaAdoptionConflictError(
         `Cannot adopt '${resource}' because none of its declared or migration-source tables exist. Use ensure for a fresh schema.`
       );
@@ -31304,14 +31317,14 @@ var SchemaManager = class {
   async readOwnership(tableNames) {
     const desired = [...new Set(tableNames)];
     if (desired.length === 0) return /* @__PURE__ */ new Map();
-    const rows4 = await this.database.query(
+    const rows6 = await this.database.query(
       `SELECT table_name AS tableName, resource_name AS resourceName
          FROM qbxsql_schema_tables
         WHERE table_name IN (${desired.map(() => "?").join(", ")})`,
       desired,
       { invokingResource: "qbxsql:schema" }
     );
-    return new Map(rows4.map((row) => [String(row.tableName), String(row.resourceName)]));
+    return new Map(rows6.map((row) => [String(row.tableName), String(row.resourceName)]));
   }
   async writeAdoptionBaseline(resource, schema, baselineVersion, checksum) {
     await this.database.update(
@@ -31343,12 +31356,12 @@ var SchemaManager = class {
   relevantOwnershipTables(schema, migrations) {
     const tables = new Set(Object.keys(schema.tables));
     for (const migration of migrations) {
-      for (const operation of migration.operations) {
-        if (operation.type === "renameTable") {
-          tables.add(operation.from);
-          tables.add(operation.to);
-        } else if ("table" in operation && typeof operation.table === "string") {
-          tables.add(operation.table);
+      for (const operation2 of migration.operations) {
+        if (operation2.type === "renameTable") {
+          tables.add(operation2.from);
+          tables.add(operation2.to);
+        } else if ("table" in operation2 && typeof operation2.table === "string") {
+          tables.add(operation2.table);
         }
       }
     }
@@ -31360,7 +31373,7 @@ var SchemaManager = class {
       try {
         const owned = JSON.parse(registry.tablesJson);
         if (Array.isArray(owned)) {
-          for (const table of owned) if (typeof table === "string") tables.add(table);
+          for (const table2 of owned) if (typeof table2 === "string") tables.add(table2);
         }
       } catch {
       }
@@ -31380,21 +31393,21 @@ var SchemaManager = class {
     }
     const desiredTables = new Set(Object.keys(schema.tables));
     const operations = migrations.flatMap((migration) => migration.operations);
-    for (const table of previousTables) {
-      if (desiredTables.has(table)) continue;
+    for (const table2 of previousTables) {
+      if (desiredTables.has(table2)) continue;
       const transition = operations.find(
-        (operation) => operation.type === "renameTable" && operation.from === table && desiredTables.has(operation.to) || (operation.type === "dropTable" || operation.type === "releaseTable") && operation.table === table
+        (operation2) => operation2.type === "renameTable" && operation2.from === table2 && desiredTables.has(operation2.to) || (operation2.type === "dropTable" || operation2.type === "releaseTable") && operation2.table === table2
       );
       if (!transition) {
         throw new Error(
-          `Table '${table}' was removed from the declaration but is still managed by '${registry.resourceName}'. Add a renameTable, dropTable, or releaseTable migration; releaseTable requires allowOwnershipTransfer=true.`
+          `Table '${table2}' was removed from the declaration but is still managed by '${registry.resourceName}'. Add a renameTable, dropTable, or releaseTable migration; releaseTable requires allowOwnershipTransfer=true.`
         );
       }
     }
   }
   assertBlockingPolicy(migrations, actual) {
     for (const migration of migrations) {
-      const blockedOperation = migration.operations.find((operation) => requiresBlockingAuthorization(operation, actual));
+      const blockedOperation = migration.operations.find((operation2) => requiresBlockingAuthorization(operation2, actual));
       if (blockedOperation && !(migration.allowBlocking === true && this.allowBlocking)) {
         throw new Error(
           `Migration ${migration.version} operation '${blockedOperation.type}' requires both migration allowBlocking=true and qbxsql_schema_allow_blocking=true.`
@@ -31402,28 +31415,28 @@ var SchemaManager = class {
       }
     }
   }
-  async reconcileOwnershipTransition(resource, operation) {
-    if (operation.type === "renameTable") {
+  async reconcileOwnershipTransition(resource, operation2) {
+    if (operation2.type === "renameTable") {
       const affected = await this.database.update(
         `UPDATE qbxsql_schema_tables SET table_name = ?
          WHERE table_name = ? AND resource_name = ?`,
-        [operation.to, operation.from, resource],
+        [operation2.to, operation2.from, resource],
         { invokingResource: "qbxsql:schema" }
       );
       if (affected === 0) {
-        const owner = await this.database.scalar(
+        const owner2 = await this.database.scalar(
           `SELECT resource_name FROM qbxsql_schema_tables WHERE table_name = ?`,
-          [operation.to],
+          [operation2.to],
           { invokingResource: "qbxsql:schema" }
         );
-        if (owner !== null && owner !== resource) {
-          throw new Error(`Renamed table '${operation.to}' is owned by '${String(owner)}'.`);
+        if (owner2 !== null && owner2 !== resource) {
+          throw new Error(`Renamed table '${operation2.to}' is owned by '${String(owner2)}'.`);
         }
       }
-    } else if (operation.type === "dropTable") {
+    } else if (operation2.type === "dropTable") {
       await this.database.update(
         `DELETE FROM qbxsql_schema_tables WHERE table_name = ? AND resource_name = ?`,
-        [operation.table, resource],
+        [operation2.table, resource],
         { invokingResource: "qbxsql:schema" }
       );
     }
@@ -31489,7 +31502,7 @@ function registerSchemaExports(manager, bindings = createRuntimeBindings()) {
     },
     invokingResource: /* @__PURE__ */ __name(() => "unknown", "invokingResource")
   };
-  function invokeCallback3(callback, result, error) {
+  function invokeCallback4(callback, result, error) {
     if (!callback) return;
     try {
       detachCallbackResult(callback(result, error));
@@ -31497,14 +31510,14 @@ function registerSchemaExports(manager, bindings = createRuntimeBindings()) {
       console.error("[qbxsql] schema callback failed", callbackError);
     }
   }
-  __name(invokeCallback3, "invokeCallback");
+  __name(invokeCallback4, "invokeCallback");
   function refuse(callback, error) {
     const failure = errorPayload3(error);
     console.error(`[qbxsql] schema operation refused: ${failure.message}`);
-    invokeCallback3(callback, null, failure);
+    invokeCallback4(callback, null, failure);
   }
   __name(refuse, "refuse");
-  function operation(schema, dryRun, callback, explicitResource) {
+  function operation2(schema, dryRun, callback, explicitResource) {
     let resource;
     try {
       resource = schemaResource(explicitResource, runtime2);
@@ -31513,15 +31526,15 @@ function registerSchemaExports(manager, bindings = createRuntimeBindings()) {
       return;
     }
     void (dryRun ? manager.plan(resource, schema) : manager.ensure(resource, schema)).then(
-      (result) => invokeCallback3(callback, result),
+      (result) => invokeCallback4(callback, result),
       (error) => {
         const failure = errorPayload3(error);
         console.error(`[qbxsql] schema operation failed [${resource}]: ${failure.message}`);
-        invokeCallback3(callback, null, failure);
+        invokeCallback4(callback, null, failure);
       }
     );
   }
-  __name(operation, "operation");
+  __name(operation2, "operation");
   function adoptionOperation(schema, baselineVersion, dryRun, callback, explicitResource) {
     let resource;
     try {
@@ -31531,21 +31544,21 @@ function registerSchemaExports(manager, bindings = createRuntimeBindings()) {
       return;
     }
     void (dryRun ? manager.planAdoption(resource, schema, baselineVersion) : manager.adopt(resource, schema, baselineVersion)).then(
-      (result) => invokeCallback3(callback, result),
+      (result) => invokeCallback4(callback, result),
       (error) => {
         const failure = errorPayload3(error);
         console.error(`[qbxsql] schema adoption failed [${resource}]: ${failure.message}`);
-        invokeCallback3(callback, null, failure);
+        invokeCallback4(callback, null, failure);
       }
     );
   }
   __name(adoptionOperation, "adoptionOperation");
   const api = {
     ensureSchema(schema, callback, explicitResource) {
-      operation(schema, false, callback, explicitResource);
+      operation2(schema, false, callback, explicitResource);
     },
     planSchema(schema, callback, explicitResource) {
-      operation(schema, true, callback, explicitResource);
+      operation2(schema, true, callback, explicitResource);
     },
     adoptSchema(schema, baselineVersion, callback, explicitResource) {
       adoptionOperation(schema, baselineVersion, false, callback, explicitResource);
@@ -31557,25 +31570,25 @@ function registerSchemaExports(manager, bindings = createRuntimeBindings()) {
   for (const [name, callback] of Object.entries(api)) {
     runtime2.addExport(name, callback);
     if (name === "adoptSchema" || name === "planSchemaAdoption") {
-      const asyncCallback = /* @__PURE__ */ __name((schema, baselineVersion, explicitResource) => new Promise((resolve, reject) => {
+      const asyncCallback = /* @__PURE__ */ __name((schema, baselineVersion, explicitResource) => new Promise((resolve2, reject) => {
         callback(
           schema,
           baselineVersion,
           (result, error) => {
             if (error) reject(error);
-            else resolve(result);
+            else resolve2(result);
           },
           explicitResource
         );
       }), "asyncCallback");
       runtime2.addExport(`${name}_async`, asyncCallback);
     } else {
-      const asyncCallback = /* @__PURE__ */ __name((schema, explicitResource) => new Promise((resolve, reject) => {
+      const asyncCallback = /* @__PURE__ */ __name((schema, explicitResource) => new Promise((resolve2, reject) => {
         callback(
           schema,
           (result, error) => {
             if (error) reject(error);
-            else resolve(result);
+            else resolve2(result);
           },
           explicitResource
         );
@@ -31586,6 +31599,274 @@ function registerSchemaExports(manager, bindings = createRuntimeBindings()) {
   return api;
 }
 __name(registerSchemaExports, "registerSchemaExports");
+
+// src/api/sqlite.ts
+var ApiError = class extends Error {
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+  }
+  code;
+  static {
+    __name(this, "ApiError");
+  }
+};
+var safeMessages = {
+  QBXSQL_SQLITE_NOT_CONFIGURED: "SQLite is not configured. Set qbxsql_sqlite_connection_string.",
+  QBXSQL_SQLITE_UNAVAILABLE: "SQLite requires an FXServer build with Node 22.16 or newer and node:sqlite enabled.",
+  QBXSQL_SQLITE_WORKER_FAILED: 'The SQLite worker could not start or stopped unexpectedly. Check add_unsafe_worker_permission "qbxsql" and the installed dist/sqlite-worker.cjs file. Pending operations were not replayed.',
+  QBXSQL_SQLITE_WORKER_TIMEOUT: "The SQLite worker timed out. The operation was not replayed; verify the database before retrying writes.",
+  QBXSQL_SQLITE_STORAGE_PERMISSION: "SQLite cannot access its storage. Check the directory permissions and add_filesystem_permission qbxsql write for the configured storage resource.",
+  QBXSQL_SQLITE_STORAGE_UNAVAILABLE: "The configured SQLite storage resource is unavailable. Install and start the storage resource before using SQLite.",
+  QBXSQL_SQLITE_INVALID_STORAGE: "SQLite storage is invalid. Use a portable relative .sqlite path; managed storage requires exactly one {resource} placeholder, and symlinks are not permitted.",
+  QBXSQL_SQLITE_INVALID_RESOURCE: "SQLite requires a portable resource name containing letters, digits, underscores or hyphens.",
+  QBXSQL_SQLITE_RESOURCE_UNAVAILABLE: "The resource owning this SQLite database is not running.",
+  QBXSQL_SQLITE_RESOURCE_COLLISION: "The SQLite file belongs to a different resource. Check resource names for case conflicts and use a separate database file.",
+  QBXSQL_SQLITE_DATABASE_LIMIT: "The SQLite open database limit has been reached. Stop unused resources or increase qbxsql_sqlite_max_databases.",
+  QBXSQL_SQLITE_CLOSING: "The resource owning this SQLite database is stopping. Wait for it to restart before making new calls.",
+  QBXSQL_SQLITE_NOT_OPEN: "The SQLite database is disconnected. Wait for SQLite.ready before making new calls.",
+  QBXSQL_SQLITE_LEASE_CLOSED: "The SQLite transaction or connection has closed.",
+  QBXSQL_SQLITE_TRANSACTION_ABORTED: "SQLite rolled back the transaction. Further statements and commit are blocked; start a new transaction after this one has finished.",
+  QBXSQL_CLOSING: "The database connector is stopping. Wait for it to restart before making new calls.",
+  QBXSQL_CONNECTION_QUEUE_FULL: "The SQLite connection queue is full. Reduce concurrent operations or increase qbxsql_sqlite_connection_queue_limit.",
+  QBXSQL_CONNECTION_WAIT_TIMEOUT: "Timed out waiting for SQLite. Check connection health and active transactions.",
+  QBXSQL_SQLITE_SCHEMA_DISABLED: "SQLite schema management is disabled.",
+  QBXSQL_SQLITE_SCHEMA_MIGRATION_REQUIRED: "The SQLite schema requires an explicit migration. Call SQLite.Schema.plan to inspect the changes.",
+  QBXSQL_SQLITE_SCHEMA_PENDING_CHANGES: "SQLite schema changes are pending. Call SQLite.Schema.plan to inspect the changes.",
+  QBXSQL_SQLITE_SCHEMA_ADOPTION_REQUIRED: "The existing SQLite schema must be adopted before it can be managed.",
+  QBXSQL_SQLITE_SCHEMA_ADOPTION_CONFLICT: "The existing SQLite schema does not match the adoption baseline. Call SQLite.Schema.planAdoption to inspect it."
+};
+function errorPayload4(error) {
+  if (error instanceof ApiError) return { code: error.code, message: error.message };
+  const source = error && typeof error === "object" ? error : {};
+  const code = source.code === "EACCES" || source.code === "EPERM" ? "QBXSQL_SQLITE_STORAGE_PERMISSION" : typeof source.code === "string" && /^(?:QBXSQL_[A-Z0-9_]+|SQLITE_[A-Z0-9_]+|ERR_SQLITE_[A-Z0-9_]+)$/.test(source.code) ? source.code : "QBXSQL_SQLITE_ERROR";
+  const payload = {
+    code,
+    message: safeMessages[code] ?? "The SQLite operation failed."
+  };
+  const sqliteCode = source.sqliteCode ?? source.errcode;
+  if (typeof sqliteCode === "number" && Number.isSafeInteger(sqliteCode)) payload.sqliteCode = sqliteCode;
+  else if (typeof sqliteCode === "string" && /^SQLITE_[A-Z0-9_]+$/.test(sqliteCode)) payload.sqliteCode = sqliteCode;
+  const primaryCode = typeof sqliteCode === "number" ? sqliteCode & 255 : null;
+  if (code.includes("BUSY") || code.includes("LOCKED") || primaryCode === 5 || primaryCode === 6) payload.message = "The SQLite database is busy. Retry the operation after the active transaction completes.";
+  else if (code.includes("CONSTRAINT") || primaryCode === 19) payload.message = "The SQLite operation violated a database constraint.";
+  else if (code.includes("CANTOPEN") || code.includes("READONLY") || primaryCode === 3 || primaryCode === 8 || primaryCode === 14) payload.message = safeMessages.QBXSQL_SQLITE_STORAGE_PERMISSION;
+  return payload;
+}
+__name(errorPayload4, "errorPayload");
+function owner(explicit, runtime2) {
+  const invoking = runtime2.invokingResource();
+  const own = typeof GetCurrentResourceName === "function" ? GetCurrentResourceName() : "qbxsql";
+  if (!invoking || invoking === "unknown" || invoking === own) {
+    throw new ApiError("QBXSQL_SQLITE_RESOURCE_UNKNOWN", "SQLite could not identify the calling resource. Upgrade FXServer to a SQLite-supported build; stock Linux build 35245 is verified.");
+  }
+  if (explicit !== void 0 && explicit !== null && explicit !== invoking) {
+    throw new ApiError("QBXSQL_SQLITE_RESOURCE_MISMATCH", "SQLite databases are owned by the calling resource.");
+  }
+  return invoking;
+}
+__name(owner, "owner");
+function assertCallback(callback) {
+  if (callback !== void 0 && callback !== null && typeof callback !== "function") {
+    throw new ApiError("QBXSQL_SQLITE_INVALID_ARGUMENT", "The SQLite callback must be a function.");
+  }
+}
+__name(assertCallback, "assertCallback");
+function assertQuery(query, parameters) {
+  if (typeof query !== "string" || query.trim().length === 0) {
+    throw new ApiError("QBXSQL_SQLITE_INVALID_ARGUMENT", "The SQLite query must be a nonempty string.");
+  }
+  if (parameters !== void 0 && parameters !== null && typeof parameters !== "object") {
+    throw new ApiError("QBXSQL_SQLITE_INVALID_ARGUMENT", "SQLite parameters must be an array.");
+  }
+}
+__name(assertQuery, "assertQuery");
+function invokeCallback3(callback, result, error) {
+  if (!callback) {
+    if (error) console.error(`[qbxsql] SQLite operation failed: ${error.code}: ${error.message}`);
+    return;
+  }
+  try {
+    detachCallbackResult(callback(result, error));
+  } catch {
+    console.error("[qbxsql] SQLite callback failed in the calling resource.");
+  }
+}
+__name(invokeCallback3, "invokeCallback");
+function publicResult2(result) {
+  return {
+    rows: result.rows,
+    changes: result.affectedRows ?? 0,
+    lastInsertRowid: result.insertId,
+    fields: result.fields
+  };
+}
+__name(publicResult2, "publicResult");
+function registerSqliteExports(registry, bindings = createRuntimeBindings()) {
+  const runtime2 = bindings ?? {
+    addExport() {
+    },
+    addProviderExport() {
+    },
+    invokingResource: /* @__PURE__ */ __name(() => "unknown", "invokingResource")
+  };
+  function run(callback, explicit, work) {
+    assertCallback(callback);
+    try {
+      const resource = owner(explicit, runtime2);
+      void Promise.resolve(work(resource)).then(
+        (result) => invokeCallback3(callback, result),
+        (error) => invokeCallback3(callback, null, errorPayload4(error))
+      );
+    } catch (error) {
+      invokeCallback3(callback, null, errorPayload4(error));
+    }
+  }
+  __name(run, "run");
+  function promised(explicit, work) {
+    try {
+      const resource = owner(explicit, runtime2);
+      return Promise.resolve(work(resource)).catch((error) => {
+        throw errorPayload4(error);
+      });
+    } catch (error) {
+      return Promise.reject(errorPayload4(error));
+    }
+  }
+  __name(promised, "promised");
+  function immediate(explicit, work) {
+    try {
+      return work(owner(explicit, runtime2));
+    } catch (error) {
+      throw errorPayload4(error);
+    }
+  }
+  __name(immediate, "immediate");
+  function queryMethod(operation2) {
+    return (query, parameters, callback, explicitResource) => {
+      const values = typeof parameters === "function" ? void 0 : parameters;
+      const done = typeof parameters === "function" ? parameters : callback;
+      run(done, explicitResource, async (resource) => {
+        assertQuery(query, values);
+        const database2 = await registry.database(resource);
+        if (operation2 === "executeResult") return publicResult2(await database2.executeResult(query, values, { invokingResource: resource }));
+        return database2[operation2](query, values, { invokingResource: resource });
+      });
+    };
+  }
+  __name(queryMethod, "queryMethod");
+  function schemaMethod(operation2) {
+    const adoption = operation2 === "adopt" || operation2 === "planAdoption";
+    return (schema, ...args) => {
+      const baseline = adoption ? args[0] : void 0;
+      const callback = args[adoption ? 1 : 0];
+      const explicit = args[adoption ? 2 : 1];
+      assertCallback(callback);
+      run(callback, explicit, async (resource) => {
+        if (!schema || typeof schema !== "object" || Array.isArray(schema)) {
+          throw new ApiError("QBXSQL_SQLITE_INVALID_ARGUMENT", "The SQLite schema must be an object.");
+        }
+        if (adoption && (typeof baseline !== "number" || !Number.isSafeInteger(baseline) || baseline < 0)) {
+          throw new ApiError("QBXSQL_SQLITE_INVALID_ARGUMENT", "The adoption baseline must be a nonnegative integer.");
+        }
+        const manager = await registry.schema(resource);
+        if (operation2 === "adopt" || operation2 === "planAdoption") return manager[operation2](resource, schema, baseline);
+        return manager[operation2](resource, schema);
+      });
+    };
+  }
+  __name(schemaMethod, "schemaMethod");
+  const api = {
+    sqliteQuery: queryMethod("query"),
+    sqliteSingle: queryMethod("single"),
+    sqliteScalar: queryMethod("scalar"),
+    sqliteExecute: queryMethod("executeResult"),
+    sqliteTransaction(queries, callback, explicitResource) {
+      run(callback, explicitResource, async (resource) => {
+        let statements;
+        try {
+          statements = normalizeTransactionStatements(queries);
+          for (const statement of statements) assertQuery(statement.query, statement.parameters);
+        } catch {
+          throw new ApiError("QBXSQL_SQLITE_INVALID_ARGUMENT", "SQLite transaction statements must contain valid queries and parameters.");
+        }
+        const database2 = await registry.database(resource);
+        return (await database2.transactionResults(statements, resource)).map(publicResult2);
+      });
+    },
+    sqliteStartTransaction(work, explicitResource) {
+      return promised(explicitResource, async (resource) => {
+        if (typeof work !== "function") throw new ApiError("QBXSQL_SQLITE_INVALID_ARGUMENT", "The transaction callback must be a function.");
+        const database2 = await registry.database(resource);
+        return database2.withTransaction(async (query) => work(async (sql, parameters) => {
+          try {
+            assertQuery(sql, parameters);
+            return await query(sql, parameters);
+          } catch (error) {
+            throw errorPayload4(error);
+          }
+        }), resource);
+      });
+    },
+    sqliteAwaitConnection(explicitResource) {
+      return promised(explicitResource, async (resource) => {
+        await (await registry.database(resource)).awaitConnection();
+        return true;
+      });
+    },
+    sqliteIsReady(explicitResource) {
+      return immediate(explicitResource, (resource) => {
+        const status = registry.status(resource);
+        return !!status && typeof status === "object" && "state" in status && status.state === "ready";
+      });
+    },
+    sqliteStatus(explicitResource) {
+      return immediate(explicitResource, (resource) => registry.status(resource));
+    },
+    sqliteBackup(callback, explicitResource) {
+      run(callback, explicitResource, (resource) => registry.backup(resource));
+    },
+    sqliteEnsureSchema: schemaMethod("ensure"),
+    sqlitePlanSchema: schemaMethod("plan"),
+    sqliteAdoptSchema: schemaMethod("adopt"),
+    sqlitePlanSchemaAdoption: schemaMethod("planAdoption")
+  };
+  for (const [name, method] of Object.entries(api)) runtime2.addExport(name, method);
+  return api;
+}
+__name(registerSqliteExports, "registerSqliteExports");
+function registerSqliteUnavailableExports(bindings = createRuntimeBindings(), reason) {
+  if (!bindings) return;
+  const failure = reason ?? {
+    code: "QBXSQL_SQLITE_NOT_CONFIGURED",
+    message: safeMessages.QBXSQL_SQLITE_NOT_CONFIGURED
+  };
+  const unavailable = /* @__PURE__ */ __name((...args) => {
+    const callback = [...args].reverse().find((entry) => typeof entry === "function");
+    if (callback) invokeCallback3(callback, null, { ...failure });
+    else throw { ...failure };
+  }, "unavailable");
+  for (const name of [
+    "sqliteQuery",
+    "sqliteSingle",
+    "sqliteScalar",
+    "sqliteExecute",
+    "sqliteTransaction",
+    "sqliteBackup",
+    "sqliteEnsureSchema",
+    "sqlitePlanSchema",
+    "sqliteAdoptSchema",
+    "sqlitePlanSchemaAdoption"
+  ]) bindings.addExport(name, unavailable);
+  const unavailablePromise = /* @__PURE__ */ __name(async () => {
+    throw { ...failure };
+  }, "unavailablePromise");
+  bindings.addExport("sqliteAwaitConnection", unavailablePromise);
+  bindings.addExport("sqliteStartTransaction", unavailablePromise);
+  bindings.addExport("sqliteIsReady", () => false);
+  bindings.addExport("sqliteStatus", () => ({ configured: false, state: "disabled", error: { ...failure } }));
+}
+__name(registerSqliteUnavailableExports, "registerSqliteUnavailableExports");
 
 // src/core/database.ts
 var import_node_perf_hooks = require("node:perf_hooks");
@@ -31617,24 +31898,24 @@ __name(parameterRecord, "parameterRecord");
 function scanSqlUncached(input, replaceNamed) {
   let sql = "";
   let positionalCount = 0;
-  const names = [];
-  for (let index = 0; index < input.length; index += 1) {
-    const char = input[index];
-    const next = input[index + 1];
+  const names2 = [];
+  for (let index2 = 0; index2 < input.length; index2 += 1) {
+    const char = input[index2];
+    const next = input[index2 + 1];
     if (char === "'" || char === '"' || char === "`") {
       const quote = char;
       sql += char;
-      for (index += 1; index < input.length; index += 1) {
-        const quoted = input[index];
+      for (index2 += 1; index2 < input.length; index2 += 1) {
+        const quoted = input[index2];
         sql += quoted;
-        if (quoted === "\\" && index + 1 < input.length) {
-          index += 1;
-          sql += input[index];
+        if (quoted === "\\" && index2 + 1 < input.length) {
+          index2 += 1;
+          sql += input[index2];
           continue;
         }
         if (quoted === quote) {
-          if (input[index + 1] === quote) {
-            index += 1;
+          if (input[index2 + 1] === quote) {
+            index2 += 1;
             sql += quote;
             continue;
           }
@@ -31644,46 +31925,46 @@ function scanSqlUncached(input, replaceNamed) {
       continue;
     }
     if (char === "/" && next === "*") {
-      const end = input.indexOf("*/", index + 2);
+      const end = input.indexOf("*/", index2 + 2);
       if (end === -1) {
-        sql += input.slice(index);
+        sql += input.slice(index2);
         break;
       }
-      sql += input.slice(index, end + 2);
-      index = end + 1;
+      sql += input.slice(index2, end + 2);
+      index2 = end + 1;
       continue;
     }
-    if (char === "#" || char === "-" && next === "-" && /\s/.test(input[index + 2] ?? "")) {
-      const end = input.indexOf("\n", index + 1);
+    if (char === "#" || char === "-" && next === "-" && /\s/.test(input[index2 + 2] ?? "")) {
+      const end = input.indexOf("\n", index2 + 1);
       if (end === -1) {
-        sql += input.slice(index);
+        sql += input.slice(index2);
         break;
       }
-      sql += input.slice(index, end + 1);
-      index = end;
+      sql += input.slice(index2, end + 1);
+      index2 = end;
       continue;
     }
     if (char === "?") {
       positionalCount += 1;
       sql += char;
       if (next === "?") {
-        index += 1;
+        index2 += 1;
         sql += "?";
       }
       continue;
     }
     if (replaceNamed && (char === ":" || char === "@") && next !== char && next !== void 0 && identifierStart.test(next)) {
-      let end = index + 2;
+      let end = index2 + 2;
       while (end < input.length && identifierPart.test(input[end])) end += 1;
-      names.push(input.slice(index + 1, end));
+      names2.push(input.slice(index2 + 1, end));
       positionalCount += 1;
       sql += "?";
-      index = end - 1;
+      index2 = end - 1;
       continue;
     }
     sql += char;
   }
-  return { sql, names, positionalCount };
+  return { sql, names: names2, positionalCount };
 }
 __name(scanSqlUncached, "scanSqlUncached");
 function scanSql(input, replaceNamed) {
@@ -31719,8 +32000,8 @@ function normalizeParameters(query, parameters, convertNamedPlaceholders = true)
     }
     const base = Object.hasOwn(record, "0") ? 0 : 1;
     const positional = Array.from({ length: count });
-    for (let index = 0; index < count; index += 1) {
-      positional[index] = record[String(index + base)] ?? null;
+    for (let index2 = 0; index2 < count; index2 += 1) {
+      positional[index2] = record[String(index2 + base)] ?? null;
     }
     return [query, positional];
   }
@@ -31800,9 +32081,9 @@ var DatabaseService = class {
       );
     }
     this.ensureConnectionLoop();
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve2, reject) => {
       const waiter = {
-        resolve,
+        resolve: resolve2,
         reject,
         timer: setTimeout(() => {
           this.waiters.delete(waiter);
@@ -31825,7 +32106,7 @@ var DatabaseService = class {
   getStatus() {
     const serverVersion = this.driver.serverVersion;
     const memory = process.memoryUsage();
-    const databaseFamily = this.driver.dialect === "postgresql" ? "PostgreSQL" : !serverVersion ? "unknown" : /mariadb/i.test(serverVersion) ? "MariaDB" : "MySQL";
+    const databaseFamily = this.driver.dialect === "postgresql" ? "PostgreSQL" : this.driver.dialect === "sqlite" ? "SQLite" : !serverVersion ? "unknown" : /mariadb/i.test(serverVersion) ? "MariaDB" : "MySQL";
     return {
       state: this.connectionState,
       dialect: this.driver.dialect,
@@ -31882,8 +32163,8 @@ var DatabaseService = class {
     return [normalizedQuery, parameterSets];
   }
   async single(sql, parameters, options = {}) {
-    const rows4 = await this.query(sql, parameters, options);
-    return Array.isArray(rows4) ? rows4[0] ?? null : null;
+    const rows6 = await this.query(sql, parameters, options);
+    return Array.isArray(rows6) ? rows6[0] ?? null : null;
   }
   async scalar(sql, parameters, options = {}) {
     const row = await this.single(sql, parameters, options);
@@ -32004,7 +32285,7 @@ var DatabaseService = class {
             () => connection.query(statement, values)
           )).rows;
         } catch (error) {
-          if (this.driver.dialect === "postgresql") throw error;
+          if (this.driver.dialect !== "mysql") throw error;
           const reason = error instanceof Error ? error.message : String(error);
           throw new Error(`Query: ${statement}
 ${JSON.stringify(values)}
@@ -32066,11 +32347,11 @@ ${reason}`);
       () => connection.query(sql, parameters)
     );
   }
-  async measureQuery(query, resource, operation) {
+  async measureQuery(query, resource, operation2) {
     const started = import_node_perf_hooks.performance.now();
     this.queryTotal += 1;
     try {
-      const result = await operation();
+      const result = await operation2();
       this.validateResultSet(query, resource, result);
       return result;
     } catch (error) {
@@ -32091,10 +32372,10 @@ ${reason}`);
   validateResultSet(query, resource, result) {
     const warning = this.config.resultsetWarning ?? 1e3;
     if (warning <= 0 || !result || typeof result !== "object" || !("rows" in result)) return;
-    const rows4 = result.rows;
-    if (!Array.isArray(rows4) || rows4.length < warning) return;
+    const rows6 = result.rows;
+    if (!Array.isArray(rows6) || rows6.length < warning) return;
     console.warn(
-      `[qbxsql] ${resource} returned ${rows4.length} rows for a query; qbxsql_resultset_warning is ${warning}.
+      `[qbxsql] ${resource} returned ${rows6.length} rows for a query; qbxsql_resultset_warning is ${warning}.
 ${query}`
     );
   }
@@ -32152,14 +32433,14 @@ ${query}`
     }
   }
   waitForRetry(milliseconds) {
-    return new Promise((resolve) => {
+    return new Promise((resolve2) => {
       let released = false;
       const release = /* @__PURE__ */ __name(() => {
         if (released) return;
         released = true;
         this.retryTimer = null;
         this.releaseRetryWait = null;
-        resolve();
+        resolve2();
       }, "release");
       this.releaseRetryWait = release;
       this.retryTimer = setTimeout(release, milliseconds);
@@ -32224,28 +32505,28 @@ ${query}`
     return this.connectionState === "closing";
   }
   parsePreparedResponse(sql, results) {
-    const operation = sql.trimStart().split(/\s+/, 1)[0]?.toUpperCase();
+    const operation2 = sql.trimStart().split(/\s+/, 1)[0]?.toUpperCase();
     const response = [];
     for (const result of results) {
       if (Array.isArray(result.rows) && result.rows.length > 1) {
         for (const value of result.rows) response.push(value);
         continue;
       }
-      if (operation === "INSERT" || operation === "REPLACE") {
+      if (operation2 === "INSERT" || operation2 === "REPLACE") {
         response.push(result.hasResultSetHeader ? result.insertId : null);
-      } else if (operation === "UPDATE" || operation === "DELETE") {
+      } else if (operation2 === "UPDATE" || operation2 === "DELETE") {
         response.push(result.hasResultSetHeader ? result.affectedRows : null);
       } else {
         response.push(result.rows);
       }
     }
     if (response.length !== 1) return response;
-    if (operation === "INSERT" || operation === "REPLACE" || operation === "UPDATE" || operation === "DELETE") {
+    if (operation2 === "INSERT" || operation2 === "REPLACE" || operation2 === "UPDATE" || operation2 === "DELETE") {
       return response[0];
     }
-    const rows4 = response[0];
-    if (!Array.isArray(rows4)) return rows4;
-    const first2 = rows4[0];
+    const rows6 = response[0];
+    if (!Array.isArray(rows6)) return rows6;
+    const first2 = rows6[0];
     if (!first2 || typeof first2 !== "object") return first2 ?? null;
     const values = Object.values(first2);
     return values.length === 1 ? values[0] ?? null : first2;
@@ -32259,7 +32540,7 @@ ${query}`
         const highest = Math.max(...entries.map(([key]) => Number(key)));
         const ordered = Array.from(
           { length: highest - base + 1 },
-          (_, index) => candidate[String(index + base)]
+          (_, index2) => candidate[String(index2 + base)]
         );
         if (ordered.every((entry) => this.isParameterContainer(entry))) candidate = ordered;
       }
@@ -32283,14 +32564,14 @@ function serializeForRuntime(value) {
   if (typeof value === "bigint") return value.toString();
   if (Array.isArray(value)) {
     let result = null;
-    for (let index = 0; index < value.length; index += 1) {
-      const entry = value[index];
+    for (let index2 = 0; index2 < value.length; index2 += 1) {
+      const entry = value[index2];
       const serialized = serializeForRuntime(entry);
       if (result) {
-        result[index] = serialized;
+        result[index2] = serialized;
       } else if (serialized !== entry) {
-        result = value.slice(0, index);
-        result[index] = serialized;
+        result = value.slice(0, index2);
+        result[index2] = serialized;
       }
     }
     return result ?? value;
@@ -32494,18 +32775,18 @@ function typeCastExecute(field, next) {
 __name(typeCastExecute, "typeCastExecute");
 var binaryCharset = 63;
 var blobColumnTypes = /* @__PURE__ */ new Set([249, 250, 251, 252]);
-function replaceNullBinaryBlobs(rows4, fields) {
-  if (!Array.isArray(rows4) || !Array.isArray(fields) || fields.length === 0) return rows4;
-  if (Array.isArray(fields[0])) {
-    return rows4.map(
-      (result, index) => replaceNullBinaryBlobs(result, fields[index] ?? [])
+function replaceNullBinaryBlobs(rows6, fields2) {
+  if (!Array.isArray(rows6) || !Array.isArray(fields2) || fields2.length === 0) return rows6;
+  if (Array.isArray(fields2[0])) {
+    return rows6.map(
+      (result, index2) => replaceNullBinaryBlobs(result, fields2[index2] ?? [])
     );
   }
-  const binaryBlobNames = fields.filter(
+  const binaryBlobNames = fields2.filter(
     (field) => field.characterSet === binaryCharset && blobColumnTypes.has(field.type ?? -1)
   ).map((field) => field.name);
-  if (binaryBlobNames.length === 0) return rows4;
-  return rows4.map((row) => {
+  if (binaryBlobNames.length === 0) return rows6;
+  return rows6.map((row) => {
     if (!row || typeof row !== "object" || Array.isArray(row)) return row;
     const source = row;
     let result = null;
@@ -32518,12 +32799,12 @@ function replaceNullBinaryBlobs(rows4, fields) {
   });
 }
 __name(replaceNullBinaryBlobs, "replaceNullBinaryBlobs");
-function normalizeDriverResult(rows4, fields = [], prepared) {
-  const header = !Array.isArray(rows4) ? rows4 : null;
-  const serializedRows = serializeForRuntime(rows4);
+function normalizeDriverResult(rows6, fields2 = [], prepared) {
+  const header = !Array.isArray(rows6) ? rows6 : null;
+  const serializedRows = serializeForRuntime(rows6);
   return {
-    rows: prepared ? serializedRows : replaceNullBinaryBlobs(serializedRows, fields),
-    fields: (Array.isArray(fields[0]) ? fields.flat() : fields).map((field) => ({
+    rows: prepared ? serializedRows : replaceNullBinaryBlobs(serializedRows, fields2),
+    fields: (Array.isArray(fields2[0]) ? fields2.flat() : fields2).map((field) => ({
       name: field.name,
       ...field.table ? { table: field.table } : {},
       ...field.schema ? { schema: field.schema } : {},
@@ -32541,10 +32822,10 @@ __name(normalizeDriverResult, "normalizeDriverResult");
 async function runQuery(connection, sql, parameters, prepared) {
   const executor = connection;
   scheduleResourceTick();
-  const [rows4, fields] = prepared ? await executor.execute({ sql, typeCast: typeCastExecute }, parameters) : await executor.query(sql, parameters);
+  const [rows6, fields2] = prepared ? await executor.execute({ sql, typeCast: typeCastExecute }, parameters) : await executor.query(sql, parameters);
   return normalizeDriverResult(
-    rows4,
-    fields,
+    rows6,
+    fields2,
     prepared
   );
 }
@@ -32601,9 +32882,9 @@ var MySqlConnection = class {
     this.destroyed = true;
     this.connection.destroy();
   }
-  async guard(operation) {
+  async guard(operation2) {
     try {
-      return await operation;
+      return await operation2;
     } catch (error) {
       if (isFatalDatabaseError(error)) this.reportFatalError(error);
       throw error;
@@ -32662,10 +32943,10 @@ var MySqlDriver = class {
     }, "initializeConnection");
     pool.on("connection", initializeConnection);
     try {
-      const [rows4] = await pool.query(
+      const [rows6] = await pool.query(
         "SELECT VERSION() AS version, DATABASE() AS databaseName"
       );
-      const first2 = rows4[0];
+      const first2 = rows6[0];
       this.serverVersion = first2?.version ?? null;
       this.databaseName = first2?.databaseName ?? null;
       this.schemaPool = (0, import_promise.createPool)({ ...options, connectionLimit: 1, maxIdle: 1 });
@@ -32742,9 +33023,9 @@ var MySqlDriver = class {
     if (!this.pool || !this.ready) throw new Error("Database connection is not ready.");
     return this.pool;
   }
-  async guard(operation) {
+  async guard(operation2) {
     try {
-      return await operation;
+      return await operation2;
     } catch (error) {
       if (isFatalDatabaseError(error)) this.reportFatalError(error);
       throw error;
@@ -32784,17 +33065,17 @@ function cachePlaceholderCount(sql, count) {
 }
 __name(cachePlaceholderCount, "cachePlaceholderCount");
 function skipQuoted(sql, start, quote, escapes) {
-  for (let index = start + 1; index < sql.length; index += 1) {
-    if (sql[index] === "\\" && escapes) {
-      index += 1;
+  for (let index2 = start + 1; index2 < sql.length; index2 += 1) {
+    if (sql[index2] === "\\" && escapes) {
+      index2 += 1;
       continue;
     }
-    if (sql[index] !== quote) continue;
-    if (sql[index + 1] === quote) {
-      index += 1;
+    if (sql[index2] !== quote) continue;
+    if (sql[index2 + 1] === quote) {
+      index2 += 1;
       continue;
     }
-    return index;
+    return index2;
   }
   return sql.length - 1;
 }
@@ -32808,58 +33089,58 @@ function countPostgresPlaceholders(sql) {
   const cached = placeholderCache.get(sql);
   if (cached !== void 0) return cached;
   let maximum = 0;
-  for (let index = 0; index < sql.length; index += 1) {
-    const char = sql[index];
-    const next = sql[index + 1];
+  for (let index2 = 0; index2 < sql.length; index2 += 1) {
+    const char = sql[index2];
+    const next = sql[index2 + 1];
     if (char === "'" || char === '"') {
-      const escapes = char === "'" && /[eE]/.test(sql[index - 1] ?? "") && !/[\p{L}\p{N}_$]/u.test(sql[index - 2] ?? "");
-      index = skipQuoted(sql, index, char, escapes);
+      const escapes = char === "'" && /[eE]/.test(sql[index2 - 1] ?? "") && !/[\p{L}\p{N}_$]/u.test(sql[index2 - 2] ?? "");
+      index2 = skipQuoted(sql, index2, char, escapes);
       continue;
     }
     if (/[\p{L}_]/u.test(char)) {
-      while (index + 1 < sql.length && /[\p{L}\p{N}_$]/u.test(sql[index + 1])) index += 1;
+      while (index2 + 1 < sql.length && /[\p{L}\p{N}_$]/u.test(sql[index2 + 1])) index2 += 1;
       continue;
     }
     if (char === "-" && next === "-") {
-      const end2 = sql.indexOf("\n", index + 2);
+      const end2 = sql.indexOf("\n", index2 + 2);
       if (end2 === -1) break;
-      index = end2;
+      index2 = end2;
       continue;
     }
     if (char === "/" && next === "*") {
       let depth = 1;
-      index += 2;
-      for (; index < sql.length && depth > 0; index += 1) {
-        if (sql[index] === "/" && sql[index + 1] === "*") {
+      index2 += 2;
+      for (; index2 < sql.length && depth > 0; index2 += 1) {
+        if (sql[index2] === "/" && sql[index2 + 1] === "*") {
           depth += 1;
-          index += 1;
-        } else if (sql[index] === "*" && sql[index + 1] === "/") {
+          index2 += 1;
+        } else if (sql[index2] === "*" && sql[index2 + 1] === "/") {
           depth -= 1;
-          index += 1;
+          index2 += 1;
         }
       }
-      index -= 1;
+      index2 -= 1;
       continue;
     }
     if (char !== "$") continue;
     if (next && /[1-9]/.test(next)) {
-      let end2 = index + 2;
+      let end2 = index2 + 2;
       while (end2 < sql.length && /\d/.test(sql[end2])) end2 += 1;
-      const parameter = Number.parseInt(sql.slice(index + 1, end2), 10);
+      const parameter = Number.parseInt(sql.slice(index2 + 1, end2), 10);
       if (!Number.isSafeInteger(parameter) || parameter > maximumPostgresParameters) {
         throw new Error(
           `PostgreSQL parameter number exceeds the supported maximum of ${maximumPostgresParameters}.`
         );
       }
       maximum = Math.max(maximum, parameter);
-      index = end2 - 1;
+      index2 = end2 - 1;
       continue;
     }
-    const tag = dollarQuoteTag(sql, index);
+    const tag = dollarQuoteTag(sql, index2);
     if (!tag) continue;
-    const end = sql.indexOf(tag, index + tag.length);
+    const end = sql.indexOf(tag, index2 + tag.length);
     if (end === -1) break;
-    index = end + tag.length - 1;
+    index2 = end + tag.length - 1;
   }
   return cachePlaceholderCount(sql, maximum);
 }
@@ -32874,8 +33155,8 @@ function numericRecord(parameters, expected) {
     throw new Error(`Expected ${expected} PostgreSQL parameters, but received ${highest}.`);
   }
   const values = Array.from({ length: expected });
-  for (let index = 0; index < expected; index += 1) {
-    values[index] = parameters[String(index + base)] ?? null;
+  for (let index2 = 0; index2 < expected; index2 += 1) {
+    values[index2] = parameters[String(index2 + base)] ?? null;
   }
   return values;
 }
@@ -32921,14 +33202,37 @@ var oid = {
   timestamp: 1114,
   timestamptz: 1184
 };
+var arrayOid = {
+  1182: "date",
+  1115: "timestamp",
+  1185: "timestamptz"
+};
+var arrayParser = types.arrayParser;
+var temporalPattern = /^(\d+)-(\d{2})-(\d{2})(?: (\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?)?(?:([+-])(\d{2})(?::(\d{2}))?(?::(\d{2}))?)?( BC)?$/;
 function parsePostgresTemporal(value, type) {
   if (value === "infinity") return Number.POSITIVE_INFINITY;
   if (value === "-infinity") return Number.NEGATIVE_INFINITY;
-  if (type === "date") return /* @__PURE__ */ new Date(`${value}T00:00:00.000Z`);
-  if (type === "timestamp") return /* @__PURE__ */ new Date(`${value.replace(" ", "T")}Z`);
-  return new Date(value);
+  const match = temporalPattern.exec(value);
+  if (!match) return value;
+  const [, year, month, day, hour, minute, second, fraction, sign, offsetHour, offsetMinute, offsetSecond, bc] = match;
+  if (type !== "timestamptz" && sign) return value;
+  const date = /* @__PURE__ */ new Date(0);
+  date.setUTCFullYear(bc ? 1 - Number(year) : Number(year), Number(month) - 1, Number(day));
+  date.setUTCHours(
+    Number(hour ?? 0),
+    Number(minute ?? 0),
+    Number(second ?? 0),
+    Number((fraction ?? "").slice(0, 3).padEnd(3, "0"))
+  );
+  const offsetSeconds = Number(offsetHour ?? 0) * 3600 + Number(offsetMinute ?? 0) * 60 + Number(offsetSecond ?? 0);
+  const time = date.getTime() - (sign === "-" ? -offsetSeconds : offsetSeconds) * 1e3;
+  return Number.isNaN(time) ? value : new Date(time);
 }
 __name(parsePostgresTemporal, "parsePostgresTemporal");
+function parsePostgresTemporalArray(value, type) {
+  return arrayParser.create(value, (entry) => parsePostgresTemporal(entry, type)).parse();
+}
+__name(parsePostgresTemporalArray, "parsePostgresTemporalArray");
 function parsePostgresVector(value) {
   if (!value.startsWith("[") || !value.endsWith("]")) return value;
   const body = value.slice(1, -1);
@@ -32937,8 +33241,8 @@ function parsePostgresVector(value) {
   return parsed.every(Number.isFinite) ? parsed : value;
 }
 __name(parsePostgresVector, "parsePostgresVector");
-function fieldMetadata(fields) {
-  return fields.map((field) => ({
+function fieldMetadata(fields2) {
+  return fields2.map((field) => ({
     name: field.name,
     columnType: field.dataTypeID
   }));
@@ -33021,9 +33325,9 @@ var PostgresConnection = class {
     this.closed = true;
     this.client.release(true);
   }
-  async guard(operation) {
+  async guard(operation2) {
     try {
-      return await operation;
+      return await operation2;
     } catch (error) {
       if (isFatalPostgresError(error)) this.reportFatalError(error);
       throw error;
@@ -33061,6 +33365,10 @@ var PostgresDriver = class {
       }
       if (typeId === oid.timestamptz) {
         return (value) => parsePostgresTemporal(value, "timestamptz");
+      }
+      const arrayType = arrayOid[typeId];
+      if (arrayType) {
+        return (value) => parsePostgresTemporalArray(value, arrayType);
       }
       return types.getTypeParser(typeId, format);
     }, "getTypeParser")
@@ -33187,13 +33495,1731 @@ var PostgresDriver = class {
   reportFatalError(error) {
     this.fatalErrorListener?.(error);
   }
-  async guard(operation) {
+  async guard(operation2) {
     try {
-      return await operation;
+      return await operation2;
     } catch (error) {
       if (isFatalPostgresError(error)) this.reportFatalError(error);
       throw error;
     }
+  }
+};
+
+// src/sqlite/registry.ts
+var import_node_crypto2 = require("node:crypto");
+var import_node_path4 = __toESM(require("node:path"), 1);
+
+// src/drivers/sqlite.ts
+var import_node_path = require("node:path");
+
+// src/core/sqlite-parameters.ts
+var maximumParameters = 32766;
+var blobTag = "__qbxsql_sqlite_blob";
+var maximumBlobBytes = 16 * 1024 * 1024;
+function taggedBlob(value) {
+  if (!value || typeof value !== "object" || !Object.hasOwn(value, blobTag)) return null;
+  const record = value;
+  if (Object.keys(record).length !== 1) invalid("SQLite blob parameters must contain only the binary tag.");
+  const bytes = record[blobTag];
+  if (!bytes || typeof bytes !== "object") invalid("SQLite.blob requires an array of bytes.");
+  const keys = Object.keys(bytes);
+  if (keys.length > maximumBlobBytes) invalid("SQLite blob parameters cannot exceed 16 MiB.");
+  const array = Array.isArray(bytes);
+  const length = array ? bytes.length : keys.length;
+  if (length > maximumBlobBytes || keys.length !== length) invalid("SQLite blob bytes must be a contiguous array.");
+  const base = array || Object.hasOwn(bytes, "0") ? 0 : 1;
+  if (keys.some((key) => !/^(0|[1-9]\d*)$/.test(key))) invalid("SQLite blob bytes must have numeric keys.");
+  const result = Buffer.alloc(length);
+  for (let index2 = 0; index2 < length; index2 += 1) {
+    const byte = bytes[String(index2 + base)];
+    if (typeof byte !== "number" || !Number.isInteger(byte) || byte < 0 || byte > 255) {
+      invalid("SQLite blob bytes must be contiguous integer values from 0 to 255.");
+    }
+    result[index2] = byte;
+  }
+  return result;
+}
+__name(taggedBlob, "taggedBlob");
+function invalid(message) {
+  throw Object.assign(new Error(message), { code: "QBXSQL_SQLITE_QUERY_INVALID" });
+}
+__name(invalid, "invalid");
+function inspectSqliteStatement(sql) {
+  if (typeof sql !== "string" || sql.includes("\0")) {
+    invalid("SQLite query must be a string without NUL bytes.");
+  }
+  const tokens = [];
+  let depth = 0;
+  let ended = false;
+  let parameterCount = 0;
+  for (let index2 = 0; index2 < sql.length; ) {
+    const char = sql[index2];
+    const next = sql[index2 + 1];
+    if (/\s/.test(char)) {
+      index2 += 1;
+      continue;
+    }
+    if (char === "-" && next === "-") {
+      const end = sql.indexOf("\n", index2 + 2);
+      index2 = end === -1 ? sql.length : end + 1;
+      continue;
+    }
+    if (char === "/" && next === "*") {
+      const end = sql.indexOf("*/", index2 + 2);
+      if (end === -1) invalid("Unterminated SQLite SQL comment.");
+      index2 = end + 2;
+      continue;
+    }
+    if (ended) invalid("SQLite queries must contain exactly one statement.");
+    if (char === ";") {
+      ended = true;
+      index2 += 1;
+      continue;
+    }
+    if (char === "'" || char === '"' || char === "`" || char === "[") {
+      const closing = char === "[" ? "]" : char;
+      const kind = char === "'" ? "string" : "identifier";
+      let value = "";
+      let closed = false;
+      for (index2 += 1; index2 < sql.length; index2 += 1) {
+        const current = sql[index2];
+        if (current !== closing) {
+          value += current;
+          continue;
+        }
+        if (closing !== "]" && sql[index2 + 1] === closing) {
+          value += closing;
+          index2 += 1;
+          continue;
+        }
+        index2 += 1;
+        closed = true;
+        break;
+      }
+      if (!closed) invalid("Unterminated SQLite quoted value or identifier.");
+      tokens.push({ text: value, kind, depth });
+      continue;
+    }
+    if (char === "?") {
+      if (next === "?" || next !== void 0 && /[0-9]/.test(next)) {
+        invalid("SQLite queries use anonymous ? parameters; ?? and numbered parameters are unsupported.");
+      }
+      parameterCount += 1;
+      if (parameterCount > maximumParameters) invalid("Too many SQLite parameters.");
+    } else if ((char === ":" || char === "@" || char === "$") && next && /[\p{L}\p{N}_]/u.test(next)) {
+      invalid("SQLite queries use anonymous ? parameters; named parameters are unsupported.");
+    }
+    if (/[\p{L}_]/u.test(char)) {
+      const start = index2;
+      while (index2 < sql.length && /[\p{L}\p{N}_$]/u.test(sql[index2])) index2 += 1;
+      tokens.push({ text: sql.slice(start, index2), kind: "word", depth });
+      continue;
+    }
+    if (char === ")") depth -= 1;
+    tokens.push({ text: char, kind: "symbol", depth });
+    if (char === "(") depth += 1;
+    index2 += 1;
+  }
+  const first2 = tokens[0];
+  if (!first2 || first2.kind !== "word") invalid("SQLite query must contain one SQL statement.");
+  let operationIndex = 0;
+  if (first2.text.toUpperCase() === "WITH") {
+    operationIndex = tokens.findIndex((token, index2) => index2 > 0 && token.depth === 0 && token.kind === "word" && /^(SELECT|INSERT|UPDATE|DELETE|REPLACE)$/i.test(token.text));
+    if (operationIndex < 0) invalid("SQLite WITH must end in SELECT, INSERT, UPDATE, DELETE, or REPLACE.");
+  }
+  const command = tokens[operationIndex].text.toUpperCase();
+  if (![
+    "SELECT",
+    "INSERT",
+    "UPDATE",
+    "DELETE",
+    "REPLACE",
+    "CREATE",
+    "ALTER",
+    "DROP",
+    "EXPLAIN",
+    "PRAGMA",
+    "ANALYZE",
+    "REINDEX"
+  ].includes(command)) {
+    invalid(`SQLite ${command} is unsupported; use the transaction and backup APIs for managed operations.`);
+  }
+  if (command === "CREATE" && tokens.some((token) => token.kind === "word" && token.depth === 0 && token.text.toUpperCase() === "TRIGGER")) {
+    invalid("CREATE TRIGGER is not supported by the single-statement SQLite API.");
+  }
+  if (command === "PRAGMA") validatePragma(tokens);
+  const info = { command, parameterCount, upsert: false };
+  if (command !== "INSERT" && command !== "REPLACE") return info;
+  const into = tokens.findIndex((token, index2) => index2 > operationIndex && token.depth === 0 && token.kind === "word" && token.text.toUpperCase() === "INTO");
+  const table2 = tokens[into + 1];
+  if (into !== -1 && table2 && (table2.kind === "word" || table2.kind === "identifier")) {
+    if (tokens[into + 2]?.text === ".") {
+      const name = tokens[into + 3];
+      if (name && (name.kind === "word" || name.kind === "identifier")) {
+        info.insertTable = { schema: table2.text, name: name.text };
+      }
+    } else {
+      info.insertTable = { name: table2.text };
+    }
+  }
+  info.upsert = tokens.some((token, index2) => token.depth === 0 && token.kind === "word" && token.text.toUpperCase() === "DO" && tokens[index2 + 1]?.text.toUpperCase() === "UPDATE");
+  return info;
+}
+__name(inspectSqliteStatement, "inspectSqliteStatement");
+function validatePragma(tokens) {
+  let index2 = 1;
+  let name = tokens[index2]?.text.toLowerCase();
+  if (tokens[index2 + 1]?.text === ".") {
+    if (name !== "main" && name !== "temp") invalid("Only main/temp SQLite PRAGMA schemas are supported.");
+    index2 += 2;
+    name = tokens[index2]?.text.toLowerCase();
+  }
+  const settings = /* @__PURE__ */ new Set([
+    "foreign_keys",
+    "journal_mode",
+    "synchronous",
+    "busy_timeout",
+    "user_version",
+    "schema_version",
+    "page_count",
+    "freelist_count",
+    "page_size",
+    "database_list",
+    "compile_options"
+  ]);
+  const introspection = /* @__PURE__ */ new Set([
+    "table_info",
+    "table_xinfo",
+    "table_list",
+    "index_list",
+    "index_info",
+    "index_xinfo",
+    "foreign_key_list",
+    "foreign_key_check",
+    "integrity_check",
+    "quick_check"
+  ]);
+  if (!name || !settings.has(name) && !introspection.has(name)) {
+    invalid(`SQLite PRAGMA '${name ?? ""}' is not allowed.`);
+  }
+  const remaining = tokens.slice(index2 + 1);
+  if (settings.has(name) && remaining.length !== 0) {
+    invalid(`SQLite PRAGMA '${name}' is read-only through the query API.`);
+  }
+  if (remaining.length && (remaining[0]?.text !== "(" || remaining.at(-1)?.text !== ")" || remaining.some((token) => token.text === "="))) {
+    invalid("SQLite introspection PRAGMA arguments must use parentheses.");
+  }
+}
+__name(validatePragma, "validatePragma");
+function normalizeSqliteParameters(query, parameters) {
+  const expected = inspectSqliteStatement(query).parameterCount;
+  let values;
+  if (parameters === void 0 || parameters === null) {
+    values = [];
+  } else if (Array.isArray(parameters)) {
+    values = [...parameters];
+  } else if (typeof parameters === "object" && Object.hasOwn(parameters, blobTag)) {
+    values = [taggedBlob(parameters)];
+  } else if (typeof parameters === "object" && !Buffer.isBuffer(parameters) && !(parameters instanceof Date)) {
+    const record = parameters;
+    const keys = Object.keys(record);
+    if (keys.length > expected) invalid(`Expected ${expected} SQLite parameters, but received ${keys.length}.`);
+    if (keys.some((key) => !/^(0|[1-9]\d*)$/.test(key))) {
+      invalid("SQLite parameters must be an array or a numeric-keyed Lua table. Encode JSON values explicitly.");
+    }
+    const base = Object.hasOwn(record, "0") ? 0 : 1;
+    const highest = keys.length ? Math.max(...keys.map(Number)) - base + 1 : 0;
+    if (!Number.isSafeInteger(highest) || highest > expected) {
+      invalid(`Expected ${expected} SQLite parameters, but received ${highest}.`);
+    }
+    values = Array.from({ length: highest }, (_, index2) => record[String(index2 + base)] ?? null);
+  } else {
+    values = [parameters];
+  }
+  if (values.length > expected) invalid(`Expected ${expected} SQLite parameters, but received ${values.length}.`);
+  while (values.length < expected) values.push(null);
+  return [query, values.map((value) => {
+    if (value === void 0 || value === null) return null;
+    const blob = taggedBlob(value);
+    if (blob !== null) return blob;
+    if (typeof value === "number" && (!Number.isFinite(value) || Number.isInteger(value) && !Number.isSafeInteger(value))) {
+      invalid("SQLite numeric parameters must be finite and integer values must be safely representable; use bigint or text for larger integers.");
+    }
+    if (typeof value === "bigint" && (value < -(1n << 63n) || value > (1n << 63n) - 1n)) {
+      invalid("SQLite bigint parameters must fit a signed 64-bit integer.");
+    }
+    if (value instanceof Date && !Number.isFinite(value.getTime())) invalid("Invalid SQLite date parameter.");
+    if (typeof value === "object" && !Buffer.isBuffer(value) && !(value instanceof Date)) {
+      invalid("SQLite values must be scalar, Buffer, or Date; encode JSON explicitly.");
+    }
+    return value;
+  })];
+}
+__name(normalizeSqliteParameters, "normalizeSqliteParameters");
+
+// src/drivers/sqlite.ts
+function isFatalSqliteError(error) {
+  if (!error || typeof error !== "object") return false;
+  const code = error.code;
+  return typeof code === "string" && (code.startsWith("QBXSQL_SQLITE_WORKER_") || ["QBXSQL_SQLITE_NOT_OPEN", "SQLITE_IOERR", "SQLITE_CORRUPT", "SQLITE_NOTADB"].includes(code));
+}
+__name(isFatalSqliteError, "isFatalSqliteError");
+var SqliteConnection = class {
+  constructor(driver, lease) {
+    this.driver = driver;
+    this.lease = lease;
+  }
+  driver;
+  lease;
+  static {
+    __name(this, "SqliteConnection");
+  }
+  closed = false;
+  query(sql, parameters = []) {
+    return this.run(() => this.lease.request("query", { sql, parameters }));
+  }
+  execute(sql, parameters = []) {
+    return this.query(sql, parameters);
+  }
+  beginTransaction() {
+    return this.run(() => this.lease.request("begin"));
+  }
+  commit() {
+    return this.run(() => this.lease.request("commit"));
+  }
+  rollback() {
+    return this.run(() => this.lease.request("rollback"));
+  }
+  release() {
+    if (this.closed) return;
+    this.closed = true;
+    this.lease.release();
+  }
+  destroy() {
+    if (this.closed) return;
+    this.closed = true;
+    this.lease.destroy();
+  }
+  async run(operation2) {
+    if (this.closed) throw Object.assign(new Error("SQLite connection lease has closed."), { code: "QBXSQL_SQLITE_LEASE_CLOSED" });
+    this.driver.requireReady();
+    return this.driver.guard(operation2());
+  }
+};
+var SqliteDriver = class {
+  constructor(config, options) {
+    this.config = config;
+    this.options = options;
+    this.databaseName = (0, import_node_path.basename)(options.filename);
+  }
+  config;
+  options;
+  static {
+    __name(this, "SqliteDriver");
+  }
+  dialect = "sqlite";
+  namedPlaceholders = false;
+  isFatalError = isFatalSqliteError;
+  databaseName;
+  serverVersion = null;
+  ready = false;
+  closing = false;
+  connectTask = null;
+  closeTask = null;
+  fatalErrorListener = null;
+  unsubscribeFatal = null;
+  normalizeParameters(sql, parameters) {
+    return normalizeSqliteParameters(sql, parameters);
+  }
+  async connect() {
+    await this.closeTask;
+    if (this.ready) return;
+    if (this.connectTask) return this.connectTask;
+    this.unsubscribeFatal ??= this.options.workerPool.onFatalError(this.options.filename, (error) => {
+      this.reportFatal(error);
+    });
+    const task = this.open();
+    this.connectTask = task;
+    try {
+      await task;
+    } finally {
+      if (this.connectTask === task) this.connectTask = null;
+    }
+  }
+  async open() {
+    const lease = await this.lease();
+    try {
+      const result = await lease.request("open", {
+        busyTimeout: this.options.busyTimeout,
+        synchronous: this.options.synchronous
+      });
+      this.serverVersion = result.version;
+      this.ready = !this.closing;
+    } finally {
+      lease.release();
+    }
+  }
+  close() {
+    if (this.closeTask) return this.closeTask;
+    this.closing = true;
+    this.ready = false;
+    const task = this.closeFile();
+    this.closeTask = task;
+    void task.then(
+      () => {
+        if (this.closeTask === task) {
+          this.closeTask = null;
+          this.closing = false;
+        }
+      },
+      () => {
+        if (this.closeTask === task) {
+          this.closeTask = null;
+          this.closing = false;
+        }
+      }
+    );
+    return task;
+  }
+  async closeFile() {
+    await this.connectTask?.catch(() => {
+    });
+    this.ready = false;
+    this.unsubscribeFatal?.();
+    this.unsubscribeFatal = null;
+    await this.options.workerPool.closeFile(this.options.filename);
+  }
+  async query(sql, parameters = []) {
+    const connection = await this.acquire();
+    try {
+      return await connection.query(sql, parameters);
+    } finally {
+      connection.release();
+    }
+  }
+  execute(sql, parameters = []) {
+    return this.query(sql, parameters);
+  }
+  async acquire() {
+    this.requireReady();
+    const lease = await this.lease();
+    try {
+      this.requireReady();
+    } catch (error) {
+      lease.release();
+      throw error;
+    }
+    return new SqliteConnection(this, lease);
+  }
+  acquireSchemaConnection() {
+    return this.acquire();
+  }
+  async healthCheck() {
+    await this.query("SELECT 1");
+  }
+  async backup(destination) {
+    this.requireReady();
+    const lease = await this.lease();
+    try {
+      this.requireReady();
+      await this.guard(lease.request("backup", { destination }));
+    } finally {
+      lease.release();
+    }
+  }
+  getPoolStatus() {
+    const { acquired, queued } = this.options.workerPool.getStatus(this.options.filename);
+    return { total: this.ready ? 1 : 0, free: this.ready && !acquired ? 1 : 0, acquired, queued };
+  }
+  onFatalError(listener) {
+    this.fatalErrorListener = listener;
+  }
+  requireReady() {
+    if (this.closing) throw Object.assign(new Error("SQLite file is closing."), { code: "QBXSQL_CLOSING" });
+    if (!this.ready) throw Object.assign(new Error("SQLite file is not connected."), { code: "QBXSQL_SQLITE_NOT_OPEN" });
+  }
+  async guard(operation2) {
+    try {
+      return await operation2;
+    } catch (error) {
+      if (isFatalSqliteError(error)) this.reportFatal(error);
+      throw error;
+    }
+  }
+  lease() {
+    return this.options.workerPool.acquire(this.options.filename, {
+      timeout: this.config.connectionWaitTimeout,
+      queueLimit: this.config.connectionQueueLimit
+    });
+  }
+  reportFatal(error) {
+    const wasReady = this.ready;
+    this.ready = false;
+    if (wasReady) this.fatalErrorListener?.(error);
+  }
+};
+
+// src/sqlite-schema/introspect.ts
+var rows4 = /* @__PURE__ */ __name((value) => Array.isArray(value) ? value : [], "rows");
+var quoteActual = /* @__PURE__ */ __name((name) => `"${name.replaceAll('"', '""')}"`, "quoteActual");
+function sqliteSqlKeywords(sql) {
+  return sql.replace(/'(?:''|[^'])*'|"(?:""|[^"])*"|`(?:``|[^`])*`|\[[^\]]*\]|--[^\n]*|\/\*[\s\S]*?\*\//g, " ");
+}
+__name(sqliteSqlKeywords, "sqliteSqlKeywords");
+async function introspectSqliteDatabase(connection) {
+  const objects = rows4((await connection.query("SELECT name, sql FROM sqlite_schema WHERE type = 'table' AND substr(lower(name), 1, 7) <> 'sqlite_' AND substr(lower(name), 1, 7) <> 'qbxsql_' AND substr(lower(name), 1, 8) <> '_qbxsql_' ORDER BY name")).rows);
+  const tables = /* @__PURE__ */ new Map();
+  for (const object2 of objects) {
+    const name = String(object2.name);
+    const sql = String(object2.sql ?? "");
+    const columns = rows4((await connection.query(`PRAGMA table_xinfo(${quoteActual(name)})`)).rows);
+    const primary = columns.filter((column2) => Number(column2.pk) > 0).sort((a, b) => Number(a.pk) - Number(b.pk)).map((column2) => String(column2.name));
+    const indexes = rows4((await connection.query(`PRAGMA index_list(${quoteActual(name)})`)).rows);
+    const rowidAlias = primary.length === 1 && columns.some((column2) => Number(column2.pk) === 1 && String(column2.type).toUpperCase() === "INTEGER") && !indexes.some((index2) => String(index2.origin) === "pk") ? primary[0] : void 0;
+    const table2 = {
+      name,
+      sql,
+      columns: new Map(columns.map((column2) => [String(column2.name), {
+        name: String(column2.name),
+        type: String(column2.type).toUpperCase(),
+        nullable: Number(column2.notnull) === 0 && String(column2.name) !== rowidAlias,
+        defaultExpression: column2.dflt_value === null ? null : String(column2.dflt_value),
+        primaryPosition: Number(column2.pk),
+        hidden: Number(column2.hidden)
+      }])),
+      indexes: /* @__PURE__ */ new Map(),
+      foreignKeys: [],
+      primaryKey: primary,
+      strict: /\)\s*(?:WITHOUT\s+ROWID\s*,\s*)?STRICT\b/i.test(sqliteSqlKeywords(sql)),
+      withoutRowid: /\bWITHOUT\s+ROWID\s*(?:,\s*STRICT\s*)?$/i.test(sqliteSqlKeywords(sql)),
+      autoIncrement: /\bAUTOINCREMENT\b/i.test(sqliteSqlKeywords(sql))
+    };
+    for (const index2 of indexes) {
+      if (String(index2.origin) === "pk") continue;
+      const indexName = String(index2.name);
+      const info = rows4((await connection.query(`PRAGMA index_xinfo(${quoteActual(indexName)})`)).rows).filter((column2) => Number(column2.key) === 1).sort((a, b) => Number(a.seqno) - Number(b.seqno));
+      table2.indexes.set(indexName, {
+        name: indexName,
+        columns: info.map((column2) => column2.name === null ? "<expression>" : String(column2.name)),
+        unique: Number(index2.unique) === 1,
+        partial: Number(index2.partial) === 1,
+        descending: info.some((column2) => Number(column2.desc) === 1),
+        customCollation: info.some((column2) => String(column2.coll).toUpperCase() !== "BINARY")
+      });
+    }
+    const foreignKeys = /* @__PURE__ */ new Map();
+    for (const key of rows4((await connection.query(`PRAGMA foreign_key_list(${quoteActual(name)})`)).rows).sort((a, b) => Number(a.seq) - Number(b.seq))) {
+      const id = Number(key.id);
+      let definition = foreignKeys.get(id);
+      if (!definition) {
+        definition = {
+          columns: [],
+          references: { table: String(key.table), columns: [] },
+          onDelete: String(key.on_delete),
+          onUpdate: String(key.on_update)
+        };
+        foreignKeys.set(id, definition);
+      }
+      definition.columns.push(String(key.from));
+      definition.references.columns.push(String(key.to));
+    }
+    table2.foreignKeys = [...foreignKeys.values()];
+    tables.set(name, table2);
+  }
+  return tables;
+}
+__name(introspectSqliteDatabase, "introspectSqliteDatabase");
+
+// src/sqlite-schema/validate.ts
+function sqliteIdentifier(value) {
+  if (typeof value !== "string" || !/^[A-Za-z_][A-Za-z0-9_]{0,99}$/.test(value)) {
+    throw new Error(`Invalid SQLite identifier '${String(value)}'.`);
+  }
+  if (/^(?:sqlite_|_?qbxsql_)/i.test(value)) {
+    throw new Error(`SQLite identifier '${value}' uses a reserved metadata prefix.`);
+  }
+}
+__name(sqliteIdentifier, "sqliteIdentifier");
+function object(value, label) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(`${label} must be an object.`);
+}
+__name(object, "object");
+function fields(value, allowed, label) {
+  for (const key of Object.keys(value)) {
+    if (!allowed.includes(key)) throw new Error(`${label} has unsupported field '${key}'.`);
+  }
+}
+__name(fields, "fields");
+function flag(value, label) {
+  if (value !== void 0 && typeof value !== "boolean") throw new Error(`${label} must be a boolean.`);
+}
+__name(flag, "flag");
+function names(value, label) {
+  if (!Array.isArray(value) || value.length === 0) throw new Error(`${label} requires a nonempty array.`);
+  value.forEach(sqliteIdentifier);
+  if (new Set(value.map((name) => String(name).toLowerCase())).size !== value.length) {
+    throw new Error(`${label} contains duplicate identifiers.`);
+  }
+}
+__name(names, "names");
+function column(value) {
+  object(value, "SQLite column");
+  fields(value, ["type", "nullable", "primary", "autoIncrement", "default", "defaultExpression"], "SQLite column");
+  if (typeof value.type !== "string" || !["integer", "real", "text", "blob", "any"].includes(value.type.toLowerCase())) {
+    throw new Error(`Unsupported SQLite type '${String(value.type)}'; use integer, real, text, blob or any.`);
+  }
+  value.type = value.type.toLowerCase();
+  for (const key of ["nullable", "primary", "autoIncrement"]) flag(value[key], `Column ${key}`);
+  if (value.primary && value.nullable) throw new Error("SQLite primary keys cannot be nullable.");
+  if (value.autoIncrement && (value.type !== "integer" || !value.primary)) {
+    throw new Error("SQLite autoIncrement requires an integer column with primary=true.");
+  }
+  if (value.default !== void 0) {
+    if (value.default !== null && !["string", "number", "boolean"].includes(typeof value.default)) throw new Error("SQLite defaults must be scalar literals.");
+    if (typeof value.default === "number" && !Number.isFinite(value.default)) throw new Error("SQLite numeric defaults must be finite.");
+    if (typeof value.default === "number" && Number.isInteger(value.default) && !Number.isSafeInteger(value.default)) {
+      throw new Error("SQLite integer defaults must be safely representable; use a decimal string for an exact large integer default.");
+    }
+    if (value.default === null && value.nullable !== true) throw new Error("A NULL default requires nullable=true.");
+    if (value.defaultExpression !== void 0) throw new Error("Use either default or defaultExpression.");
+  }
+  if (value.defaultExpression !== void 0 && !["CURRENT_TIMESTAMP", "CURRENT_DATE", "CURRENT_TIME"].includes(value.defaultExpression)) {
+    throw new Error("Unsupported SQLite defaultExpression.");
+  }
+  if (value.autoIncrement && (value.default !== void 0 || value.defaultExpression !== void 0)) throw new Error("SQLite autoIncrement cannot have a default.");
+}
+__name(column, "column");
+function index(value) {
+  object(value, "SQLite index");
+  fields(value, ["name", "columns", "unique"], "SQLite index");
+  sqliteIdentifier(value.name);
+  names(value.columns, "SQLite index columns");
+  flag(value.unique, "SQLite index unique");
+}
+__name(index, "index");
+function foreignKey(value) {
+  object(value, "SQLite foreign key");
+  fields(value, ["name", "columns", "references", "onDelete", "onUpdate"], "SQLite foreign key");
+  sqliteIdentifier(value.name);
+  names(value.columns, "SQLite foreign key columns");
+  object(value.references, "SQLite foreign key references");
+  fields(value.references, ["table", "columns"], "SQLite foreign key references");
+  sqliteIdentifier(value.references.table);
+  names(value.references.columns, "SQLite referenced columns");
+  if (value.columns.length !== value.references.columns.length) throw new Error("SQLite foreign key column counts must match.");
+  for (const key of ["onDelete", "onUpdate"]) {
+    if (value[key] === void 0) continue;
+    const action2 = String(value[key]).toUpperCase();
+    if (!["RESTRICT", "CASCADE", "SET NULL", "SET DEFAULT", "NO ACTION"].includes(action2)) throw new Error(`SQLite ${key} has an invalid referential action.`);
+    value[key] = action2;
+  }
+}
+__name(foreignKey, "foreignKey");
+function sqlitePrimaryKey(table2) {
+  return table2.primaryKey ?? Object.entries(table2.columns).filter(([, definition]) => definition.primary).map(([name]) => name);
+}
+__name(sqlitePrimaryKey, "sqlitePrimaryKey");
+function table(name, value, allIndexes) {
+  sqliteIdentifier(name);
+  object(value, "SQLite table");
+  fields(value, ["columns", "primaryKey", "indexes", "foreignKeys", "strict", "withoutRowid"], "SQLite table");
+  object(value.columns, "SQLite columns");
+  if (Object.keys(value.columns).length === 0) throw new Error(`SQLite table '${name}' needs columns.`);
+  names(Object.keys(value.columns), "SQLite column names");
+  for (const [name2, definition] of Object.entries(value.columns)) {
+    sqliteIdentifier(name2);
+    column(definition);
+  }
+  flag(value.strict, "SQLite strict");
+  flag(value.withoutRowid, "SQLite withoutRowid");
+  if (value.primaryKey !== void 0) {
+    names(value.primaryKey, "SQLite primaryKey");
+    if (Object.values(value.columns).some((definition) => definition.primary)) throw new Error("Use primaryKey or primary=true, not both.");
+  }
+  const primary = sqlitePrimaryKey(value);
+  if (value.withoutRowid && primary.length === 0) throw new Error("WITHOUT ROWID requires a primary key.");
+  for (const name2 of primary) if (!value.columns[name2]) throw new Error(`Unknown primary key column '${name2}'.`);
+  if (Object.values(value.columns).some((definition) => definition.autoIncrement) && (primary.length !== 1 || value.withoutRowid)) {
+    throw new Error("SQLite autoIncrement requires a single primary key and a rowid table.");
+  }
+  for (const key of ["indexes", "foreignKeys"]) {
+    if (value[key] !== void 0 && !Array.isArray(value[key])) throw new Error(`SQLite ${key} must be an array.`);
+  }
+  for (const definition of value.indexes ?? []) {
+    index(definition);
+    const folded = definition.name.toLowerCase();
+    if (allIndexes.has(folded)) throw new Error(`Duplicate SQLite index name '${definition.name}'.`);
+    allIndexes.add(folded);
+    for (const name2 of definition.columns) if (!value.columns[name2]) throw new Error(`Unknown index column '${name2}'.`);
+  }
+  const constraintNames = /* @__PURE__ */ new Set();
+  for (const definition of value.foreignKeys ?? []) {
+    foreignKey(definition);
+    if (constraintNames.has(definition.name.toLowerCase())) throw new Error(`Duplicate foreign key name '${definition.name}'.`);
+    constraintNames.add(definition.name.toLowerCase());
+    for (const name2 of definition.columns) {
+      if (!value.columns[name2]) throw new Error(`Unknown foreign key column '${name2}'.`);
+      if ((definition.onDelete === "SET NULL" || definition.onUpdate === "SET NULL") && value.columns[name2].nullable !== true) {
+        throw new Error(`SET NULL requires nullable=true for '${name2}'.`);
+      }
+    }
+  }
+}
+__name(table, "table");
+function operation(value) {
+  object(value, "SQLite migration operation");
+  switch (value.type) {
+    case "renameTable":
+      fields(value, ["type", "from", "to"], "renameTable");
+      sqliteIdentifier(value.from);
+      sqliteIdentifier(value.to);
+      break;
+    case "renameColumn":
+      fields(value, ["type", "table", "from", "to"], "renameColumn");
+      sqliteIdentifier(value.table);
+      sqliteIdentifier(value.from);
+      sqliteIdentifier(value.to);
+      break;
+    case "dropTable":
+      fields(value, ["type", "table", "allowDataLoss"], "dropTable");
+      sqliteIdentifier(value.table);
+      if (value.allowDataLoss !== true) throw new Error("dropTable requires allowDataLoss=true.");
+      break;
+    case "dropColumn":
+      fields(value, ["type", "table", "column", "allowDataLoss"], "dropColumn");
+      sqliteIdentifier(value.table);
+      sqliteIdentifier(value.column);
+      if (value.allowDataLoss !== true) throw new Error("dropColumn requires allowDataLoss=true.");
+      break;
+    case "addColumn":
+      fields(value, ["type", "table", "column", "definition"], "addColumn");
+      sqliteIdentifier(value.table);
+      sqliteIdentifier(value.column);
+      column(value.definition);
+      if (value.definition.primary || value.definition.autoIncrement) throw new Error("SQLite ADD COLUMN cannot add a primary key.");
+      break;
+    case "addIndex":
+      fields(value, ["type", "table", "definition"], "addIndex");
+      sqliteIdentifier(value.table);
+      index(value.definition);
+      break;
+    case "dropIndex":
+      fields(value, ["type", "table", "index"], "dropIndex");
+      sqliteIdentifier(value.table);
+      sqliteIdentifier(value.index);
+      break;
+    case "releaseTable":
+      fields(value, ["type", "table", "allowOwnershipTransfer"], "releaseTable");
+      sqliteIdentifier(value.table);
+      if (value.allowOwnershipTransfer !== true) throw new Error("releaseTable requires allowOwnershipTransfer=true.");
+      break;
+    case "sql":
+      fields(value, ["type", "sql", "allowDataLoss"], "sql");
+      if (value.allowDataLoss !== true) throw new Error("Raw SQLite SQL requires allowDataLoss=true.");
+      if (typeof value.sql !== "string" || !value.sql.trim()) throw new Error("Raw SQLite SQL cannot be empty.");
+      if (/(?:_?qbxsql_|sqlite_(?:schema|master))/i.test(value.sql)) throw new Error("Raw SQLite migrations may not reference metadata.");
+      if (!/^\s*(?:CREATE\s+(?:TABLE|INDEX|UNIQUE\s+INDEX)|ALTER\s+TABLE|DROP\s+(?:TABLE|INDEX)|INSERT\b|UPDATE\b|DELETE\b|WITH\b)/i.test(value.sql)) {
+        throw new Error("Raw SQLite migrations support transactional table/index DDL and data statements only.");
+      }
+      break;
+    default:
+      throw new Error(`Unsupported SQLite migration operation '${String(value.type)}'.`);
+  }
+}
+__name(operation, "operation");
+function validateSqliteSchema(input) {
+  object(input, "SQLite schema");
+  const value = structuredClone(input);
+  fields(value, ["version", "tables", "migrations"], "SQLite schema");
+  if (!Number.isSafeInteger(value.version) || value.version < 1) throw new Error("SQLite schema version must be a positive integer.");
+  object(value.tables, "SQLite schema tables");
+  if (Object.keys(value.tables).length > 0) names(Object.keys(value.tables), "SQLite table names");
+  const allIndexes = new Set(Object.keys(value.tables).map((name) => name.toLowerCase()));
+  for (const [name, definition] of Object.entries(value.tables)) table(name, definition, allIndexes);
+  if (value.migrations !== void 0 && !Array.isArray(value.migrations)) throw new Error("SQLite migrations must be an array.");
+  const versions = /* @__PURE__ */ new Set();
+  for (const migration of value.migrations ?? []) {
+    object(migration, "SQLite migration");
+    fields(migration, ["version", "name", "operations", "allowBlocking"], "SQLite migration");
+    if (!Number.isSafeInteger(migration.version) || migration.version < 1 || migration.version > value.version) throw new Error("SQLite migration version must be between 1 and the schema version.");
+    if (versions.has(migration.version)) throw new Error(`Duplicate SQLite migration version ${migration.version}.`);
+    versions.add(migration.version);
+    if (typeof migration.name !== "string" || !migration.name.trim()) throw new Error("SQLite migration requires a name.");
+    flag(migration.allowBlocking, "SQLite migration allowBlocking");
+    if (!Array.isArray(migration.operations) || migration.operations.length === 0) throw new Error("SQLite migration needs operations.");
+    migration.operations.forEach(operation);
+  }
+  return value;
+}
+__name(validateSqliteSchema, "validateSqliteSchema");
+function sqliteSchemaChecksum(schema) {
+  return stableChecksum(schema);
+}
+__name(sqliteSchemaChecksum, "sqliteSchemaChecksum");
+
+// src/sqlite-schema/sql.ts
+function quoteSqliteIdentifier(name) {
+  sqliteIdentifier(name);
+  return `"${name}"`;
+}
+__name(quoteSqliteIdentifier, "quoteSqliteIdentifier");
+function sqliteDefaultSql(column2) {
+  if (column2.defaultExpression !== void 0) return column2.defaultExpression;
+  if (column2.default === void 0 || column2.default === null) return null;
+  if (typeof column2.default === "string") return `'${column2.default.replaceAll("'", "''")}'`;
+  if (typeof column2.default === "boolean") return column2.default ? "1" : "0";
+  return String(column2.default);
+}
+__name(sqliteDefaultSql, "sqliteDefaultSql");
+function sqliteColumnSql(name, column2, primary = false) {
+  const parts = [quoteSqliteIdentifier(name), column2.type.toUpperCase()];
+  if (primary) parts.push("PRIMARY KEY");
+  if (column2.autoIncrement) parts.push("AUTOINCREMENT");
+  if (column2.nullable !== true || primary) parts.push("NOT NULL");
+  const defaultValue = sqliteDefaultSql(column2);
+  if (defaultValue !== null) parts.push(`DEFAULT ${defaultValue}`);
+  else if (column2.default === null) parts.push("DEFAULT NULL");
+  return parts.join(" ");
+}
+__name(sqliteColumnSql, "sqliteColumnSql");
+function createSqliteTableSql(name, table2) {
+  const primary = sqlitePrimaryKey(table2);
+  const inline = primary.length === 1 ? primary[0] : void 0;
+  const definitions = Object.entries(table2.columns).map(([name2, column2]) => sqliteColumnSql(name2, column2, name2 === inline));
+  if (primary.length > 1) definitions.push(`PRIMARY KEY (${primary.map(quoteSqliteIdentifier).join(", ")})`);
+  for (const key of table2.foreignKeys ?? []) {
+    definitions.push(`CONSTRAINT ${quoteSqliteIdentifier(key.name)} FOREIGN KEY (${key.columns.map(quoteSqliteIdentifier).join(", ")}) REFERENCES ${quoteSqliteIdentifier(key.references.table)} (${key.references.columns.map(quoteSqliteIdentifier).join(", ")}) ON DELETE ${key.onDelete ?? "NO ACTION"} ON UPDATE ${key.onUpdate ?? "NO ACTION"}`);
+  }
+  const options = [table2.strict !== false ? "STRICT" : "", table2.withoutRowid ? "WITHOUT ROWID" : ""].filter(Boolean);
+  return `CREATE TABLE ${quoteSqliteIdentifier(name)} (${definitions.join(", ")})${options.length ? ` ${options.join(", ")}` : ""}`;
+}
+__name(createSqliteTableSql, "createSqliteTableSql");
+function createSqliteIndexSql(table2, index2) {
+  return `CREATE ${index2.unique ? "UNIQUE " : ""}INDEX ${quoteSqliteIdentifier(index2.name)} ON ${quoteSqliteIdentifier(table2)} (${index2.columns.map(quoteSqliteIdentifier).join(", ")})`;
+}
+__name(createSqliteIndexSql, "createSqliteIndexSql");
+function sqliteMigrationSql(operation2) {
+  switch (operation2.type) {
+    case "renameTable":
+      return `ALTER TABLE ${quoteSqliteIdentifier(operation2.from)} RENAME TO ${quoteSqliteIdentifier(operation2.to)}`;
+    case "renameColumn":
+      return `ALTER TABLE ${quoteSqliteIdentifier(operation2.table)} RENAME COLUMN ${quoteSqliteIdentifier(operation2.from)} TO ${quoteSqliteIdentifier(operation2.to)}`;
+    case "dropTable":
+      return `DROP TABLE ${quoteSqliteIdentifier(operation2.table)}`;
+    case "dropColumn":
+      return `ALTER TABLE ${quoteSqliteIdentifier(operation2.table)} DROP COLUMN ${quoteSqliteIdentifier(operation2.column)}`;
+    case "addColumn":
+      return `ALTER TABLE ${quoteSqliteIdentifier(operation2.table)} ADD COLUMN ${sqliteColumnSql(operation2.column, operation2.definition)}`;
+    case "addIndex":
+      return createSqliteIndexSql(operation2.table, operation2.definition);
+    case "dropIndex":
+      return `DROP INDEX ${quoteSqliteIdentifier(operation2.index)}`;
+    case "releaseTable":
+      return null;
+    case "sql":
+      return operation2.sql;
+  }
+}
+__name(sqliteMigrationSql, "sqliteMigrationSql");
+
+// src/sqlite-schema/planner.ts
+function sqliteAction(kind, sql, reason, automatic, table2) {
+  return {
+    kind,
+    sql,
+    reason,
+    automatic,
+    safe: automatic,
+    dataSafe: automatic,
+    // SQLite DDL shares the database's writer reservation, including safe additions.
+    onlineSafe: false,
+    risk: automatic ? "low" : "high",
+    algorithm: automatic ? kind === "createTable" ? "CREATE" : "TRANSACTIONAL" : "MANUAL",
+    ...table2 === void 0 ? {} : { table: table2 }
+  };
+}
+__name(sqliteAction, "sqliteAction");
+function normalDefault(value) {
+  if (value === null) return null;
+  let normalized = value.trim();
+  while (normalized.startsWith("(") && normalized.endsWith(")")) normalized = normalized.slice(1, -1).trim();
+  if (/^NULL$/i.test(normalized)) return null;
+  return normalized.startsWith("'") ? normalized : normalized.toUpperCase();
+}
+__name(normalDefault, "normalDefault");
+function foreignSignature(key) {
+  return stableChecksum({
+    columns: key.columns.map((name) => name.toLowerCase()),
+    table: key.references.table.toLowerCase(),
+    columnsTo: key.references.columns.map((name) => name.toLowerCase()),
+    onDelete: key.onDelete ?? "NO ACTION",
+    onUpdate: key.onUpdate ?? "NO ACTION"
+  });
+}
+__name(foreignSignature, "foreignSignature");
+function planSqliteSchema(resource, schema, actual) {
+  const actions = [];
+  const warnings = [];
+  for (const [name, desired] of Object.entries(schema.tables)) {
+    for (const key of desired.foreignKeys ?? []) {
+      const targetName = key.references.table.toLowerCase();
+      const declaredTarget = Object.entries(schema.tables).find(([table2]) => table2.toLowerCase() === targetName)?.[1];
+      const existingTarget = [...actual.values()].find((table2) => table2.name.toLowerCase() === targetName);
+      const targetColumns = declaredTarget ? Object.keys(declaredTarget.columns) : existingTarget ? [...existingTarget.columns.keys()] : null;
+      if (!targetColumns || key.references.columns.some((column2) => !targetColumns.some((target) => target.toLowerCase() === column2.toLowerCase()))) {
+        actions.push(sqliteAction("foreignKeyTarget", `-- Declare or migrate the referenced table and columns for ${quoteSqliteIdentifier(key.name)}.`, `Foreign key '${key.name}' references a missing table or column in '${key.references.table}'.`, false, name));
+      }
+    }
+    const existing = actual.get(name);
+    if (!existing) {
+      actions.push(sqliteAction("createTable", createSqliteTableSql(name, desired), `Create SQLite table '${name}'.`, true, name));
+      for (const index2 of desired.indexes ?? []) actions.push(sqliteAction("addIndex", createSqliteIndexSql(name, index2), `Create index '${index2.name}' on the new table.`, true, name));
+      continue;
+    }
+    const rebuild = /* @__PURE__ */ __name((kind, reason) => actions.push(sqliteAction(kind, `-- Rebuild ${quoteSqliteIdentifier(name)} through an explicit versioned migration.`, reason, false, name)), "rebuild");
+    if (existing.strict !== (desired.strict !== false) || existing.withoutRowid !== (desired.withoutRowid === true)) rebuild("tableOptions", `Changing STRICT or WITHOUT ROWID for '${name}' requires a table rebuild.`);
+    const primary = sqlitePrimaryKey(desired);
+    if (JSON.stringify(existing.primaryKey) !== JSON.stringify(primary)) rebuild("primaryKey", `Changing the primary key of '${name}' requires an explicit migration.`);
+    if (existing.autoIncrement !== Object.values(desired.columns).some((column2) => column2.autoIncrement)) rebuild("autoIncrement", `Changing AUTOINCREMENT for '${name}' requires a table rebuild.`);
+    if (/\b(?:CHECK|COLLATE|DEFERRABLE|GENERATED)\b/i.test(sqliteSqlKeywords(existing.sql))) {
+      rebuild("unsupportedConstraint", `Table '${name}' has CHECK, COLLATE, DEFERRABLE or generated-column semantics not represented by the declaration.`);
+    }
+    for (const [columnName, definition] of Object.entries(desired.columns)) {
+      const column2 = existing.columns.get(columnName);
+      if (!column2) {
+        const safe = !primary.includes(columnName) && !definition.autoIncrement && definition.defaultExpression === void 0 && (definition.nullable === true || definition.default !== void 0 && definition.default !== null);
+        actions.push(sqliteAction("addColumn", `ALTER TABLE ${quoteSqliteIdentifier(name)} ADD COLUMN ${sqliteColumnSql(columnName, definition)}`, safe ? `Add column '${name}.${columnName}' with a compatible default/nullability.` : `Adding '${name}.${columnName}' needs an explicit migration to populate existing rows or rebuild constraints.`, safe, name));
+      } else if (column2.type !== definition.type.toUpperCase() || column2.nullable !== (definition.nullable === true && !primary.includes(columnName)) || column2.hidden !== 0 || normalDefault(column2.defaultExpression) !== normalDefault(sqliteDefaultSql(definition))) {
+        rebuild("alterColumn", `Changing '${name}.${columnName}' requires a table rebuild with an explicit data conversion.`);
+      }
+    }
+    for (const columnName of existing.columns.keys()) if (!Object.hasOwn(desired.columns, columnName)) rebuild("dropColumn", `Column '${name}.${columnName}' is not declared; remove it in an explicit migration.`);
+    const desiredIndexes = new Set((desired.indexes ?? []).map((index2) => index2.name));
+    for (const index2 of desired.indexes ?? []) {
+      const current = existing.indexes.get(index2.name);
+      if (!current) actions.push(sqliteAction("addIndex", createSqliteIndexSql(name, index2), index2.unique ? `Unique index '${index2.name}' requires an explicit migration to validate existing rows.` : `Create index '${index2.name}'.`, !index2.unique, name));
+      else if (JSON.stringify(current.columns) !== JSON.stringify(index2.columns) || current.unique !== (index2.unique === true) || current.partial || current.descending || current.customCollation) rebuild("alterIndex", `Index '${index2.name}' differs; drop and recreate it through an explicit migration.`);
+    }
+    for (const indexName of existing.indexes.keys()) if (!desiredIndexes.has(indexName)) rebuild("dropIndex", `Index '${indexName}' is not declared; remove it through an explicit migration.`);
+    const actualKeys = existing.foreignKeys.map(foreignSignature).sort();
+    const desiredKeys = (desired.foreignKeys ?? []).map(foreignSignature).sort();
+    if (JSON.stringify(actualKeys) !== JSON.stringify(desiredKeys)) rebuild("foreignKeys", `Changing foreign keys of '${name}' requires an explicit table rebuild.`);
+  }
+  return { resource, version: schema.version, actions, warnings };
+}
+__name(planSqliteSchema, "planSqliteSchema");
+
+// src/sqlite-schema/manager.ts
+var rows5 = /* @__PURE__ */ __name((value) => Array.isArray(value) ? value : [], "rows");
+var metadataNames = ["qbxsql_sqlite_owner", "qbxsql_sqlite_registry", "qbxsql_sqlite_migrations"];
+var SqliteSchemaMigrationRequiredError = class extends Error {
+  constructor(plan) {
+    super(`SQLite schema for '${plan.resource}' requires explicit migrations: ${plan.actions.filter((action2) => !action2.automatic).map((action2) => action2.reason).join("; ")}`);
+    this.plan = plan;
+    this.name = "SqliteSchemaMigrationRequiredError";
+  }
+  plan;
+  static {
+    __name(this, "SqliteSchemaMigrationRequiredError");
+  }
+  code = "QBXSQL_SQLITE_SCHEMA_MIGRATION_REQUIRED";
+};
+var SqliteSchemaPendingChangesError = class extends Error {
+  constructor(result) {
+    super(`Schema mode is 'plan'; SQLite schema '${result.resource}' was not changed.`);
+    this.result = result;
+    this.name = "SqliteSchemaPendingChangesError";
+  }
+  result;
+  static {
+    __name(this, "SqliteSchemaPendingChangesError");
+  }
+  code = "QBXSQL_SQLITE_SCHEMA_PENDING_CHANGES";
+};
+var SqliteSchemaDisabledError = class extends Error {
+  static {
+    __name(this, "SqliteSchemaDisabledError");
+  }
+  code = "QBXSQL_SQLITE_SCHEMA_DISABLED";
+  constructor(resource) {
+    super(`SQLite schema management is disabled; cannot ensure '${resource}'.`);
+    this.name = "SqliteSchemaDisabledError";
+  }
+};
+var SqliteSchemaAdoptionRequiredError = class extends Error {
+  static {
+    __name(this, "SqliteSchemaAdoptionRequiredError");
+  }
+  code = "QBXSQL_SQLITE_SCHEMA_ADOPTION_REQUIRED";
+  constructor(resource, tables) {
+    super(`SQLite schema '${resource}' contains unmanaged tables (${tables.join(", ")}). Use SQLite.Schema.planAdoption/adopt with an explicit baseline.`);
+    this.name = "SqliteSchemaAdoptionRequiredError";
+  }
+};
+var SqliteSchemaAdoptionConflictError = class extends Error {
+  static {
+    __name(this, "SqliteSchemaAdoptionConflictError");
+  }
+  code = "QBXSQL_SQLITE_SCHEMA_ADOPTION_CONFLICT";
+  constructor(message) {
+    super(message);
+    this.name = "SqliteSchemaAdoptionConflictError";
+  }
+};
+function validateResource2(resource) {
+  if (!/^[A-Za-z0-9_-]{1,100}$/.test(resource)) throw new Error(`Invalid SQLite schema resource '${resource}'.`);
+}
+__name(validateResource2, "validateResource");
+function operationTables(operation2) {
+  if (operation2.type === "renameTable") return [operation2.from, operation2.to];
+  return "table" in operation2 ? [operation2.table] : [];
+}
+__name(operationTables, "operationTables");
+var SqliteSchemaManager = class {
+  constructor(database2, options = {}) {
+    this.database = database2;
+    this.mode = options.mode ?? "auto";
+    this.allowBlocking = options.allowBlocking ?? false;
+  }
+  database;
+  static {
+    __name(this, "SqliteSchemaManager");
+  }
+  mode;
+  allowBlocking;
+  async plan(resource, input) {
+    validateResource2(resource);
+    const schema = validateSqliteSchema(input);
+    return this.session(false, async (connection) => this.buildPlan(connection, resource, schema));
+  }
+  async ensure(resource, input) {
+    validateResource2(resource);
+    const schema = validateSqliteSchema(input);
+    if (this.mode === "off") throw new SqliteSchemaDisabledError(resource);
+    if (this.mode === "plan") throw new SqliteSchemaPendingChangesError(await this.plan(resource, schema));
+    return this.session(true, (connection) => this.apply(connection, resource, schema));
+  }
+  async planAdoption(resource, input, baselineVersion) {
+    validateResource2(resource);
+    const schema = validateSqliteSchema(input);
+    this.validateBaseline(schema, baselineVersion);
+    return this.session(false, async (connection) => ({
+      ...await this.buildPlan(connection, resource, schema, baselineVersion),
+      adoption: true,
+      baselineVersion
+    }));
+  }
+  async adopt(resource, input, baselineVersion) {
+    validateResource2(resource);
+    const schema = validateSqliteSchema(input);
+    this.validateBaseline(schema, baselineVersion);
+    if (this.mode === "off") throw new SqliteSchemaDisabledError(resource);
+    if (this.mode === "plan") throw new SqliteSchemaPendingChangesError(await this.planAdoption(resource, schema, baselineVersion));
+    return this.session(true, async (connection) => ({
+      ...await this.apply(connection, resource, schema, baselineVersion),
+      adoption: true,
+      baselineVersion
+    }));
+  }
+  async session(commit, work) {
+    await this.database.awaitConnection();
+    const connection = await this.database.driver.acquire();
+    let active = false;
+    try {
+      await connection.beginTransaction();
+      active = true;
+      await this.assertNoTemporaryObjects(connection);
+      const result = await work(connection);
+      await this.assertNoTemporaryObjects(connection);
+      if (commit) await connection.commit();
+      else await connection.rollback();
+      active = false;
+      return result;
+    } catch (error) {
+      if (active) {
+        try {
+          await connection.rollback();
+        } catch {
+          connection.destroy();
+        }
+      }
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
+  async assertNoTemporaryObjects(connection) {
+    const temporary = rows5((await connection.query("SELECT name FROM sqlite_temp_schema WHERE type IN ('table', 'view', 'index', 'trigger') AND substr(lower(name), 1, 7) <> 'sqlite_' LIMIT 1")).rows);
+    if (temporary.length > 0) {
+      throw Object.assign(new Error("SQLite schema provisioning requires no temporary tables, views, indexes or triggers on its connection; drop temporary objects before provisioning."), { code: "QBXSQL_SQLITE_SCHEMA_TEMP_OBJECTS" });
+    }
+  }
+  async state(connection, resource) {
+    const present = rows5((await connection.query("SELECT name FROM sqlite_schema WHERE type = 'table' AND name IN ('qbxsql_sqlite_owner', 'qbxsql_sqlite_registry', 'qbxsql_sqlite_migrations')")).rows);
+    if (present.length === 0) return { metadata: false, registry: null, migrations: /* @__PURE__ */ new Map() };
+    if (present.length !== metadataNames.length) throw new Error("SQLite schema metadata is incomplete; restore it before provisioning.");
+    const owner2 = rows5((await connection.query("SELECT resource_name AS resource FROM qbxsql_sqlite_owner WHERE id = 1")).rows)[0];
+    if (!owner2 || owner2.resource !== resource) {
+      throw new SqliteSchemaAdoptionConflictError(owner2 ? `SQLite database is owned by '${String(owner2.resource)}', not '${resource}'.` : "SQLite database ownership metadata is missing.");
+    }
+    const records = rows5((await connection.query("SELECT resource_name AS resource, version, checksum, tables_json AS tables FROM qbxsql_sqlite_registry")).rows);
+    if (records.some((record2) => record2.resource !== resource)) throw new SqliteSchemaAdoptionConflictError("SQLite schema registry contains a different resource owner.");
+    const record = records[0];
+    const registry = record ? { version: Number(record.version), checksum: String(record.checksum), tables: JSON.parse(String(record.tables)) } : null;
+    const migrations = new Map(rows5((await connection.query("SELECT version, checksum FROM qbxsql_sqlite_migrations")).rows).map((migration) => [Number(migration.version), String(migration.checksum)]));
+    return { metadata: true, registry, migrations };
+  }
+  async createMetadata(connection, resource) {
+    await connection.query("CREATE TABLE qbxsql_sqlite_owner (id INTEGER PRIMARY KEY CHECK (id = 1), resource_name TEXT NOT NULL) STRICT");
+    await connection.query("INSERT INTO qbxsql_sqlite_owner (id, resource_name) VALUES (1, ?)", [resource]);
+    await connection.query("CREATE TABLE qbxsql_sqlite_registry (resource_name TEXT PRIMARY KEY NOT NULL, version INTEGER NOT NULL, checksum TEXT NOT NULL, tables_json TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP) STRICT");
+    await connection.query("CREATE TABLE qbxsql_sqlite_migrations (version INTEGER PRIMARY KEY, name TEXT NOT NULL, checksum TEXT NOT NULL, status TEXT NOT NULL CHECK (status IN ('applied', 'baseline')), applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP) STRICT");
+  }
+  validateBaseline(schema, baselineVersion) {
+    if (!Number.isSafeInteger(baselineVersion) || baselineVersion < 0 || baselineVersion > schema.version) {
+      throw new Error(`SQLite adoption baseline must be an integer from 0 through ${schema.version}.`);
+    }
+  }
+  pending(schema, state, baseline) {
+    const version = baseline ?? state.registry?.version ?? schema.version;
+    return (schema.migrations ?? []).filter((migration) => migration.version > version).sort((left, right) => left.version - right.version);
+  }
+  verifyState(resource, schema, state, baseline) {
+    if (baseline !== void 0 && state.registry) throw new SqliteSchemaAdoptionConflictError(`SQLite schema '${resource}' is already registered and cannot be adopted.`);
+    if (state.registry && state.registry.version > schema.version) throw new Error(`Refusing to downgrade SQLite schema '${resource}' from ${state.registry.version} to ${schema.version}.`);
+    const declared = new Map((schema.migrations ?? []).map((migration) => [migration.version, migration]));
+    for (const [version, checksum] of state.migrations) {
+      const declaration = declared.get(version);
+      if (!declaration || stableChecksum(declaration) !== checksum) throw new Error(`SQLite migration ${version} was changed or removed after it was recorded.`);
+    }
+    for (const migration of schema.migrations ?? []) {
+      if (state.registry && migration.version <= state.registry.version && !state.migrations.has(migration.version)) {
+        throw new Error(`SQLite migration ${migration.version} was introduced below the recorded schema version; add a new version instead.`);
+      }
+    }
+  }
+  migrationActions(migrations) {
+    return migrations.flatMap((migration) => migration.operations.map((operation2) => {
+      const automatic = migration.allowBlocking === true && this.allowBlocking;
+      const action2 = sqliteAction(`migration:${operation2.type}`, sqliteMigrationSql(operation2) ?? `-- Release ownership of ${"table" in operation2 ? operation2.table : ""}`, automatic ? `Migration ${migration.version} (${migration.name}).` : `Migration ${migration.version} (${migration.name}) requires allowBlocking=true and qbxsql_schema_allow_blocking=true.`, automatic, operationTables(operation2)[0]);
+      action2.dataSafe = operation2.type !== "sql" && operation2.type !== "dropTable" && operation2.type !== "dropColumn";
+      action2.safe = action2.dataSafe;
+      action2.risk = action2.dataSafe ? "medium" : "high";
+      return action2;
+    }));
+  }
+  ownershipActions(resource, schema, state, actual, migrations, adopting) {
+    const actions = [];
+    if (!adopting) {
+      const owned = new Set(state.registry?.tables ?? []);
+      const unmanaged = state.registry ? Object.keys(schema.tables).filter((table2) => actual.has(table2) && !owned.has(table2)) : [...actual.keys()];
+      if (unmanaged.length > 0) actions.push(sqliteAction("adoptionRequired", "-- Use SQLite.Schema.planAdoption/adopt with an explicit baseline.", `Existing unmanaged SQLite tables need explicit adoption: ${unmanaged.join(", ")}.`, false));
+    }
+    const removed = (state.registry?.tables ?? []).filter((table2) => !Object.hasOwn(schema.tables, table2));
+    const explicitlyReleased = new Set(migrations.flatMap((migration) => migration.operations.flatMap((operation2) => operation2.type === "dropTable" || operation2.type === "releaseTable" ? [operation2.table] : operation2.type === "renameTable" ? [operation2.from] : [])));
+    const hasRaw = migrations.some((migration) => migration.operations.some((operation2) => operation2.type === "sql"));
+    for (const table2 of removed) if (!explicitlyReleased.has(table2) && !hasRaw) actions.push(sqliteAction("releaseTable", `-- Explicitly drop, rename or release '${table2}' in a versioned migration.`, `Schema '${resource}' removed owned table '${table2}' without an ownership transition.`, false, table2));
+    return actions;
+  }
+  async buildPlan(connection, resource, schema, baseline) {
+    const state = await this.state(connection, resource);
+    this.verifyState(resource, schema, state, baseline);
+    const actual = await introspectSqliteDatabase(connection);
+    const migrations = this.pending(schema, state, baseline);
+    const plan = planSqliteSchema(resource, schema, actual);
+    const warnings = [...plan.warnings];
+    if (migrations.length > 0) warnings.push("Pending migrations have not run; drift actions describe the current database and may overlap changes those migrations will make.");
+    if (state.registry && state.registry.version === schema.version && state.registry.checksum !== sqliteSchemaChecksum(schema)) warnings.push("Schema declaration changed without a version bump; only safe additions can be applied automatically.");
+    return {
+      ...plan,
+      actions: [...this.ownershipActions(resource, schema, state, actual, migrations, baseline !== void 0), ...this.migrationActions(migrations), ...plan.actions],
+      warnings,
+      checksum: sqliteSchemaChecksum(schema),
+      dryRun: true,
+      appliedActions: [],
+      appliedMigrations: []
+    };
+  }
+  assertAutomatic(plan) {
+    if (plan.actions.some((action2) => !action2.automatic)) throw new SqliteSchemaMigrationRequiredError(plan);
+  }
+  async apply(connection, resource, schema, baseline) {
+    const state = await this.state(connection, resource);
+    this.verifyState(resource, schema, state, baseline);
+    const actual = await introspectSqliteDatabase(connection);
+    const migrations = this.pending(schema, state, baseline);
+    const ownership = this.ownershipActions(resource, schema, state, actual, migrations, baseline !== void 0);
+    if (ownership.some((action2) => action2.kind === "adoptionRequired")) {
+      const owned = new Set(state.registry?.tables ?? []);
+      throw new SqliteSchemaAdoptionRequiredError(resource, [...actual.keys()].filter((name) => !owned.has(name)));
+    }
+    this.assertAutomatic({ resource, version: schema.version, actions: [...ownership, ...this.migrationActions(migrations)], warnings: [] });
+    if (!state.metadata) await this.createMetadata(connection, resource);
+    const appliedActions = [];
+    const appliedMigrations = [];
+    for (const migration of migrations) {
+      for (const operation2 of migration.operations) {
+        const sql = sqliteMigrationSql(operation2);
+        if (sql !== null) {
+          await connection.query(sql);
+          appliedActions.push(sql);
+        }
+      }
+      await this.recordMigration(connection, migration, "applied");
+      appliedMigrations.push(migration.version);
+    }
+    const afterMigrations = await introspectSqliteDatabase(connection);
+    const released = new Set(migrations.flatMap((migration) => migration.operations.flatMap((operation2) => operation2.type === "releaseTable" ? [operation2.table] : [])));
+    for (const table2 of state.registry?.tables ?? []) {
+      if (!Object.hasOwn(schema.tables, table2) && afterMigrations.has(table2) && !released.has(table2)) {
+        throw new Error(`SQLite table '${table2}' still exists after its declaration was removed; explicitly release or drop it.`);
+      }
+    }
+    const plan = planSqliteSchema(resource, schema, afterMigrations);
+    this.assertAutomatic(plan);
+    for (const action2 of plan.actions) {
+      await connection.query(action2.sql);
+      appliedActions.push(action2.sql);
+    }
+    const remaining = planSqliteSchema(resource, schema, await introspectSqliteDatabase(connection));
+    if (remaining.actions.length > 0) throw new SqliteSchemaMigrationRequiredError(remaining);
+    for (const [table2, definition] of Object.entries(schema.tables)) {
+      if (definition.foreignKeys?.length) {
+        await connection.query(`EXPLAIN INSERT INTO ${quoteSqliteIdentifier(table2)} DEFAULT VALUES`);
+      }
+    }
+    const violations = rows5((await connection.query("PRAGMA foreign_key_check")).rows);
+    if (violations.length > 0) throw new Error(`SQLite schema '${resource}' failed foreign_key_check (${violations.length} violation(s)).`);
+    if (!state.registry) {
+      const baselineVersion = baseline ?? schema.version;
+      for (const migration of schema.migrations ?? []) {
+        if (migration.version <= baselineVersion) await this.recordMigration(connection, migration, "baseline");
+      }
+    }
+    const checksum = sqliteSchemaChecksum(schema);
+    await connection.query("INSERT INTO qbxsql_sqlite_registry (resource_name, version, checksum, tables_json) VALUES (?, ?, ?, ?) ON CONFLICT (resource_name) DO UPDATE SET version = excluded.version, checksum = excluded.checksum, tables_json = excluded.tables_json, updated_at = CURRENT_TIMESTAMP", [resource, schema.version, checksum, JSON.stringify(Object.keys(schema.tables).sort())]);
+    const warnings = [...plan.warnings];
+    if (state.registry && state.registry.version === schema.version && state.registry.checksum !== checksum) warnings.push("Schema declaration changed without a version bump; safe additions were reconciled.");
+    return { ...plan, warnings, checksum, dryRun: false, appliedActions, appliedMigrations };
+  }
+  async recordMigration(connection, migration, status) {
+    await connection.query("INSERT INTO qbxsql_sqlite_migrations (version, name, checksum, status) VALUES (?, ?, ?, ?)", [migration.version, migration.name, stableChecksum(migration), status]);
+  }
+};
+
+// src/sqlite/storage.ts
+var import_node_path2 = __toESM(require("node:path"), 1);
+var import_node_fs = require("node:fs");
+var import_promises = require("node:fs/promises");
+function sqliteError(code, message) {
+  return Object.assign(new Error(message), { code });
+}
+__name(sqliteError, "sqliteError");
+function validateSqliteResource(resource) {
+  if (!/^[A-Za-z0-9_-]{1,100}$/.test(resource) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(resource)) {
+    throw sqliteError("QBXSQL_SQLITE_INVALID_RESOURCE", "SQLite requires a portable resource name containing letters, digits, underscores or hyphens.");
+  }
+}
+__name(validateSqliteResource, "validateSqliteResource");
+var SqliteStorage = class {
+  constructor(connectionString, runtime2) {
+    this.runtime = runtime2;
+    const local = /^sqlite:resource:(.+)$/.exec(connectionString);
+    const managed = /^sqlite:@([A-Za-z0-9_-]+)\/(.+)$/.exec(connectionString);
+    if (local) {
+      this.mount = null;
+      this.relative = local[1];
+      if (this.relative.includes("{resource}")) throw sqliteError("QBXSQL_SQLITE_INVALID_STORAGE", "Resource-local SQLite paths must not contain a resource placeholder.");
+    } else if (managed) {
+      this.mount = managed[1];
+      validateSqliteResource(this.mount);
+      this.relative = managed[2];
+      if (this.relative.split("{resource}").length !== 2) throw sqliteError("QBXSQL_SQLITE_INVALID_STORAGE", "Managed SQLite paths must contain exactly one {resource} placeholder.");
+    } else {
+      throw sqliteError("QBXSQL_SQLITE_INVALID_STORAGE", "Use sqlite:@qbxsql_data/{resource}/main.sqlite or sqlite:resource:data/main.sqlite.");
+    }
+    const checked = this.relative.replace("{resource}", "resource");
+    if (!checked.endsWith(".sqlite") || checked.split("/").some((part) => !/^[A-Za-z0-9_-][A-Za-z0-9_.-]*$/.test(part) || part.endsWith(".") || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part))) {
+      throw sqliteError("QBXSQL_SQLITE_INVALID_STORAGE", "SQLite paths must be relative portable paths ending in .sqlite; traversal, backslashes, URLs and device names are not allowed.");
+    }
+  }
+  runtime;
+  static {
+    __name(this, "SqliteStorage");
+  }
+  mount;
+  relative;
+  resolve(resource) {
+    validateSqliteResource(resource);
+    const mount = this.mount ?? resource;
+    const resourcePath = this.runtime.resourcePath(mount);
+    if (!resourcePath) throw sqliteError("QBXSQL_SQLITE_STORAGE_UNAVAILABLE", `SQLite storage resource '${mount}' is unavailable. Install and start the configured storage resource.`);
+    const root = import_node_path2.default.resolve(resourcePath);
+    const filename = import_node_path2.default.resolve(root, this.relative.replace("{resource}", resource));
+    const relative = import_node_path2.default.relative(root, filename);
+    if (relative.startsWith("..") || import_node_path2.default.isAbsolute(relative)) throw sqliteError("QBXSQL_SQLITE_INVALID_STORAGE", "SQLite database path escapes its storage resource.");
+    return { filename, root, mount };
+  }
+  /** Refuse links, including pre-existing database/WAL files, before opening. */
+  async prepare(resource) {
+    const { filename, root } = this.resolve(resource);
+    const segments = import_node_path2.default.relative(root, filename).split(import_node_path2.default.sep);
+    let current = root;
+    for (let index2 = -1; index2 < segments.length; index2 += 1) {
+      if (index2 >= 0) current = import_node_path2.default.join(current, segments[index2]);
+      const entry = (0, import_node_fs.lstatSync)(current, { throwIfNoEntry: false });
+      if (entry?.isSymbolicLink()) throw sqliteError("QBXSQL_SQLITE_INVALID_STORAGE", "SQLite storage cannot use symlinks or junctions.");
+      if (entry && index2 < segments.length - 1 && !entry.isDirectory()) throw sqliteError("QBXSQL_SQLITE_INVALID_STORAGE", "SQLite storage parent must be a directory.");
+      if (entry && index2 === segments.length - 1 && !entry.isFile()) throw sqliteError("QBXSQL_SQLITE_INVALID_STORAGE", "SQLite database must be a regular file.");
+    }
+    for (const suffix of ["-wal", "-shm", "-journal"]) {
+      const entry = (0, import_node_fs.lstatSync)(filename + suffix, { throwIfNoEntry: false });
+      if (entry && (!entry.isFile() || entry.isSymbolicLink())) throw sqliteError("QBXSQL_SQLITE_INVALID_STORAGE", "SQLite journal must be a regular file.");
+    }
+    await (0, import_promises.mkdir)(import_node_path2.default.dirname(filename), { recursive: true });
+    return filename;
+  }
+};
+
+// src/sqlite/worker-pool.ts
+var import_node_path3 = require("node:path");
+var import_node_worker_threads = require("node:worker_threads");
+function poolError(message, code) {
+  return Object.assign(new Error(message), { code });
+}
+__name(poolError, "poolError");
+function defaultWorkerPath() {
+  const root = typeof GetResourcePath === "function" && typeof GetCurrentResourceName === "function" ? GetResourcePath(GetCurrentResourceName()) : process.cwd();
+  return (0, import_node_path3.resolve)(root, "dist", "sqlite-worker.cjs");
+}
+__name(defaultWorkerPath, "defaultWorkerPath");
+var SqliteWorkerPool = class {
+  static {
+    __name(this, "SqliteWorkerPool");
+  }
+  size;
+  workerPath;
+  requestTimeout;
+  workers = /* @__PURE__ */ new Map();
+  stopping = /* @__PURE__ */ new Map();
+  files = /* @__PURE__ */ new Map();
+  fatalListeners = /* @__PURE__ */ new Map();
+  nextId = 0;
+  closed = false;
+  closeTask = null;
+  constructor(options) {
+    if (!Number.isSafeInteger(options.size) || options.size < 1 || options.size > 32) {
+      throw new RangeError("SQLite worker pool size must be between 1 and 32.");
+    }
+    this.size = options.size;
+    this.workerPath = options.workerPath ?? defaultWorkerPath();
+    this.requestTimeout = options.requestTimeout ?? 3e4;
+    if (!Number.isSafeInteger(this.requestTimeout) || this.requestTimeout < 1) {
+      throw new RangeError("SQLite worker request timeout must be a positive integer.");
+    }
+  }
+  onFatalError(filename, listener) {
+    const key = this.fileKey(filename);
+    let listeners = this.fatalListeners.get(key);
+    if (!listeners) this.fatalListeners.set(key, listeners = /* @__PURE__ */ new Set());
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+      if (!listeners.size) this.fatalListeners.delete(key);
+    };
+  }
+  acquire(filename, options = {}) {
+    if (this.closed) return Promise.reject(poolError("SQLite worker pool is closing.", "QBXSQL_CLOSING"));
+    const key = this.fileKey(filename);
+    let queue = this.files.get(key);
+    if (!queue) this.files.set(key, queue = { active: null, waiters: [], closing: false });
+    if (queue.closing) return Promise.reject(poolError("SQLite file is closing.", "QBXSQL_CLOSING"));
+    if (!queue.active) {
+      const lease = new Lease(this, key);
+      queue.active = lease;
+      return Promise.resolve(lease);
+    }
+    if (queue.waiters.length >= (options.queueLimit ?? 1e3)) {
+      return Promise.reject(poolError("SQLite connection queue is full.", "QBXSQL_CONNECTION_QUEUE_FULL"));
+    }
+    return new Promise((resolveLease, reject) => {
+      const waiter = {
+        resolve: resolveLease,
+        reject,
+        timer: setTimeout(() => {
+          const index2 = queue.waiters.indexOf(waiter);
+          if (index2 !== -1) queue.waiters.splice(index2, 1);
+          reject(poolError("Timed out waiting for the SQLite connection lease.", "QBXSQL_CONNECTION_WAIT_TIMEOUT"));
+        }, options.timeout ?? this.requestTimeout)
+      };
+      queue.waiters.push(waiter);
+    });
+  }
+  getStatus(filename) {
+    const queue = this.files.get(this.fileKey(filename));
+    return { acquired: queue?.active ? 1 : 0, queued: queue?.waiters.length ?? 0 };
+  }
+  close() {
+    if (this.closeTask) return this.closeTask;
+    this.closed = true;
+    this.closeTask = this.closeAll();
+    return this.closeTask;
+  }
+  /** Stop one resource immediately, then drain native work and rollback before closing its handle. */
+  closeFile(filename) {
+    const key = this.fileKey(filename);
+    let queue = this.files.get(key);
+    if (!queue) this.files.set(key, queue = { active: null, waiters: [], closing: false });
+    if (queue.closeTask) return queue.closeTask;
+    queue.closing = true;
+    for (const waiter of queue.waiters.splice(0)) {
+      clearTimeout(waiter.timer);
+      waiter.reject(poolError("SQLite file is closing.", "QBXSQL_CLOSING"));
+    }
+    const active = queue.active;
+    active?.destroy();
+    const task = (async () => {
+      await active?.drained;
+      const index2 = this.workerIndex(key);
+      await this.stopping.get(index2);
+      if (this.workers.has(index2)) await this.dispatch(key, "close");
+    })().finally(() => {
+      if (this.files.get(key) === queue) this.files.delete(key);
+    });
+    queue.closeTask = task;
+    return task;
+  }
+  async closeAll() {
+    const draining = [];
+    for (const queue of this.files.values()) {
+      queue.closing = true;
+      for (const waiter of queue.waiters.splice(0)) {
+        clearTimeout(waiter.timer);
+        waiter.reject(poolError("SQLite worker pool is closing.", "QBXSQL_CLOSING"));
+      }
+      if (queue.active) {
+        const active = queue.active;
+        active.destroy();
+        draining.push(active.drained);
+      }
+    }
+    await Promise.allSettled(draining);
+    for (const [index2, slot] of this.workers) {
+      this.failWorker(index2, slot, poolError("SQLite worker pool is closing.", "QBXSQL_CLOSING"));
+    }
+    await Promise.allSettled([...this.stopping.values()]);
+    this.files.clear();
+    this.fatalListeners.clear();
+  }
+  /** Internal lease transport; requests are never retried after being dispatched. */
+  async dispatch(filename, operation2, payload = {}) {
+    const index2 = this.workerIndex(filename);
+    const slot = await this.getWorker(index2);
+    const id = ++this.nextId;
+    return new Promise((resolveResult, reject) => {
+      const timer = setTimeout(() => {
+        this.failWorker(index2, slot, poolError(
+          `SQLite worker request timed out after ${this.requestTimeout}ms; the operation was not replayed.`,
+          "QBXSQL_SQLITE_WORKER_TIMEOUT"
+        ));
+      }, this.requestTimeout);
+      slot.pending.set(id, { resolve: /* @__PURE__ */ __name((value) => resolveResult(value), "resolve"), reject, timer });
+      try {
+        slot.worker.postMessage({ id, filename, operation: operation2, ...payload });
+      } catch (error) {
+        this.failWorker(index2, slot, poolError(
+          `Could not send a SQLite worker request: ${error instanceof Error ? error.message : String(error)}`,
+          "QBXSQL_SQLITE_WORKER_FAILED"
+        ));
+      }
+    });
+  }
+  /** Called only once cleanup for the old lease has completed. */
+  release(filename, lease) {
+    const queue = this.files.get(filename);
+    if (!queue || queue.active !== lease) return;
+    queue.active = null;
+    const waiter = queue.waiters.shift();
+    if (!waiter) return;
+    clearTimeout(waiter.timer);
+    const next = new Lease(this, filename);
+    queue.active = next;
+    waiter.resolve(next);
+  }
+  quarantine(filename, error) {
+    const index2 = this.workerIndex(filename);
+    const slot = this.workers.get(index2);
+    if (slot) this.failWorker(index2, slot, poolError(
+      `SQLite transaction cleanup failed: ${error instanceof Error ? error.message : String(error)}`,
+      "QBXSQL_SQLITE_WORKER_FAILED"
+    ));
+  }
+  fileKey(filename) {
+    const absolute = (0, import_node_path3.resolve)(filename);
+    return process.platform === "win32" ? absolute.toLowerCase() : absolute;
+  }
+  workerIndex(filename) {
+    let hash = 2166136261;
+    for (const char of filename) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+    return (hash >>> 0) % this.size;
+  }
+  async getWorker(index2) {
+    await this.stopping.get(index2);
+    const existing = this.workers.get(index2);
+    if (existing) return existing;
+    if (this.closed) throw poolError("SQLite worker pool is closing.", "QBXSQL_CLOSING");
+    let worker;
+    try {
+      worker = new import_node_worker_threads.Worker(this.workerPath);
+    } catch (error) {
+      throw poolError(
+        `Cannot start the SQLite worker. FXServer requires add_unsafe_worker_permission "qbxsql". ${error instanceof Error ? error.message : String(error)}`,
+        "QBXSQL_SQLITE_WORKER_FAILED"
+      );
+    }
+    const slot = { worker, pending: /* @__PURE__ */ new Map(), failed: false };
+    this.workers.set(index2, slot);
+    worker.on("message", (message) => {
+      const pending = slot.pending.get(message.id);
+      if (!pending) return;
+      clearTimeout(pending.timer);
+      slot.pending.delete(message.id);
+      if (message.error) {
+        pending.reject(Object.assign(new Error(message.error.message), message.error));
+      } else {
+        pending.resolve(message.result);
+      }
+    });
+    worker.on("error", (error) => this.failWorker(index2, slot, poolError(
+      `SQLite worker failed: ${error.message}`,
+      "QBXSQL_SQLITE_WORKER_FAILED"
+    )));
+    worker.on("exit", (code) => {
+      if (!slot.failed) this.failWorker(index2, slot, poolError(
+        `SQLite worker exited unexpectedly (${code}). Pending operations were not replayed.`,
+        "QBXSQL_SQLITE_WORKER_FAILED"
+      ));
+    });
+    return slot;
+  }
+  failWorker(index2, slot, error) {
+    if (slot.failed) return;
+    slot.failed = true;
+    if (this.workers.get(index2) === slot) this.workers.delete(index2);
+    for (const pending of slot.pending.values()) {
+      clearTimeout(pending.timer);
+      pending.reject(error);
+    }
+    slot.pending.clear();
+    const stopping = slot.worker.terminate().then(() => void 0).catch(() => {
+    }).finally(() => {
+      if (this.stopping.get(index2) === stopping) this.stopping.delete(index2);
+    });
+    this.stopping.set(index2, stopping);
+    for (const [filename, listeners] of this.fatalListeners) {
+      if (this.workerIndex(filename) !== index2) continue;
+      for (const listener of listeners) {
+        try {
+          listener(error);
+        } catch {
+        }
+      }
+    }
+  }
+};
+var Lease = class {
+  constructor(pool, filename) {
+    this.pool = pool;
+    this.filename = filename;
+  }
+  pool;
+  filename;
+  static {
+    __name(this, "Lease");
+  }
+  closed = false;
+  transaction = false;
+  pending = /* @__PURE__ */ new Set();
+  finishTask = null;
+  resolveDrained;
+  drained = new Promise((resolveDrain) => {
+    this.resolveDrained = resolveDrain;
+  });
+  request(operation2, payload) {
+    if (this.closed) return Promise.reject(poolError("SQLite connection lease has closed.", "QBXSQL_SQLITE_LEASE_CLOSED"));
+    if (operation2 === "begin") this.transaction = true;
+    const pending = this.pool.dispatch(this.filename, operation2, payload).then((result) => {
+      if (operation2 === "commit" || operation2 === "rollback") this.transaction = false;
+      return result;
+    }, (error) => {
+      const code = error?.code;
+      if (typeof code === "string" && code.startsWith("QBXSQL_SQLITE_WORKER_")) this.transaction = false;
+      throw error;
+    });
+    this.pending.add(pending);
+    void pending.then(() => this.pending.delete(pending), () => this.pending.delete(pending));
+    return pending;
+  }
+  release() {
+    this.finish();
+  }
+  destroy() {
+    this.finish();
+  }
+  finish() {
+    if (this.finishTask) return;
+    this.closed = true;
+    this.finishTask = (async () => {
+      await Promise.allSettled([...this.pending]);
+      if (this.transaction) {
+        try {
+          await this.pool.dispatch(this.filename, "rollback");
+        } catch (error) {
+          this.pool.quarantine(this.filename, error);
+        }
+      }
+    })().finally(() => {
+      this.pool.release(this.filename, this);
+      this.resolveDrained();
+    });
+  }
+};
+
+// src/sqlite/registry.ts
+var SqliteRegistry = class {
+  constructor(config, options = {
+    resourcePath: /* @__PURE__ */ __name((resource) => typeof GetResourcePath === "function" ? GetResourcePath(resource) || null : null, "resourcePath")
+  }) {
+    this.config = config;
+    this.options = options;
+    this.storage = new SqliteStorage(config.connectionString, options);
+    this.pool = new SqliteWorkerPool({ size: config.workerCount, ...options.workerPath ? { workerPath: options.workerPath } : {} });
+  }
+  config;
+  options;
+  static {
+    __name(this, "SqliteRegistry");
+  }
+  entries = /* @__PURE__ */ new Map();
+  stopped = /* @__PURE__ */ new Set();
+  closing = /* @__PURE__ */ new Map();
+  storage;
+  pool;
+  closed = false;
+  async database(resource) {
+    validateSqliteResource(resource);
+    if (this.closed || this.stopped.has(resource)) throw sqliteError("QBXSQL_SQLITE_CLOSING", "SQLite database owner is stopping.");
+    const state = this.options.resourceState?.(resource);
+    if (state && state !== "started" && state !== "starting") throw sqliteError("QBXSQL_SQLITE_RESOURCE_UNAVAILABLE", "SQLite database owner is not running.");
+    const closing = this.closing.get(resource);
+    if (closing) await closing;
+    if (this.closed || this.stopped.has(resource)) throw sqliteError("QBXSQL_SQLITE_CLOSING", "SQLite database owner is stopping.");
+    const existing = this.entries.get(resource);
+    if (existing) return existing.opening;
+    if ([...this.entries.keys()].some((name) => name.toLowerCase() === resource.toLowerCase())) throw sqliteError("QBXSQL_SQLITE_RESOURCE_COLLISION", "SQLite resource names must be unique without regard to case.");
+    if (this.entries.size >= this.config.maxDatabases) throw sqliteError("QBXSQL_SQLITE_DATABASE_LIMIT", "SQLite open database limit reached. Stop unused resources or increase qbxsql_sqlite_max_databases.");
+    const entry = { resource, filename: null, database: null, schemas: null, opening: null, closing: false };
+    this.entries.set(resource, entry);
+    entry.opening = this.open(entry);
+    return entry.opening;
+  }
+  async open(entry) {
+    try {
+      const filename = await this.storage.prepare(entry.resource);
+      if (entry.closing || this.closed) throw sqliteError("QBXSQL_SQLITE_CLOSING", "SQLite database owner is stopping.");
+      entry.filename = filename;
+      const driver = new SqliteDriver(this.config, { filename, workerPool: this.pool, busyTimeout: this.config.busyTimeout, synchronous: this.config.synchronous });
+      const database2 = new DatabaseService(driver, this.config);
+      entry.database = database2;
+      database2.onLifecycle((event, status) => this.options.onLifecycle?.(entry.resource, event, status));
+      await driver.connect();
+      if (entry.closing || this.closed) throw sqliteError("QBXSQL_SQLITE_CLOSING", "SQLite database owner is stopping.");
+      const ownership = await driver.acquire();
+      try {
+        await ownership.beginTransaction();
+        await ownership.query("CREATE TABLE IF NOT EXISTS qbxsql_sqlite_identity (id INTEGER PRIMARY KEY CHECK (id = 1), resource_name TEXT NOT NULL) STRICT");
+        const identities = (await ownership.query("SELECT resource_name FROM qbxsql_sqlite_identity WHERE id = 1")).rows;
+        if (identities.length && identities[0].resource_name !== entry.resource) {
+          throw sqliteError("QBXSQL_SQLITE_RESOURCE_COLLISION", "This SQLite file belongs to another resource. Resource renames require an explicit data migration.");
+        }
+        if (!identities.length) await ownership.query("INSERT INTO qbxsql_sqlite_identity (id, resource_name) VALUES (1, ?)", [entry.resource]);
+        await ownership.commit();
+      } catch (error) {
+        try {
+          await ownership.rollback();
+        } catch {
+          ownership.destroy();
+        }
+        throw error;
+      } finally {
+        ownership.release();
+      }
+      if (entry.closing || this.closed) throw sqliteError("QBXSQL_SQLITE_CLOSING", "SQLite database owner is stopping.");
+      await database2.connect();
+      entry.schemas = new SqliteSchemaManager(database2, { mode: this.config.schemaMode, allowBlocking: this.config.schemaAllowBlocking });
+      return database2;
+    } catch (error) {
+      await entry.database?.close().catch(() => {
+      });
+      if (this.entries.get(entry.resource) === entry) this.entries.delete(entry.resource);
+      throw error;
+    }
+  }
+  async schema(resource) {
+    await this.database(resource);
+    const manager = this.entries.get(resource)?.schemas;
+    if (!manager) throw sqliteError("QBXSQL_SQLITE_CLOSING", "SQLite database owner is stopping.");
+    return manager;
+  }
+  status(resource) {
+    const database2 = this.entries.get(resource)?.database;
+    return database2 ? { ...database2.getStatus(), resource } : null;
+  }
+  statuses() {
+    return Object.fromEntries([...this.entries.keys()].flatMap((resource) => {
+      const status = this.status(resource);
+      return status ? [[resource, status]] : [];
+    }));
+  }
+  async backup(resource) {
+    const database2 = await this.database(resource);
+    const entry = this.entries.get(resource);
+    const destination = import_node_path4.default.join(import_node_path4.default.dirname(entry.filename), `${import_node_path4.default.basename(entry.filename, ".sqlite")}.backup-${Date.now()}-${(0, import_node_crypto2.randomUUID)()}.sqlite`);
+    await database2.driver.backup(destination);
+    return { path: destination };
+  }
+  startResource(resource) {
+    this.stopped.delete(resource);
+  }
+  async closeResource(resource) {
+    this.stopped.add(resource);
+    const pending = this.closing.get(resource);
+    if (pending) return pending;
+    const entry = this.entries.get(resource);
+    if (!entry) return;
+    entry.closing = true;
+    const task = (async () => {
+      try {
+        if (entry.database) await entry.database.close();
+        await entry.opening.catch(() => {
+        });
+        await entry.database?.close();
+      } finally {
+        if (this.entries.get(resource) === entry) this.entries.delete(resource);
+      }
+    })();
+    this.closing.set(resource, task);
+    try {
+      await task;
+    } finally {
+      if (this.closing.get(resource) === task) this.closing.delete(resource);
+    }
+  }
+  async close() {
+    if (this.closed) return;
+    this.closed = true;
+    await Promise.allSettled([...this.entries.keys()].map((resource) => this.closeResource(resource)));
+    await this.pool.close();
   }
 };
 
@@ -33209,14 +35235,30 @@ function postgresService(databaseConfig2) {
 __name(postgresService, "postgresService");
 function createRuntime() {
   const config = loadConfig();
-  const mysqlDatabase2 = config.mysql ? mysqlService(config.mysql) : null;
-  const postgresDatabase2 = config.postgres ? postgresService(config.postgres) : null;
+  const errors = {};
+  const create = /* @__PURE__ */ __name((name, factory) => {
+    try {
+      return factory();
+    } catch (error) {
+      errors[name] = error;
+      return null;
+    }
+  }, "create");
+  const mysqlDatabase2 = config.mysql ? create("mysql", () => mysqlService(config.mysql)) : null;
+  const postgresDatabase2 = config.postgres ? create("postgres", () => postgresService(config.postgres)) : null;
+  const sqlite2 = config.sqlite ? create("sqlite", () => new SqliteRegistry(config.sqlite, {
+    resourcePath: /* @__PURE__ */ __name((name) => typeof GetResourcePath === "function" ? GetResourcePath(name) || null : null, "resourcePath"),
+    ...typeof GetResourceState === "function" ? { resourceState: /* @__PURE__ */ __name((name) => GetResourceState(name), "resourceState") } : {},
+    onLifecycle: /* @__PURE__ */ __name((owner2, event, status) => {
+      if (typeof emit === "function") emit(`qbxsql:sqlite:${event}`, { ...status, resource: owner2 });
+    }, "onLifecycle")
+  })) : null;
   const postgresExtensions2 = postgresDatabase2 ? new PostgresExtensionRegistry(postgresDatabase2) : null;
-  const mysqlSchemaDatabase2 = config.mysql?.schemaConnectionString ? mysqlService({ ...config.mysql, connectionString: config.mysql.schemaConnectionString }) : mysqlDatabase2;
-  const postgresSchemaDatabase2 = config.postgres?.schemaConnectionString ? postgresService({
+  const mysqlSchemaDatabase2 = config.mysql?.schemaConnectionString ? create("mysql", () => mysqlService({ ...config.mysql, connectionString: config.mysql.schemaConnectionString })) : mysqlDatabase2;
+  const postgresSchemaDatabase2 = config.postgres?.schemaConnectionString ? create("postgres", () => postgresService({
     ...config.postgres,
     connectionString: config.postgres.schemaConnectionString
-  }) : postgresDatabase2;
+  })) : postgresDatabase2;
   return {
     mysqlDatabase: mysqlDatabase2,
     postgresDatabase: postgresDatabase2,
@@ -33238,7 +35280,9 @@ function createRuntime() {
       ...config.postgres?.schemaLockTimeout !== void 0 ? { lockTimeout: config.postgres.schemaLockTimeout } : {},
       ...config.postgres?.schemaLockAcquireTimeout !== void 0 ? { lockAcquireTimeout: config.postgres.schemaLockAcquireTimeout } : {}
     }) : null,
-    primaryDatabase: mysqlDatabase2 ?? postgresDatabase2
+    primaryDatabase: mysqlDatabase2 ?? postgresDatabase2,
+    sqlite: sqlite2,
+    errors
   };
 }
 __name(createRuntime, "createRuntime");
@@ -33257,8 +35301,10 @@ var mysqlSchemas = runtime?.mysqlSchemas ?? null;
 var postgresSchemaDatabase = runtime?.postgresSchemaDatabase ?? null;
 var postgresSchemas = runtime?.postgresSchemas ?? null;
 var primaryDatabase = runtime?.primaryDatabase ?? null;
+var sqlite = runtime?.sqlite ?? null;
 function statusFor(dialect) {
   const normalized = dialect?.trim().toLowerCase();
+  if (normalized === "sqlite") return sqlite?.statuses() ?? null;
   if (normalized === "postgres" || normalized === "postgresql") {
     const status = postgresDatabase?.getStatus();
     return status && postgresExtensions ? { ...status, extensions: postgresExtensions.cachedSummary() } : status ?? null;
@@ -33272,7 +35318,8 @@ __name(statusFor, "statusFor");
 function allStatuses() {
   return {
     mysql: mysqlDatabase?.getStatus() ?? null,
-    postgresql: statusFor("postgresql")
+    postgresql: statusFor("postgresql"),
+    sqlite: sqlite?.statuses() ?? null
   };
 }
 __name(allStatuses, "allStatuses");
@@ -33280,14 +35327,16 @@ function isConcreteOxmysqlInstalled() {
   if (typeof GetNumResources !== "function" || typeof GetResourceByFindIndex !== "function") {
     return false;
   }
-  for (let index = 0; index < GetNumResources(); index += 1) {
-    if (GetResourceByFindIndex(index) === "oxmysql") return true;
+  for (let index2 = 0; index2 < GetNumResources(); index2 += 1) {
+    if (GetResourceByFindIndex(index2) === "oxmysql") return true;
   }
   return false;
 }
 __name(isConcreteOxmysqlInstalled, "isConcreteOxmysqlInstalled");
 function isQbxsqlCompatibilityBridge() {
-  return isConcreteOxmysqlInstalled() && typeof GetResourceMetadata === "function" && GetResourceMetadata("oxmysql", "qbxsql_bridge", 0) === "true";
+  if (!isConcreteOxmysqlInstalled() || typeof GetResourceMetadata !== "function") return false;
+  const marker = GetResourceMetadata("oxmysql", "qbxsql_bridge", 0);
+  return marker === "true" || marker === "1";
 }
 __name(isQbxsqlCompatibilityBridge, "isQbxsqlCompatibilityBridge");
 function isConcreteOxmysqlActive() {
@@ -33335,27 +35384,39 @@ if (isConcreteOxmysqlActive()) {
     message: `qbxsql failed to start: ${startupError instanceof Error ? startupError.message : String(startupError)}`
   } : void 0;
   if (startupReason) console.error(`^1[${resourceName4}] ${startupReason.message}^0`);
+  const backendReason = /* @__PURE__ */ __name((name) => {
+    const error = runtime?.errors[name];
+    if (!error) return startupReason;
+    const reason = { code: "QBXSQL_STARTUP_FAILED", message: `${name} failed to start: ${error instanceof Error ? error.message : String(error)}` };
+    console.error(`^1[${resourceName4}] ${reason.message}^0`);
+    return reason;
+  }, "backendReason");
+  const mysqlReason = backendReason("mysql");
+  const postgresReason = backendReason("postgres");
+  const sqliteReason = backendReason("sqlite");
   const compatibilityOptions = {
     legacyProviders: true,
     oxmysqlProvider: !isQbxsqlCompatibilityBridge(),
     getStatus: statusFor,
     getStatuses: allStatuses,
-    ...startupReason ? { unavailableReason: startupReason } : {}
+    ...mysqlReason ? { unavailableReason: mysqlReason } : {}
   };
   if (mysqlDatabase) {
     registerCompatibilityExports(mysqlDatabase, void 0, compatibilityOptions);
-    registerSchemaExports(mysqlSchemas);
   } else {
     registerMySqlUnavailableExports(void 0, compatibilityOptions);
-    registerSchemaUnavailableExports(void 0, startupReason);
   }
+  if (mysqlSchemas) registerSchemaExports(mysqlSchemas);
+  else registerSchemaUnavailableExports(void 0, mysqlReason);
   if (postgresDatabase) {
     registerPostgresExports(postgresDatabase);
-    registerPostgresSchemaExports(postgresSchemas);
   } else {
-    registerPostgresUnavailableExports(void 0, startupReason);
-    registerPostgresSchemaUnavailableExports(void 0, startupReason);
+    registerPostgresUnavailableExports(void 0, postgresReason);
   }
+  if (postgresSchemas) registerPostgresSchemaExports(postgresSchemas);
+  else registerPostgresSchemaUnavailableExports(void 0, postgresReason);
+  if (sqlite) registerSqliteExports(sqlite);
+  else registerSqliteUnavailableExports(void 0, sqliteReason);
   for (const service of [mysqlDatabase, postgresDatabase]) {
     if (!service) continue;
     const label = service.driver.dialect === "mysql" ? "mysql" : "postgres";
@@ -33418,7 +35479,9 @@ if (isConcreteOxmysqlActive()) {
   }
 }
 if (typeof on === "function") {
+  on("onResourceStarting", (startingResource) => sqlite?.startResource(startingResource));
   on("onResourceStart", (startedResource) => {
+    sqlite?.startResource(startedResource);
     if (startedResource !== "oxmysql" || !isConcreteOxmysqlInstalled() || isQbxsqlCompatibilityBridge()) {
       return;
     }
@@ -33426,8 +35489,11 @@ if (typeof on === "function") {
     if (typeof StopResource === "function") StopResource(resourceName4);
   });
   on("onResourceStop", (stoppedResource) => {
+    if (stoppedResource !== resourceName4) {
+      void sqlite?.closeResource(stoppedResource).catch((error) => console.error("[qbxsql] SQLite shutdown failed", error));
+    }
     if (stoppedResource === resourceName4) {
-      if (connectorStarted) void Promise.all(services.map((service) => service.close()));
+      if (connectorStarted) void Promise.allSettled([...services.map((service) => service.close()), ...sqlite ? [sqlite.close()] : []]);
       if (isConcreteOxmysqlInstalled() && !isQbxsqlCompatibilityBridge()) {
         reportOxmysqlConflict();
       }
@@ -33453,7 +35519,8 @@ var schemas = mysqlSchemas;
   postgresSchemaDatabase,
   postgresSchemas,
   schemaDatabase,
-  schemas
+  schemas,
+  sqlite
 });
 /*! Bundled license information:
 
