@@ -28548,6 +28548,11 @@ function requiresBlocking(operation2) {
   ].includes(operation2.type);
 }
 __name(requiresBlocking, "requiresBlocking");
+function hasUnorderedSql(operation2) {
+  if (operation2.type === "addIndex") return operation2.definition.options !== void 0;
+  return (operation2.type === "addColumn" || operation2.type === "alterColumn") && typeof operation2.definition.default === "object";
+}
+__name(hasUnorderedSql, "hasUnorderedSql");
 function extensionPlanActions(report) {
   return report.extensions.filter((extension) => extension.state !== "ready").map((extension) => ({
     kind: `extension:${extension.state}`,
@@ -29229,7 +29234,8 @@ var PostgresSchemaManager = class {
         for (let statementIndex = 0; statementIndex < statements.length; statementIndex += 1) {
           const statement = statements[statementIndex];
           const actionKey = `migration:${migration.version}:${operationIndex}:${statementIndex}`;
-          if (await this.actionCompleted(resource, actionKey, stableChecksum(statement.sql))) continue;
+          const recorded = hasUnorderedSql(operation2) ? null : stableChecksum(statement.sql);
+          if (await this.actionCompleted(resource, actionKey, recorded)) continue;
           await this.executeStatement(connection, resource, actionKey, statement);
           appliedActions.push(statement.sql);
         }
@@ -29285,7 +29291,7 @@ var PostgresSchemaManager = class {
       [resource, actionKey]
     ));
     if (!row) return false;
-    if (String(row.checksum) !== checksum) {
+    if (checksum !== null && String(row.checksum) !== checksum) {
       throw new Error(`Recorded PostgreSQL schema action '${actionKey}' changed checksum.`);
     }
     return row.status === "completed";
