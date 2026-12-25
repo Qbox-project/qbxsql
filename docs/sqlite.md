@@ -211,6 +211,11 @@ health and slow-query options described in [operations](operations.md).
 SQLite always uses one exclusively leased connection per file. Workers are
 shared across files with stable assignment; a long synchronous statement can
 delay other files assigned to the same worker. Database file locks remain separate.
+A call waits at most 30 seconds for a statement or backup. After that it fails
+with `QBXSQL_SQLITE_WORKER_TIMEOUT`, as do calls running on the same worker for
+other files. The statement itself keeps running and can still save its changes;
+until it ends, every file on that worker waits. Check the data before repeating
+a write.
 
 `qbxsql_status` includes a SQLite map keyed by resource name. Databases open
 lazily, so the map is empty until a resource uses SQLite. Reaching the open
@@ -226,9 +231,20 @@ and network filesystem databases are not supported by these storage templates.
 `SQLite.backup.await()` creates a uniquely named sibling `.sqlite` snapshot
 without overwriting previous backups. Use snapshots for live backups; copying
 only an open main database file can omit committed changes still in its WAL.
-Restoration is an operator action performed with the resource stopped. Keep
-the database filename and resource identity stable across renames or migrate
-the data explicitly.
+Snapshots are never removed automatically. Copy them to another disk and delete
+the ones you no longer need.
+
+To restore a snapshot:
+
+1. Stop the server, or at least the resource that owns the database.
+2. Move `main.sqlite` to another folder, together with `main.sqlite-wal` and
+   `main.sqlite-shm` if they exist. A crash leaves these files behind, and an old
+   `-wal` file next to the restored database corrupts it.
+3. Copy the snapshot to the original place and name it `main.sqlite`.
+4. Start the server or the resource again.
+
+Keep the database filename and resource identity stable across renames or
+migrate the data explicitly.
 
 ## SQLite schema reference
 
