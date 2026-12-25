@@ -282,6 +282,10 @@ tables. Use either column `primary = true` declarations or table
 it because SQLite already allocates a rowid. `withoutRowid = true` requires a
 primary key and cannot be combined with `autoIncrement`.
 
+Lua tables have no order, so the columns of a created table can be in any order.
+Always name the columns in an `INSERT`, and use `primaryKey` when the order of
+the key columns matters.
+
 Foreign key actions accept `RESTRICT`, `CASCADE`, `SET NULL`, `SET DEFAULT` and
 `NO ACTION`. `SET NULL` requires nullable child columns. Foreign keys remain
 enabled during migrations. CHECK constraints, generated columns, expression or
