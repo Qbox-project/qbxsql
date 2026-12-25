@@ -598,6 +598,55 @@ describe('PostgreSQL driver and schema integration', () => {
     expect(resumed.appliedActions.some((sql) => sql.includes('ADD COLUMN'))).toBe(true);
   });
 
+  test('resumes a migration when index options and JSON defaults change their order', async () => {
+    const columns = {
+      id: { type: 'integer', primary: true },
+      price: { type: 'integer' },
+    } as const;
+    await manager.ensure('pg_unordered_resource', {
+      version: 1,
+      tables: { pg_unordered: { columns } },
+    });
+    await database.query('INSERT INTO pg_unordered VALUES (1, -1)');
+    const schema = (reversed: boolean): PostgresResourceSchema => {
+      const map = <T>(entries: Array<[string, T]>) =>
+        Object.fromEntries(reversed ? entries.reverse() : entries);
+      const settings = {
+        type: 'jsonb',
+        default: map<unknown>([['theme', 'dark'], ['hud', true]]),
+      } as const;
+      const index = {
+        name: 'pg_unordered_price_idx',
+        columns: ['price'],
+        options: map([['fillfactor', 70], ['deduplicate_items', 0]]),
+      };
+      const check = { name: 'pg_unordered_price_check', expression: 'price >= 0' };
+      return {
+        version: 2,
+        tables: {
+          pg_unordered: { columns: { ...columns, settings }, indexes: [index], checks: [check] },
+        },
+        migrations: [{
+          version: 2,
+          name: 'add settings, an index and a check',
+          operations: [
+            { type: 'addColumn', table: 'pg_unordered', column: 'settings', definition: settings },
+            { type: 'addIndex', table: 'pg_unordered', definition: index },
+            { type: 'addCheck', table: 'pg_unordered', definition: check },
+          ],
+        }],
+      };
+    };
+    await expect(manager.ensure('pg_unordered_resource', schema(false)))
+      .rejects.toThrow('pg_unordered_price_check');
+
+    await database.query('UPDATE pg_unordered SET price = 1');
+    const resumed = await manager.ensure('pg_unordered_resource', schema(true));
+    expect(resumed.appliedActions).toEqual([
+      'ALTER TABLE "public"."pg_unordered" VALIDATE CONSTRAINT "pg_unordered_price_check"',
+    ]);
+  });
+
   test('recovers an invalid interrupted concurrent index', async () => {
     const base: PostgresResourceSchema = {
       version: 1,

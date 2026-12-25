@@ -160,6 +160,13 @@ function requiresBlocking(operation: PostgresMigrationOperation): boolean {
   ].includes(operation.type);
 }
 
+/** Index options and JSON defaults are Lua tables, so their SQL can differ on every start. */
+function hasUnorderedSql(operation: PostgresMigrationOperation): boolean {
+  if (operation.type === 'addIndex') return operation.definition.options !== undefined;
+  return (operation.type === 'addColumn' || operation.type === 'alterColumn') &&
+    typeof operation.definition.default === 'object';
+}
+
 function extensionPlanActions(report: PostgresExtensionReport): PostgresSchemaAction[] {
   return report.extensions
     .filter((extension) => extension.state !== 'ready')
@@ -982,7 +989,8 @@ export class PostgresSchemaManager {
         for (let statementIndex = 0; statementIndex < statements.length; statementIndex += 1) {
           const statement = statements[statementIndex]!;
           const actionKey = `migration:${migration.version}:${operationIndex}:${statementIndex}`;
-          if (await this.actionCompleted(resource, actionKey, stableChecksum(statement.sql))) continue;
+          const recorded = hasUnorderedSql(operation) ? null : stableChecksum(statement.sql);
+          if (await this.actionCompleted(resource, actionKey, recorded)) continue;
           await this.executeStatement(connection, resource, actionKey, statement);
           appliedActions.push(statement.sql);
         }
@@ -1042,7 +1050,7 @@ export class PostgresSchemaManager {
   private async actionCompleted(
     resource: string,
     actionKey: string,
-    checksum: string,
+    checksum: string | null,
   ): Promise<boolean> {
     const row = first(await this.database.query(
       `SELECT checksum, status
@@ -1051,7 +1059,7 @@ export class PostgresSchemaManager {
       [resource, actionKey],
     ));
     if (!row) return false;
-    if (String(row.checksum) !== checksum) {
+    if (checksum !== null && String(row.checksum) !== checksum) {
       throw new Error(`Recorded PostgreSQL schema action '${actionKey}' changed checksum.`);
     }
     return row.status === 'completed';
