@@ -22,7 +22,8 @@ trusts a caller-supplied resource name as a compatibility fallback.
 
 Copy the packaged `qbxsql/storage/qbxsql_data` directory beside `qbxsql` in your
 server's resources directory **once**. It is persistent storage: preserve it
-when upgrading either the connector or the consuming resources.
+when upgrading either the connector or the consuming resources. Never store
+databases inside the `qbxsql` folder itself: updates replace that folder.
 
 ```cfg
 add_unsafe_worker_permission "qbxsql"
@@ -221,8 +222,10 @@ a write.
 lazily, so the map is empty until a resource uses SQLite. Reaching the open
 database limit returns an actionable error; stop unused resources or increase
 the configured limit. Resource stop closes its database and rejects pending
-work; restarting reopens the existing file. Connector shutdown closes all
-databases and workers. These operations never delete persistent files.
+work; restarting reopens the existing file. Save data while the resource is
+running: writes sent from its own `onResourceStop` handler are lost. Connector
+shutdown closes all databases and workers. These operations never delete
+persistent files.
 
 WAL and foreign keys are enabled. Busy/locked errors are contention, not a
 network outage. Keep transactions short and use local disks. In-memory storage
