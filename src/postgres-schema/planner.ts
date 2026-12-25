@@ -1,3 +1,4 @@
+import { stableChecksum } from '../schema/validate.js';
 import {
   commentOnColumnSql,
   commentOnTableSql,
@@ -62,6 +63,15 @@ function normalizeDefault(value: string | null): string {
   return normalizeSql(value)
     .replace(/::(?:character varying|character|text|jsonb?|uuid|timestamp(?: with(?:out)? time zone)?)/g, '')
     .trim();
+}
+
+/** The json type keeps the text of a default, including the random key order of a Lua table. */
+function sameJsonDefault(left: string | null, right: string | null): boolean {
+  const [current, desired] = [left, right].map((value) => {
+    const literal = /^'((?:[^']|'')*)'::jsonb?$/.exec(value ?? '')?.[1];
+    return literal && stableChecksum(JSON.parse(literal.replaceAll("''", "'")));
+  });
+  return Boolean(current) && current === desired;
 }
 
 function normalizeExpression(value: string | null | undefined): string {
@@ -271,7 +281,10 @@ function planExistingTable(
       column.canonicalDefault !== undefined && desiredDefault !== null
         ? column.canonicalDefault
         : desiredDefault;
-    if (normalizeDefault(current.defaultExpression) !== normalizeDefault(comparableDefault)) {
+    if (
+      normalizeDefault(current.defaultExpression) !== normalizeDefault(comparableDefault) &&
+      !sameJsonDefault(current.defaultExpression, comparableDefault)
+    ) {
       actions.push(automaticAction({
         kind: desiredDefault === null ? 'dropDefault' : 'setDefault',
         sql: `ALTER TABLE ${qualifiedTable(name)} ALTER COLUMN ${quotePostgresIdentifier(columnName)} ${desiredDefault === null ? 'DROP DEFAULT' : `SET DEFAULT ${desiredDefault}`}`,
