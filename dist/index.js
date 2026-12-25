@@ -28115,7 +28115,7 @@ function foreignKeyMatches(actual, desired) {
   return sameArray(actual.columns, desired.columns) && actual.referencedTable === desired.references.table && sameArray(actual.referencedColumns, desired.references.columns) && actual.onDelete === (desired.onDelete ?? "NO ACTION") && actual.onUpdate === (desired.onUpdate ?? "NO ACTION") && actual.deferrable === (desired.deferrable ?? false) && actual.initiallyDeferred === (desired.initiallyDeferred ?? false);
 }
 __name(foreignKeyMatches, "foreignKeyMatches");
-function planExistingTable(name, desired, actual, actions, warnings) {
+function planExistingTable(name, desired, actual, actions, deferred, warnings) {
   if (actual.comment !== (desired.comment ?? "")) {
     actions.push(automaticAction({
       kind: "setTableComment",
@@ -28310,14 +28310,14 @@ function planExistingTable(name, desired, actual, actions, warnings) {
   for (const foreignKey2 of desired.foreignKeys ?? []) {
     const current = actual.foreignKeys.get(foreignKey2.name);
     if (!current) {
-      actions.push(automaticAction({
+      deferred.push(automaticAction({
         kind: "addForeignKey",
         sql: `ALTER TABLE ${qualifiedTable(name)} ADD ${postgresForeignKeySql(foreignKey2, true)}`,
         algorithm: "NOT VALID",
         reason: `enforce ${foreignKey2.name} for new writes before validating existing rows`,
         table: name
       }));
-      actions.push(automaticAction({
+      deferred.push(automaticAction({
         kind: "validateForeignKey",
         sql: `ALTER TABLE ${qualifiedTable(name)} VALIDATE CONSTRAINT ${quotePostgresIdentifier(foreignKey2.name)}`,
         algorithm: "VALIDATE",
@@ -28388,7 +28388,7 @@ function planPostgresSchema(resource, schema, actual) {
   for (const [name, table2] of Object.entries(schema.tables)) {
     const current = actual.get(name);
     if (current) {
-      planExistingTable(name, table2, current, actions, warnings);
+      planExistingTable(name, table2, current, actions, deferred, warnings);
       continue;
     }
     actions.push(automaticAction({

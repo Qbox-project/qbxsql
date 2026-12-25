@@ -518,6 +518,47 @@ describe('PostgreSQL driver and schema integration', () => {
       .toMatchObject({ validated: true, onDelete: 'CASCADE' });
   });
 
+  test('adds foreign keys after the tables and columns they reference in any table order', async () => {
+    const id = { type: 'integer', primary: true } as const;
+    for (const suffix of ['a', 'b']) {
+      const [cars, garages, owners] = ['cars', 'garages', 'owners']
+        .map((name) => `pg_fk_order_${name}_${suffix}`) as [string, string, string];
+      const columns = { id, garage: { type: 'integer' }, owner: { type: 'text' } } as const;
+      await manager.ensure(cars, {
+        version: 1,
+        tables: { [cars]: { columns }, [owners]: { columns: { id } } },
+      });
+      const tables: Array<[string, PostgresResourceSchema['tables'][string]]> = [
+        [cars, {
+          columns,
+          foreignKeys: [
+            {
+              name: `${cars}_garage_fk`,
+              columns: ['garage'],
+              references: { table: garages, columns: ['id'] },
+            },
+            {
+              name: `${cars}_owner_fk`,
+              columns: ['owner'],
+              references: { table: owners, columns: ['code'] },
+            },
+          ],
+        }],
+        [garages, { columns: { id } }],
+        [owners, {
+          columns: { id, code: { type: 'text', nullable: true } },
+          indexes: [{ name: `${owners}_code_idx`, columns: ['code'], unique: true }],
+        }],
+      ];
+      const changed = await manager.ensure(cars, {
+        version: 2,
+        tables: Object.fromEntries(suffix === 'a' ? tables : tables.reverse()),
+      });
+      expect(changed.appliedActions.filter((sql) => sql.includes('VALIDATE CONSTRAINT')))
+        .toHaveLength(2);
+    }
+  });
+
   test('fails quickly on DDL lock contention and safely resumes', async () => {
     const lockedManager = new PostgresSchemaManager(database, { lockTimeout: 250 });
     const base: PostgresResourceSchema = {
