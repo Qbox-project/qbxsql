@@ -379,6 +379,22 @@ describe('declarative schema planner', () => {
     expect(plan.actions).toHaveLength(0);
   });
 
+  test('reads a declared null default as no default', () => {
+    const desired = schema(100);
+    desired.tables.properties!.columns.label!.default = null;
+    for (const [stored, reasons] of [
+      [null, []],
+      ['NULL', []],
+      ["'NULL'", ['properties.label: change default']],
+      ["'Home'", ['properties.label: change default']],
+    ] as const) {
+      const existing = actual(100);
+      existing.columns.get('label')!.defaultValue = stored;
+      const plan = planSchema('housing', desired, new Map([['properties', existing]]));
+      expect(plan.actions.map((action) => action.reason)).toEqual([...reasons]);
+    }
+  });
+
   test('reads a quoted null default as the string literal, not as no default', () => {
     const current = actual(50);
     current.columns.set('status', {

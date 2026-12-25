@@ -945,6 +945,25 @@ describe('PostgreSQL driver and schema integration', () => {
     expect((await manager.plan('pg_canonical_resource', schema)).actions).toHaveLength(0);
   });
 
+  test('accepts null as a declared default', async () => {
+    const schema: PostgresResourceSchema = {
+      version: 1,
+      tables: {
+        pg_null_defaults: {
+          columns: {
+            id: { type: 'integer', primary: true },
+            amount: { type: 'numeric', precision: 12, scale: 2, nullable: true, default: null },
+            count: { type: 'integer', nullable: true, default: null },
+            enabled: { type: 'boolean', nullable: true, default: null },
+            label: { type: 'varchar', length: 20, nullable: true, default: null },
+          },
+        },
+      },
+    };
+    await manager.ensure('pg_null_defaults_resource', schema);
+    expect((await manager.ensure('pg_null_defaults_resource', schema)).actions).toEqual([]);
+  });
+
   test('ignores the key order of JSON defaults', async () => {
     const ensure = (settings: unknown) => manager.ensure('pg_json_default_resource', {
       version: 1,

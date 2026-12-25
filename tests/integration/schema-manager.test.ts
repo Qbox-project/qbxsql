@@ -942,6 +942,25 @@ describe('resource schema manager integration', () => {
     }]);
   });
 
+  test('accepts null as a declared default', async () => {
+    const schema: ResourceSchema = {
+      version: 1,
+      tables: {
+        null_defaults: {
+          columns: {
+            id: { type: 'int', primary: true },
+            amount: { type: 'decimal', precision: 12, scale: 2, nullable: true, default: null },
+            count: { type: 'int', nullable: true, default: null },
+            label: { type: 'varchar', length: 20, nullable: true, default: null },
+            seen_at: { type: 'datetime', nullable: true, default: null },
+          },
+        },
+      },
+    };
+    await manager.ensure('null_defaults_resource', schema);
+    expect((await manager.ensure('null_defaults_resource', schema)).actions).toEqual([]);
+  });
+
   test('keeps tables whose number default is written as the server stores it', async () => {
     const schema = (value: string | number): ResourceSchema => ({
       version: 1,
