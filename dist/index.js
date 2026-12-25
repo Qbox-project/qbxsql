@@ -29295,7 +29295,6 @@ var PostgresSchemaManager = class {
   async applyActions(connection, resource, schemaChecksum2, actions, appliedActions) {
     for (const action2 of actions) {
       const actionKey = `reconcile:${schemaChecksum2}:${stableChecksum({ kind: action2.kind, sql: action2.sql })}`;
-      if (await this.actionCompleted(resource, actionKey, schemaChecksum2)) continue;
       const statement = {
         sql: action2.sql,
         ...action2.algorithm === "CONCURRENT" ? { concurrent: true } : {},
