@@ -28042,6 +28042,14 @@ function normalizeDefault(value) {
   return normalizeSql(value).replace(/::(?:character varying|character|text|jsonb?|uuid|timestamp(?: with(?:out)? time zone)?)/g, "").trim();
 }
 __name(normalizeDefault, "normalizeDefault");
+function sameJsonDefault(left, right) {
+  const [current, desired] = [left, right].map((value) => {
+    const literal = /^'((?:[^']|'')*)'::jsonb?$/.exec(value ?? "")?.[1];
+    return literal && stableChecksum(JSON.parse(literal.replaceAll("''", "'")));
+  });
+  return Boolean(current) && current === desired;
+}
+__name(sameJsonDefault, "sameJsonDefault");
 function normalizeExpression(value) {
   return normalizeSql(value).replace(/::(?:smallint|integer|bigint|numeric|real|double precision|text|boolean|uuid)\b/g, "").trim();
 }
@@ -28175,7 +28183,7 @@ function planExistingTable(name, desired, actual, actions, deferred, warnings) {
     }
     const desiredDefault = postgresDefault(column2);
     const comparableDefault = column2.canonicalDefault !== void 0 && desiredDefault !== null ? column2.canonicalDefault : desiredDefault;
-    if (normalizeDefault(current.defaultExpression) !== normalizeDefault(comparableDefault)) {
+    if (normalizeDefault(current.defaultExpression) !== normalizeDefault(comparableDefault) && !sameJsonDefault(current.defaultExpression, comparableDefault)) {
       actions.push(automaticAction({
         kind: desiredDefault === null ? "dropDefault" : "setDefault",
         sql: `ALTER TABLE ${qualifiedTable(name)} ALTER COLUMN ${quotePostgresIdentifier(columnName)} ${desiredDefault === null ? "DROP DEFAULT" : `SET DEFAULT ${desiredDefault}`}`,

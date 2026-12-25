@@ -945,6 +945,27 @@ describe('PostgreSQL driver and schema integration', () => {
     expect((await manager.plan('pg_canonical_resource', schema)).actions).toHaveLength(0);
   });
 
+  test('ignores the key order of JSON defaults', async () => {
+    const ensure = (settings: unknown) => manager.ensure('pg_json_default_resource', {
+      version: 1,
+      tables: {
+        pg_json_default: {
+          columns: {
+            id: { type: 'integer', primary: true },
+            settings: { type: 'json', default: settings },
+          },
+        },
+      },
+    });
+    await ensure({ label: "driver's HUD", position: { x: 1, y: 2 } });
+    const reordered = await ensure({ position: { y: 2, x: 1 }, label: "driver's HUD" });
+    expect(reordered.appliedActions).toEqual([]);
+
+    const changed = await ensure({ label: "driver's HUD", position: { x: 1, y: 3 } });
+    expect(changed.appliedActions).toHaveLength(1);
+    expect(changed.appliedActions[0]).toContain('SET DEFAULT');
+  });
+
   test('accepts any column order in a composite key unless primaryKey declares one', async () => {
     const names = ['citizenid', 'plate'];
     const schema = (
