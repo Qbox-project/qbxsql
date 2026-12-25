@@ -58,6 +58,10 @@ order. Always name the columns in an `INSERT`, and use the table option
 order of the key columns matters. On MySQL and MariaDB, a foreign key that
 refers to several columns must list them in the order of the referenced key.
 
+On MySQL and MariaDB, a number default must fit its column: `1.5` is refused
+for an integer, and `1.555` for a `decimal` with `scale = 2`, because the
+server would store a rounded value.
+
 ## What applies automatically
 
 In the default `auto` mode, `ensure` applies only changes that are both
