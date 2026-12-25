@@ -29193,7 +29193,7 @@ var PostgresSchemaManager = class {
           WHERE table_schema = 'public' AND table_name = $1`,
         [table2]
       ));
-      if (owner2) {
+      if (owner2 && !(adoption && owner2.resource === resource)) {
         throw new PostgresSchemaAdoptionConflictError(
           `PostgreSQL table public.${table2} is already owned by '${String(owner2.resource)}'.`
         );

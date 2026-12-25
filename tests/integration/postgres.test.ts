@@ -922,6 +922,33 @@ describe('PostgreSQL driver and schema integration', () => {
     expect(resumed.appliedActions).toEqual([]);
   });
 
+  test('resumes an adoption that failed after creating a table', async () => {
+    await database.query('CREATE TABLE pg_resume_cars (id INT PRIMARY KEY, garage INT NOT NULL)');
+    await database.query('INSERT INTO pg_resume_cars VALUES (1, 7)');
+    const schema: PostgresResourceSchema = {
+      version: 1,
+      tables: {
+        pg_resume_garages: { columns: { id: { type: 'integer', primary: true } } },
+        pg_resume_cars: {
+          columns: { id: { type: 'integer', primary: true }, garage: { type: 'integer' } },
+          foreignKeys: [{
+            name: 'pg_resume_cars_garage_fk',
+            columns: ['garage'],
+            references: { table: 'pg_resume_garages', columns: ['id'] },
+          }],
+        },
+      },
+    };
+    await expect(manager.adopt('pg_resume_resource', schema, 0))
+      .rejects.toThrow('pg_resume_cars_garage_fk');
+
+    await database.query('INSERT INTO pg_resume_garages VALUES (7)');
+    const resumed = await manager.adopt('pg_resume_resource', schema, 0);
+    expect(resumed.appliedActions).toEqual([
+      'ALTER TABLE "public"."pg_resume_cars" VALIDATE CONSTRAINT "pg_resume_cars_garage_fk"',
+    ]);
+  });
+
   test('refuses to absorb an existing unmanaged table added to a managed declaration', async () => {
     const columns = { id: { type: 'int', primary: true } } as const;
     await manager.ensure('pg_adoption_hole_resource', {

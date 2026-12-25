@@ -937,7 +937,8 @@ export class PostgresSchemaManager {
           WHERE table_schema = 'public' AND table_name = $1`,
         [table],
       ));
-      if (owner) {
+      // An earlier attempt of this adoption may have created and claimed the table.
+      if (owner && !(adoption && owner.resource === resource)) {
         throw new PostgresSchemaAdoptionConflictError(
           `PostgreSQL table public.${table} is already owned by '${String(owner.resource)}'.`,
         );
