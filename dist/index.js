@@ -34422,6 +34422,14 @@ function normalDefault(value) {
   return normalized.startsWith("'") ? normalized : normalized.toUpperCase();
 }
 __name(normalDefault, "normalDefault");
+function sameDefault2(type, desired, actual) {
+  const [expected, stored] = [desired, actual].map(normalDefault);
+  if (expected === stored) return true;
+  if (!expected || !stored || !["integer", "real"].includes(type)) return false;
+  const [left, right] = [expected, stored].map((value) => canonicalNumber(value.replace(/^'(.*)'$/, "$1")));
+  return left !== null && left === right;
+}
+__name(sameDefault2, "sameDefault");
 function foreignSignature(key) {
   return stableChecksum({
     columns: key.columns.map((name) => name.toLowerCase()),
@@ -34465,7 +34473,7 @@ function planSqliteSchema(resource, schema, actual) {
       if (!column2) {
         const safe = !primary.includes(columnName) && !definition.autoIncrement && definition.defaultExpression === void 0 && (definition.nullable === true || definition.default !== void 0 && definition.default !== null);
         actions.push(sqliteAction("addColumn", `ALTER TABLE ${quoteSqliteIdentifier(name)} ADD COLUMN ${sqliteColumnSql(columnName, definition)}`, safe ? `Add column '${name}.${columnName}' with a compatible default/nullability.` : `Adding '${name}.${columnName}' needs an explicit migration to populate existing rows or rebuild constraints.`, safe, name));
-      } else if (column2.type !== definition.type.toUpperCase() || column2.nullable !== (definition.nullable === true && !primary.includes(columnName)) || column2.hidden !== 0 || normalDefault(column2.defaultExpression) !== normalDefault(sqliteDefaultSql(definition))) {
+      } else if (column2.type !== definition.type.toUpperCase() || column2.nullable !== (definition.nullable === true && !primary.includes(columnName)) || column2.hidden !== 0 || !sameDefault2(definition.type, sqliteDefaultSql(definition), column2.defaultExpression)) {
         rebuild("alterColumn", `Changing '${name}.${columnName}' requires a table rebuild with an explicit data conversion.`);
       }
     }

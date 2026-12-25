@@ -215,6 +215,20 @@ describe('SQLite schema manager with a real SQLite database', () => {
     await expect(h.manager.adopt('admin', schema(), 1)).rejects.toBeInstanceOf(SqliteSchemaAdoptionConflictError);
   });
 
+  test('adopts tables whose number defaults use another notation', async () => {
+    const h = await harness();
+    h.sqlite.exec("CREATE TABLE accounts (id INTEGER PRIMARY KEY NOT NULL, balance REAL NOT NULL DEFAULT 0.0, level INTEGER NOT NULL DEFAULT +1, serial INTEGER NOT NULL DEFAULT 9223372036854775807, label TEXT NOT NULL DEFAULT '1.0') STRICT");
+    const before = h.sqlite.query("SELECT sql FROM sqlite_schema WHERE name = 'accounts'").get();
+    const target = (label: string | number): SqliteResourceSchema => ({ version: 1, tables: { accounts: { columns: {
+      id: { type: 'integer', primary: true }, balance: { type: 'real', default: 0 }, level: { type: 'integer', default: 1 },
+      serial: { type: 'integer', default: '9223372036854775807' }, label: { type: 'text', default: label },
+    } } } });
+    await expect(h.manager.adopt('bank', target(1), 0)).rejects.toBeInstanceOf(SqliteSchemaMigrationRequiredError);
+    expect((await h.manager.adopt('bank', target('1.0'), 0)).actions).toEqual([]);
+    expect((await h.manager.ensure('bank', target('1.0'))).actions).toEqual([]);
+    expect(h.sqlite.query("SELECT sql FROM sqlite_schema WHERE name = 'accounts'").get()).toEqual(before);
+  });
+
   test('rolls back adoption metadata when target constraints do not match', async () => {
     const h = await harness();
     h.sqlite.exec('CREATE TABLE preferences (license TEXT PRIMARY KEY, theme TEXT)');

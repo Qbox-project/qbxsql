@@ -1,7 +1,7 @@
-import { stableChecksum } from '../schema/validate.js';
+import { canonicalNumber, stableChecksum } from '../schema/validate.js';
 import { sqliteSqlKeywords } from './introspect.js';
 import { createSqliteIndexSql, createSqliteTableSql, quoteSqliteIdentifier, sqliteColumnSql, sqliteDefaultSql } from './sql.js';
-import type { ActualSqliteTable, SqliteForeignKeyDefinition, SqliteResourceSchema, SqliteSchemaAction, SqliteSchemaPlan } from './types.js';
+import type { ActualSqliteTable, SqliteColumnType, SqliteForeignKeyDefinition, SqliteResourceSchema, SqliteSchemaAction, SqliteSchemaPlan } from './types.js';
 import { sqlitePrimaryKey } from './validate.js';
 
 export function sqliteAction(kind: string, sql: string, reason: string, automatic: boolean, table?: string): SqliteSchemaAction {
@@ -20,6 +20,15 @@ function normalDefault(value: string | null): string | null {
   while (normalized.startsWith('(') && normalized.endsWith(')')) normalized = normalized.slice(1, -1).trim();
   if (/^NULL$/i.test(normalized)) return null;
   return normalized.startsWith("'") ? normalized : normalized.toUpperCase();
+}
+
+/** SQLite keeps defaults as written, but 0, 0.0 and '0' mean the same in an integer or real column. */
+function sameDefault(type: SqliteColumnType, desired: string | null, actual: string | null): boolean {
+  const [expected, stored] = [desired, actual].map(normalDefault);
+  if (expected === stored) return true;
+  if (!expected || !stored || !['integer', 'real'].includes(type)) return false;
+  const [left, right] = [expected, stored].map((value) => canonicalNumber(value.replace(/^'(.*)'$/, '$1')));
+  return left !== null && left === right;
 }
 
 function foreignSignature(key: Omit<SqliteForeignKeyDefinition, 'name'>): string {
@@ -64,7 +73,7 @@ export function planSqliteSchema(resource: string, schema: SqliteResourceSchema,
       if (!column) {
         const safe = !primary.includes(columnName) && !definition.autoIncrement && definition.defaultExpression === undefined && (definition.nullable === true || (definition.default !== undefined && definition.default !== null));
         actions.push(sqliteAction('addColumn', `ALTER TABLE ${quoteSqliteIdentifier(name)} ADD COLUMN ${sqliteColumnSql(columnName, definition)}`, safe ? `Add column '${name}.${columnName}' with a compatible default/nullability.` : `Adding '${name}.${columnName}' needs an explicit migration to populate existing rows or rebuild constraints.`, safe, name));
-      } else if (column.type !== definition.type.toUpperCase() || column.nullable !== (definition.nullable === true && !primary.includes(columnName)) || column.hidden !== 0 || normalDefault(column.defaultExpression) !== normalDefault(sqliteDefaultSql(definition))) {
+      } else if (column.type !== definition.type.toUpperCase() || column.nullable !== (definition.nullable === true && !primary.includes(columnName)) || column.hidden !== 0 || !sameDefault(definition.type, sqliteDefaultSql(definition), column.defaultExpression)) {
         rebuild('alterColumn', `Changing '${name}.${columnName}' requires a table rebuild with an explicit data conversion.`);
       }
     }
