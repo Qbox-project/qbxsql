@@ -89,6 +89,16 @@ before drift comparison, so author text and catalog text always compare in
 the same form. Expression fragments must be single balanced expressions
 without SQL comments or dollar quoting.
 
+If existing rows violate a new check, foreign key or unique index on
+PostgreSQL, `ensure` fails on every start and names the constraint. Repair the
+rows and start again: qbxsql completes the constraint and never changes rows
+itself. Until then, the check or foreign key it names already applies to new
+writes, but a unique index does not. qbxsql stops at the first violated
+constraint; the changes after it wait until it is completed.
+A `NOT VALID` constraint you added by hand is validated as well if its name
+and definition match the declaration. If they differ, `ensure` refuses and
+leaves the constraint as it is.
+
 ## Modes
 
 Set with `qbxsql_schema_mode`:
