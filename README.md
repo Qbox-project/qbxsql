@@ -55,8 +55,9 @@ installation; the GitHub source archives are intended for contributors.
 Passwords with URL-reserved characters must be percent-encoded in a connection URI.
 
 Schema management is optional; ordinary queries do not require schema adoption.
-For updates, restart the whole server: legacy export aliases may remain cached
-if only qbxsql is restarted.
+For updates, replace the `qbxsql` folder and restart the whole server: legacy
+export aliases may remain cached if only qbxsql is restarted. Keep `qbxsql_data`
+if you use SQLite; it contains your databases.
 
 ## Use it in a resource
 
