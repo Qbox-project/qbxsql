@@ -23,6 +23,7 @@ import type {
   PostgresSchemaAction,
   PostgresSchemaPlan,
 } from './types.js';
+import { postgresPrimaryKey } from './validate.js';
 
 /**
  * Strips an outer paren pair only when it actually wraps the whole text:
@@ -72,13 +73,6 @@ function normalizeExpression(value: string | null | undefined): string {
 function sameArray(left: readonly string[], right: readonly string[]): boolean {
   return left.length === right.length && left.every((value, index) =>
     normalizeSql(value) === normalizeSql(right[index]));
-}
-
-function desiredPrimary(table: PostgresResourceSchema['tables'][string]): string[] {
-  return table.primaryKey ??
-    Object.entries(table.columns)
-      .filter(([, column]) => column.primary)
-      .map(([column]) => column);
 }
 
 function automaticAction(
@@ -316,8 +310,10 @@ function planExistingTable(
     }
   }
 
-  const primary = desiredPrimary(desired);
-  if (!sameArray(primary, actual.primaryKey)) {
+  const primary = postgresPrimaryKey(desired);
+  // Lua tables are unordered, so only primaryKey can fix the order of the key columns.
+  const currentPrimary = desired.primaryKey ? actual.primaryKey : [...actual.primaryKey].sort();
+  if (!sameArray(primary, currentPrimary)) {
     actions.push(manualAction({
       kind: 'setPrimaryKey',
       sql:

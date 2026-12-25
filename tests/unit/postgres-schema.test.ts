@@ -9,6 +9,7 @@ import {
 import type {
   ActualPostgresTable,
   PostgresResourceSchema,
+  PostgresTableDefinition,
 } from '../../src/postgres-schema/types.js';
 import {
   postgresSchemaChecksum,
@@ -504,6 +505,52 @@ describe('PostgreSQL declarative schemas', () => {
     expect(
       planPostgresSchema('housing', value, new Map([['properties', table([1])]])).actions.length,
     ).toBeGreaterThan(0);
+  });
+
+  test('ignores the order of columns flagged as primary but not of primaryKey', () => {
+    const actual: ActualPostgresTable = {
+      name: 'vehicles',
+      comment: '',
+      columns: new Map(['citizenid', 'plate'].map((name) => [name, {
+        name,
+        formattedType: 'text',
+        nullable: false,
+        defaultExpression: null,
+        identity: '',
+        comment: '',
+      }])),
+      indexes: new Map(),
+      checks: new Map(),
+      foreignKeys: new Map(),
+      primaryKey: ['plate', 'citizenid'],
+      primaryKeyName: 'vehicles_pkey',
+    };
+    const kinds = (vehicles: PostgresTableDefinition) => planPostgresSchema(
+      'garages',
+      validatePostgresSchema({ version: 1, tables: { vehicles } }),
+      new Map([['vehicles', actual]]),
+    ).actions.map((action) => action.kind);
+    const column = { type: 'text' } as const;
+    const flagged = { ...column, primary: true } as const;
+
+    expect(kinds({ columns: { citizenid: flagged, plate: flagged } })).toEqual([]);
+    expect(kinds({ columns: { plate: flagged, citizenid: flagged } })).toEqual([]);
+
+    const columns = { citizenid: column, plate: column };
+    expect(kinds({ columns, primaryKey: ['plate', 'citizenid'] })).toEqual([]);
+    expect(kinds({ columns, primaryKey: ['citizenid', 'plate'] })).toEqual(['setPrimaryKey']);
+    expect(kinds({ columns: { citizenid: column, plate: flagged } })).toEqual(['setPrimaryKey']);
+  });
+
+  test('keeps checksums independent of the order of flagged key columns', () => {
+    const checksum = (columns: PostgresTableDefinition['columns']) => postgresSchemaChecksum(
+      validatePostgresSchema({ version: 1, tables: { t: { columns } } }),
+    );
+    const flagged = { type: 'text', primary: true } as const;
+    expect(checksum({ b: flagged, a: flagged })).toBe(checksum({ a: flagged, b: flagged }));
+    // The value 0.6 stored; a different one would refuse adoptions it left unfinished.
+    expect(checksum({ id: { type: 'integer', primary: true } }))
+      .toBe('f76c9d5f149af4be65224e7bf5c16c10c0210042276f6f63586087832c69391d');
   });
 
   test('plans new tables and uses concurrent indexes for existing tables', () => {

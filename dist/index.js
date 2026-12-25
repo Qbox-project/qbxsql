@@ -27408,6 +27408,10 @@ function validateForeignKey2(foreignKey2, columns, checkColumnExistence = true) 
   };
 }
 __name(validateForeignKey2, "validateForeignKey");
+function postgresPrimaryKey(table2) {
+  return table2.primaryKey || Object.entries(table2.columns).filter(([, column2]) => column2.primary).map(([column2]) => column2).sort();
+}
+__name(postgresPrimaryKey, "postgresPrimaryKey");
 function validateTable2(name, source) {
   assertPostgresIdentifier(name, "table name");
   if (!source || typeof source !== "object" || !source.columns || typeof source.columns !== "object") {
@@ -27425,8 +27429,8 @@ function validateTable2(name, source) {
     ])
   );
   if (Object.keys(columns).length === 0) throw new Error(`Table '${name}' requires columns.`);
-  const primaryKey = source.primaryKey ? orderedArray2(source.primaryKey, `Table '${name}' primary key`) : Object.entries(columns).filter(([, column2]) => column2.primary).map(([column2]) => column2);
-  for (const column2 of primaryKey) {
+  const primaryKey = source.primaryKey ? orderedArray2(source.primaryKey, `Table '${name}' primary key`) : void 0;
+  for (const column2 of primaryKey ?? []) {
     if (!columns[column2]) throw new Error(`Table '${name}' primary key references '${column2}'.`);
   }
   const indexes = orderedArray2(source.indexes ?? [], `Table '${name}' indexes`).map((index2) => validateIndex2(index2, columns));
@@ -27446,7 +27450,7 @@ function validateTable2(name, source) {
   return {
     ...source,
     columns,
-    ...primaryKey.length > 0 ? { primaryKey } : {},
+    ...primaryKey ? { primaryKey } : {},
     indexes,
     checks,
     foreignKeys,
@@ -27614,7 +27618,13 @@ function validatePostgresSchema(input) {
 }
 __name(validatePostgresSchema, "validatePostgresSchema");
 function postgresSchemaChecksum(schema) {
-  return stableChecksum(schema);
+  const tables = Object.fromEntries(
+    Object.entries(schema.tables).map(([name, table2]) => {
+      const primaryKey = postgresPrimaryKey(table2);
+      return [name, primaryKey.length > 0 ? { ...table2, primaryKey } : table2];
+    })
+  );
+  return stableChecksum({ ...schema, tables });
 }
 __name(postgresSchemaChecksum, "postgresSchemaChecksum");
 
@@ -27749,7 +27759,7 @@ function createPostgresTableSql(name, table2) {
   const definitions = Object.entries(table2.columns).map(
     ([column2, definition]) => postgresColumnSql(column2, definition)
   );
-  const primary = table2.primaryKey ?? Object.entries(table2.columns).filter(([, column2]) => column2.primary).map(([column2]) => column2);
+  const primary = postgresPrimaryKey(table2);
   if (primary.length > 0) {
     definitions.push(`PRIMARY KEY (${primary.map(quotePostgresIdentifier).join(", ")})`);
   }
@@ -28040,10 +28050,6 @@ function sameArray(left, right) {
   return left.length === right.length && left.every((value, index2) => normalizeSql(value) === normalizeSql(right[index2]));
 }
 __name(sameArray, "sameArray");
-function desiredPrimary(table2) {
-  return table2.primaryKey ?? Object.entries(table2.columns).filter(([, column2]) => column2.primary).map(([column2]) => column2);
-}
-__name(desiredPrimary, "desiredPrimary");
 function automaticAction(input) {
   return {
     safe: true,
@@ -28204,8 +28210,9 @@ function planExistingTable(name, desired, actual, actions, warnings) {
       warnings.push(`public.${name}.${column2} exists but is not declared; it will not be dropped automatically`);
     }
   }
-  const primary = desiredPrimary(desired);
-  if (!sameArray(primary, actual.primaryKey)) {
+  const primary = postgresPrimaryKey(desired);
+  const currentPrimary = desired.primaryKey ? actual.primaryKey : [...actual.primaryKey].sort();
+  if (!sameArray(primary, currentPrimary)) {
     actions.push(manualAction({
       kind: "setPrimaryKey",
       sql: primary.length > 0 ? `ALTER TABLE ${qualifiedTable(name)} ADD PRIMARY KEY (${primary.map(quotePostgresIdentifier).join(", ")})` : `ALTER TABLE ${qualifiedTable(name)} DROP CONSTRAINT ${quotePostgresIdentifier(actual.primaryKeyName ?? `${name}_pkey`)}`,
@@ -28785,7 +28792,10 @@ var PostgresSchemaManager = class {
       await this.acquireLock(lock, lockKey);
       await this.assertAdoptionAvailable(resource, schema, true);
       const existing = await this.readAdoption(resource);
-      if (existing && (existing.baselineVersion !== baselineVersion || existing.targetVersion !== schema.version || existing.checksum !== checksum)) {
+      const comparable = Object.values(schema.tables).every(
+        (table2) => table2.primaryKey || postgresPrimaryKey(table2).length < 2
+      );
+      if (existing && (existing.baselineVersion !== baselineVersion || existing.targetVersion !== schema.version || comparable && existing.checksum !== checksum)) {
         throw new PostgresSchemaAdoptionConflictError(
           `A different PostgreSQL adoption is already recorded for '${resource}'.`
         );
@@ -30171,14 +30181,14 @@ function planSchema(resource, schema, actualTables, capabilities = currentCapabi
         );
       }
     }
-    const desiredPrimary2 = desiredPrimaryKey(table2);
+    const desiredPrimary = desiredPrimaryKey(table2);
     const actualPrimary = actual.indexes.get("PRIMARY")?.columns ?? [];
     const keyColumns = /* @__PURE__ */ __name((columns) => table2.primaryKey ? columns : [...columns].sort(), "keyColumns");
-    if (!sameColumns(keyColumns(desiredPrimary2), keyColumns(actualPrimary))) {
+    if (!sameColumns(keyColumns(desiredPrimary), keyColumns(actualPrimary))) {
       const clauses = [];
       if (actualPrimary.length > 0) clauses.push("DROP PRIMARY KEY");
-      if (desiredPrimary2.length > 0) {
-        clauses.push(`ADD PRIMARY KEY (${desiredPrimary2.map(quoteIdentifier).join(", ")})`);
+      if (desiredPrimary.length > 0) {
+        clauses.push(`ADD PRIMARY KEY (${desiredPrimary.map(quoteIdentifier).join(", ")})`);
       }
       if (clauses.length > 0) {
         action(actions, {
