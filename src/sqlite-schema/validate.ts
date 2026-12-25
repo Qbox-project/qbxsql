@@ -89,7 +89,7 @@ function foreignKey(value: SqliteForeignKeyDefinition): void {
 }
 
 export function sqlitePrimaryKey(table: SqliteTableDefinition): string[] {
-  return table.primaryKey ?? Object.entries(table.columns).filter(([, definition]) => definition.primary).map(([name]) => name);
+  return table.primaryKey ?? Object.keys(table.columns).filter((name) => table.columns[name]!.primary).sort();
 }
 
 function table(name: string, value: SqliteTableDefinition, allIndexes: Set<string>): void {

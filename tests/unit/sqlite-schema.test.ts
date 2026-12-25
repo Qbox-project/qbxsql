@@ -84,6 +84,13 @@ describe('SQLite declarative schemas', () => {
     expect(createSqliteTableSql('preferences', validateSqliteSchema(input).tables.preferences!)).toContain('PRIMARY KEY ("license", "theme")) STRICT, WITHOUT ROWID');
   });
 
+  test('creates flagged composite keys in a fixed order', () => {
+    const flagged = { type: 'text', primary: true } as const;
+    for (const columns of [{ theme: flagged, license: flagged }, { license: flagged, theme: flagged }]) {
+      expect(createSqliteTableSql('preferences', { columns })).toContain('PRIMARY KEY ("license", "theme")');
+    }
+  });
+
   test('ignores the order of columns flagged as primary but not of primaryKey', () => {
     const input = schema();
     const existing = actual();

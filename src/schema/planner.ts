@@ -17,6 +17,7 @@ import {
   createTableSql,
   foreignKeySql,
   indexSql,
+  primaryColumns,
   quoteIdentifier,
 } from './sql.js';
 
@@ -46,15 +47,6 @@ export function capabilitiesForVersion(serverVersion: string | null): SchemaCapa
     inplaceAddIndex: mariaDb ? major >= 10 : major >= 8,
     jsonStoredAsLongtext: mariaDb,
   };
-}
-
-function desiredPrimaryKey(table: TableDefinition): string[] {
-  return (
-    table.primaryKey ??
-    Object.entries(table.columns)
-      .filter(([, column]) => column.primary)
-      .map(([name]) => name)
-  );
 }
 
 function expectedType(column: ColumnDefinition, capabilities?: SchemaCapabilities): string {
@@ -412,7 +404,7 @@ export function planSchema(
       }
     }
 
-    const desiredPrimary = desiredPrimaryKey(table);
+    const desiredPrimary = primaryColumns(table);
     const actualPrimary = actual.indexes.get('PRIMARY')?.columns ?? [];
     // Lua tables are unordered, so only primaryKey can fix the order of the key columns.
     const keyColumns = (columns: string[]) => (table.primaryKey ? columns : [...columns].sort());

@@ -50,11 +50,11 @@ export function columnSql(name: string, column: ColumnDefinition): string {
   return parts.join(' ');
 }
 
-function primaryColumns(table: TableDefinition): string[] {
-  const inline = Object.entries(table.columns)
-    .filter(([, column]) => column.primary)
-    .map(([name]) => name);
-  return table.primaryKey ?? inline;
+export function primaryColumns(table: TableDefinition): string[] {
+  const flagged = Object.keys(table.columns).filter((name) => table.columns[name]!.primary).sort();
+  // InnoDB needs an AUTO_INCREMENT column at the front of a key.
+  const first = flagged.filter((name) => table.columns[name]!.autoIncrement);
+  return table.primaryKey ?? [...new Set([...first, ...flagged])];
 }
 
 export function indexSql(index: IndexDefinition): string {
