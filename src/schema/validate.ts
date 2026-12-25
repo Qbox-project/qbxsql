@@ -152,6 +152,19 @@ function validateColumn(name: string, column: ColumnDefinition): void {
   }
 }
 
+function validateDefaultDigits(name: string, column: ColumnDefinition): void {
+  if (column.default === undefined || column.default === null) return;
+  const decimals = Number(canonicalNumber(String(column.default))?.split('e-')[1] ?? 0);
+  if (column.type === 'decimal' && decimals > (column.scale ?? 0)) {
+    throw new Error(
+      `Column '${name}' default ${column.default} has more decimal places than its scale of ${column.scale}.`,
+    );
+  }
+  if ((integerTypes.has(column.type) || column.type === 'boolean') && decimals > 0) {
+    throw new Error(`Column '${name}' default ${column.default} must be a whole number.`);
+  }
+}
+
 function validateIndex(tableName: string, table: TableDefinition, index: IndexDefinition): void {
   assertIdentifier(index.name, 'index name');
   if (!Array.isArray(index.columns) || index.columns.length === 0) {
@@ -195,7 +208,10 @@ function validateTable(name: string, table: TableDefinition): void {
     throw new Error(`Table '${name}' requires at least one column.`);
   }
 
-  for (const [columnName, column] of Object.entries(table.columns)) validateColumn(columnName, column);
+  for (const [columnName, column] of Object.entries(table.columns)) {
+    validateColumn(columnName, column);
+    validateDefaultDigits(columnName, column);
+  }
   for (const column of table.primaryKey ?? []) {
     if (!table.columns[column]) throw new Error(`Primary key on '${name}' references missing column '${column}'.`);
   }
