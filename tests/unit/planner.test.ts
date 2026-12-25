@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { capabilitiesForVersion, planSchema } from '../../src/schema/planner.js';
-import type { ActualTable, ResourceSchema } from '../../src/schema/types.js';
+import { capabilitiesForVersion, compareColumn, planSchema } from '../../src/schema/planner.js';
+import type { ActualTable, ColumnDefinition, ResourceSchema } from '../../src/schema/types.js';
 
 function schema(length: number, nullable = false): ResourceSchema {
   return {
@@ -75,6 +75,82 @@ describe('declarative schema planner', () => {
       existing.columns.get('label')!.defaultValue = stored;
       const plan = planSchema('housing', desired, new Map([['properties', existing]]));
       expect(plan.actions.some((action) => action.reason.includes('change default'))).toBe(true);
+    }
+  });
+
+  test('compares number defaults by value, not by notation', () => {
+    const reasons = (definition: ColumnDefinition, defaultValue: string | null) =>
+      compareColumn('amount', definition, {
+        name: 'amount',
+        type: definition.type === 'boolean' ? 'tinyint' : definition.type,
+        columnType: definition.type,
+        columnTypeRaw: definition.type,
+        nullable: false,
+        defaultValue,
+        extra: '',
+        maximumLength: definition.length ?? null,
+        numericPrecision: definition.precision ?? null,
+        numericScale: definition.scale ?? null,
+        comment: '',
+      }).reasons;
+    const decimal = (scale: number, value?: string | number | boolean): ColumnDefinition => ({
+      type: 'decimal',
+      precision: 20,
+      scale,
+      ...(value === undefined ? {} : { default: value }),
+    });
+
+    for (const [definition, stored] of [
+      ...[0, '0', '0.0', '0.00', '.0', '-0', false].map((value) => [decimal(2, value), '0.00']),
+      ...[1, '1', '1.0', '+1', '001', '1e0', true].map((value) => [decimal(2, value), '1.00']),
+      ...[1.5, '1.5', '1.50', '1.500', '15e-1'].map((value) => [decimal(2, value), '1.50']),
+      [decimal(2, -1), '-1.00'],
+      [decimal(2, 0.1), '0.10'],
+      [decimal(2, 100000), '100000.00'],
+      [decimal(0, 0), '0'],
+      [decimal(0, '100000.00'), '100000'],
+      [decimal(4, 0), '0.0000'],
+      [decimal(4, 1.5), '1.5000'],
+      [decimal(4, '0.0001'), '0.0001'],
+      [decimal(2, '123456789012345678.90'), '123456789012345678.90'],
+      [{ type: 'int', default: '0.0' }, '0'],
+      [{ type: 'bigint', default: '1e3' }, '1000'],
+      [{ type: 'boolean', default: '1.0' }, '1'],
+      [{ type: 'double', default: '1.50' }, '1.5'],
+      [{ type: 'double', default: 1e21 }, '1e21'],
+      [{ type: 'double', default: '3.14159265358979323846' }, '3.141592653589793'],
+      [{ type: 'float', default: 3.14159265 }, '3.14159'],
+      [{ type: 'float', default: 10000.25 }, '10000.2'],
+      [{ type: 'float', default: 1234567.89 }, '1234570'],
+      [{ type: 'year', default: 0 }, '0000'],
+    ] as Array<[ColumnDefinition, string]>) {
+      expect([definition, stored, reasons(definition, stored)]).toEqual([
+        definition,
+        stored,
+        ['change amount'],
+      ]);
+    }
+
+    for (const [definition, stored] of [
+      [decimal(2, 0), '1.00'],
+      [decimal(2, 0), null],
+      [decimal(2), '0.00'],
+      [decimal(2, 1), '10.00'],
+      [decimal(2, 1), '-1.00'],
+      [decimal(2, 1.5), '1.05'],
+      [decimal(2, ''), '0.00'],
+      [decimal(2, '123456789012345678.90'), '123456789012345678.91'],
+      [{ type: 'bigint', default: '9007199254740993' }, '9007199254740992'],
+      [{ type: 'double', default: 1.5 }, '1.5000001'],
+      [{ type: 'float', default: 3.14159265 }, '3.14158'],
+      [{ type: 'float', default: 0 }, '1e-20'],
+      [{ type: 'varchar', length: 10, default: '0' }, '0.00'],
+    ] as Array<[ColumnDefinition, string | null]>) {
+      expect([definition, stored, reasons(definition, stored)]).toEqual([
+        definition,
+        stored,
+        ['change default'],
+      ]);
     }
   });
 

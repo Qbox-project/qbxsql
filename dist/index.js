@@ -26584,6 +26584,17 @@ function validateSchema(schema) {
   return schema;
 }
 __name(validateSchema, "validateSchema");
+function canonicalNumber(source) {
+  const match = /^([+-]?)(\d*)\.?(\d*)(?:e([+-]?\d+))?$/i.exec(source.trim());
+  const digits = match ? `${match[2]}${match[3]}` : "";
+  if (!match || !digits) return null;
+  const significant = digits.replace(/0+$/, "");
+  const value = significant.replace(/^0+/, "");
+  if (!value) return "0";
+  const exponent = Number(match[4] ?? 0) - match[3].length + digits.length - significant.length;
+  return `${match[1] === "-" ? "-" : ""}${value}e${exponent}`;
+}
+__name(canonicalNumber, "canonicalNumber");
 function stableValue(value) {
   if (Array.isArray(value)) return value.map(stableValue);
   if (value && typeof value === "object") {
@@ -29951,6 +29962,33 @@ function normalizedDesiredDefault(value) {
   return String(value);
 }
 __name(normalizedDesiredDefault, "normalizedDesiredDefault");
+var numberTypes = /* @__PURE__ */ new Set([
+  "tinyint",
+  "smallint",
+  "mediumint",
+  "int",
+  "bigint",
+  "decimal",
+  "float",
+  "double",
+  "boolean",
+  "year"
+]);
+function sameDefault(type, desired, actual) {
+  if (desired === actual) return true;
+  if (desired === null || actual === null || !numberTypes.has(type)) return false;
+  const expected = canonicalNumber(desired);
+  const stored = canonicalNumber(actual);
+  if (expected === null || stored === null) return false;
+  if (type === "double") return Number(expected) === Number(stored);
+  if (type === "float") {
+    const value = Math.fround(Number(expected));
+    const lastDigit = 10 ** (Math.floor(Math.log10(Math.abs(value))) - 5);
+    return value === Number(stored) || Math.abs(value - Number(stored)) < lastDigit * 0.51;
+  }
+  return expected === stored;
+}
+__name(sameDefault, "sameDefault");
 function parseEnumValues(columnType) {
   if (!columnType.toLowerCase().startsWith("enum(") || !columnType.endsWith(")")) return [];
   const source = columnType.slice(columnType.indexOf("(") + 1, -1);
@@ -30050,7 +30088,7 @@ function compareColumn(name, desired, actual, capabilities) {
   const expectedDefault = desired.defaultExpression !== void 0 ? normalizedDefault(desired.defaultExpression) : desired.default !== void 0 ? normalizedDesiredDefault(
     typeof desired.default === "boolean" ? Number(desired.default) : desired.default
   ) : null;
-  if (expectedDefault !== normalizedDefault(actual.defaultValue)) {
+  if (!sameDefault(desired.type, expectedDefault, normalizedDefault(actual.defaultValue))) {
     changed = true;
     reasons.push("change default");
   }

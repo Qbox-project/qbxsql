@@ -886,6 +886,97 @@ describe('resource schema manager integration', () => {
     expect((await manager.plan('default_convergence_resource', schema)).actions).toHaveLength(0);
   });
 
+  test('converges on number defaults in any notation', async () => {
+    const values = {
+      zero: 0,
+      zero_text: '0',
+      zero_short: '0.0',
+      zero_long: '0.00',
+      one: 1,
+      minus: -1,
+      thousands: 100000,
+    };
+    const fractions = { half: 1.5, half_text: '1.50', tenth: 0.1 };
+    const decimals = [0, 2, 4].flatMap((scale) =>
+      Object.entries(scale === 0 ? values : { ...values, ...fractions }).map(([name, value]) => [
+        `${name}_${scale}`,
+        { type: 'decimal', precision: 12, scale, default: value },
+      ]),
+    );
+    const schema: ResourceSchema = {
+      version: 1,
+      tables: {
+        number_defaults: {
+          columns: {
+            id: { type: 'int', autoIncrement: true, primary: true },
+            ...Object.fromEntries(decimals),
+            whole: { type: 'int', default: '0.0' },
+            large: { type: 'bigint', default: '9007199254740993.0' },
+            enabled: { type: 'boolean', default: '1.0' },
+            ratio: { type: 'double', default: '1.50' },
+            tiny: { type: 'double', default: 1e-7 },
+            pi: { type: 'float', default: 3.14159265 },
+            coordinate: { type: 'float', default: -1037.625 },
+            started: { type: 'year', default: 0 },
+            absent: { type: 'decimal', precision: 12, scale: 2, nullable: true },
+          },
+        },
+      },
+    };
+    expect((await manager.ensure('number_defaults_resource', schema)).appliedActions).toHaveLength(1);
+    const again = await new SchemaManager(database).ensure('number_defaults_resource', schema);
+    expect(again.actions).toEqual([]);
+
+    await database.query('INSERT INTO `number_defaults` () VALUES ()');
+    expect(await database.query(
+      'SELECT zero_0, half_2, tenth_4, thousands_2, minus_4, large, tiny, absent FROM `number_defaults`',
+    )).toEqual([{
+      zero_0: '0',
+      half_2: '1.50',
+      tenth_4: '0.1000',
+      thousands_2: '100000.00',
+      minus_4: '-1.0000',
+      large: '9007199254740993',
+      tiny: 1e-7,
+      absent: null,
+    }]);
+  });
+
+  test('keeps tables whose number default is written as the server stores it', async () => {
+    const schema = (value: string | number): ResourceSchema => ({
+      version: 1,
+      tables: {
+        stored_default: {
+          columns: {
+            id: { type: 'int', primary: true },
+            balance: { type: 'decimal', precision: 12, scale: 2, default: value },
+          },
+        },
+      },
+    });
+    const registry = () =>
+      database.query(
+        "SELECT version, checksum FROM qbxsql_schema_registry WHERE resource_name = 'stored_default_resource'",
+      );
+    await manager.ensure('stored_default_resource', schema('0.00'));
+    const created = await database.query('SHOW CREATE TABLE `stored_default`');
+    const recorded = await registry();
+    expect(recorded).toEqual([{ version: 1, checksum: stableChecksum(schema('0.00')) }]);
+
+    for (const value of ['0.00', 0]) {
+      const result = await manager.ensure('stored_default_resource', schema(value));
+      expect(result.actions).toEqual([]);
+      if (value === '0.00') expect(await registry()).toEqual(recorded);
+    }
+    expect(await database.query('SHOW CREATE TABLE `stored_default`')).toEqual(created);
+
+    const changed = await manager.ensure('stored_default_resource', schema(1.5));
+    expect(changed.actions.map((action) => action.reason)).toEqual([
+      'stored_default.balance: change default',
+    ]);
+    expect((await manager.plan('stored_default_resource', schema('1.5'))).actions).toEqual([]);
+  });
+
   test('creates foreign keys to flagged composite keys in any table order', async () => {
     const flagged = { type: 'varchar', length: 50, primary: true } as const;
     for (const [suffix, columns] of [

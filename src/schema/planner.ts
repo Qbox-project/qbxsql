@@ -3,6 +3,7 @@ import type {
   ActualIndex,
   ActualTable,
   ColumnDefinition,
+  ColumnType,
   ForeignKeyDefinition,
   IndexDefinition,
   ResourceSchema,
@@ -20,6 +21,7 @@ import {
   primaryColumns,
   quoteIdentifier,
 } from './sql.js';
+import { canonicalNumber } from './validate.js';
 
 export type { SchemaCapabilities } from './types.js';
 
@@ -79,6 +81,36 @@ function normalizedDefault(value: unknown): string | null {
  */
 function normalizedDesiredDefault(value: unknown): string {
   return String(value);
+}
+
+const numberTypes = new Set<ColumnType>([
+  'tinyint',
+  'smallint',
+  'mediumint',
+  'int',
+  'bigint',
+  'decimal',
+  'float',
+  'double',
+  'boolean',
+  'year',
+]);
+
+/** Servers report a number in the notation of its column: 0 reads 0.00 in a decimal(12,2). */
+function sameDefault(type: ColumnType, desired: string | null, actual: string | null): boolean {
+  if (desired === actual) return true;
+  if (desired === null || actual === null || !numberTypes.has(type)) return false;
+  const expected = canonicalNumber(desired);
+  const stored = canonicalNumber(actual);
+  if (expected === null || stored === null) return false;
+  if (type === 'double') return Number(expected) === Number(stored);
+  if (type === 'float') {
+    // Servers report only six significant digits of a float.
+    const value = Math.fround(Number(expected));
+    const lastDigit = 10 ** (Math.floor(Math.log10(Math.abs(value))) - 5);
+    return value === Number(stored) || Math.abs(value - Number(stored)) < lastDigit * 0.51;
+  }
+  return expected === stored;
 }
 
 export function parseEnumValues(columnType: string): string[] {
@@ -204,7 +236,7 @@ export function compareColumn(
             typeof desired.default === 'boolean' ? Number(desired.default) : desired.default,
           )
         : null;
-  if (expectedDefault !== normalizedDefault(actual.defaultValue)) {
+  if (!sameDefault(desired.type, expectedDefault, normalizedDefault(actual.defaultValue))) {
     changed = true;
     reasons.push('change default');
   }

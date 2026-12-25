@@ -346,6 +346,19 @@ export function validateSchema(schema: ResourceSchema): ResourceSchema {
   return schema;
 }
 
+/** 1.50 and 15e-1 both give 15e-1. Exact, because a double would round large decimals. */
+export function canonicalNumber(source: string): string | null {
+  const match = /^([+-]?)(\d*)\.?(\d*)(?:e([+-]?\d+))?$/i.exec(source.trim());
+  const digits = match ? `${match[2]}${match[3]}` : '';
+  if (!match || !digits) return null;
+  const significant = digits.replace(/0+$/, '');
+  const value = significant.replace(/^0+/, '');
+  if (!value) return '0';
+  const exponent =
+    Number(match[4] ?? 0) - match[3]!.length + digits.length - significant.length;
+  return `${match[1] === '-' ? '-' : ''}${value}e${exponent}`;
+}
+
 function stableValue(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(stableValue);
   if (value && typeof value === 'object') {
