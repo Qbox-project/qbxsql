@@ -8,7 +8,7 @@ import type {
   PostgresMigrationOperation,
   PostgresTableDefinition,
 } from './types.js';
-import { assertPostgresIdentifier } from './validate.js';
+import { assertPostgresIdentifier, postgresPrimaryKey } from './validate.js';
 
 export function quotePostgresIdentifier(identifier: string): string {
   assertPostgresIdentifier(identifier);
@@ -164,11 +164,7 @@ export function createPostgresTableSql(
   const definitions = Object.entries(table.columns).map(([column, definition]) =>
     postgresColumnSql(column, definition),
   );
-  const primary =
-    table.primaryKey ??
-    Object.entries(table.columns)
-      .filter(([, column]) => column.primary)
-      .map(([column]) => column);
+  const primary = postgresPrimaryKey(table);
   if (primary.length > 0) {
     definitions.push(`PRIMARY KEY (${primary.map(quotePostgresIdentifier).join(', ')})`);
   }

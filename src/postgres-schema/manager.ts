@@ -22,6 +22,7 @@ import type {
   PostgresExtensionReport,
 } from './types.js';
 import {
+  postgresPrimaryKey,
   postgresSchemaChecksum,
   validatePostgresSchema,
 } from './validate.js';
@@ -462,11 +463,15 @@ export class PostgresSchemaManager {
       await this.acquireLock(lock, lockKey);
       await this.assertAdoptionAvailable(resource, schema, true);
       const existing = await this.readAdoption(resource);
+      // 0.6 stored flagged key columns in the random order of the Lua table.
+      const comparable = Object.values(schema.tables).every(
+        (table) => table.primaryKey || postgresPrimaryKey(table).length < 2,
+      );
       if (
         existing &&
         (existing.baselineVersion !== baselineVersion ||
           existing.targetVersion !== schema.version ||
-          existing.checksum !== checksum)
+          (comparable && existing.checksum !== checksum))
       ) {
         throw new PostgresSchemaAdoptionConflictError(
           `A different PostgreSQL adoption is already recorded for '${resource}'.`,

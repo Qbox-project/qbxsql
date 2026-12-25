@@ -855,6 +855,73 @@ describe('PostgreSQL driver and schema integration', () => {
     expect((await manager.plan('pg_canonical_resource', schema)).actions).toHaveLength(0);
   });
 
+  test('accepts any column order in a composite key unless primaryKey declares one', async () => {
+    const names = ['citizenid', 'plate'];
+    const schema = (
+      order: string[],
+      flagged: string[],
+      primaryKey?: string[],
+    ): PostgresResourceSchema => ({
+      version: 1,
+      tables: {
+        pg_key_order: {
+          columns: Object.fromEntries(
+            order.map((name) => [name, { type: 'text', primary: flagged.includes(name) }]),
+          ),
+          ...(primaryKey ? { primaryKey } : {}),
+        },
+      },
+    });
+    await manager.ensure('pg_key_order_resource', schema(names, [], ['plate', 'citizenid']));
+    const constraint = () => database.query(
+      `SELECT oid, conindid, pg_get_constraintdef(oid) AS definition
+         FROM pg_constraint WHERE conrelid = 'pg_key_order'::regclass`,
+    );
+    const created = await constraint();
+
+    const checksums = new Set<string>();
+    for (const order of [names, [...names].reverse()]) {
+      const result = await manager.ensure('pg_key_order_resource', schema(order, names));
+      expect(result.appliedActions).toEqual([]);
+      checksums.add(result.checksum);
+
+      const planned = await new PostgresSchemaManager(database, { mode: 'plan' })
+        .ensure('pg_key_order_resource', schema(order, names))
+        .catch((error: unknown) => error);
+      expect(planned).toBeInstanceOf(PostgresSchemaPendingChangesError);
+      expect((planned as PostgresSchemaPendingChangesError).result.actions).toEqual([]);
+    }
+    expect(checksums.size).toBe(1);
+    for (const changed of [schema(names, [], names), schema(names, ['plate'])]) {
+      await expect(manager.ensure('pg_key_order_resource', changed))
+        .rejects.toBeInstanceOf(PostgresSchemaMigrationRequiredError);
+    }
+    expect(await constraint()).toEqual(created);
+  });
+
+  test('resumes an adoption recorded with the flagged key columns in another order', async () => {
+    await database.query(
+      'CREATE TABLE pg_key_adoption (citizenid TEXT, plate TEXT, PRIMARY KEY (citizenid, plate))',
+    );
+    const schema = (primary: boolean, primaryKey?: string[]): PostgresResourceSchema => ({
+      version: 1,
+      tables: {
+        pg_key_adoption: {
+          columns: { citizenid: { type: 'text', primary }, plate: { type: 'text', primary } },
+          ...(primaryKey ? { primaryKey } : {}),
+        },
+      },
+    });
+    // 0.6 recorded exactly this declaration when Lua sent the flagged plate first.
+    await expect(manager.adopt('pg_key_adoption_resource', schema(true, ['plate', 'citizenid']), 0))
+      .rejects.toBeInstanceOf(PostgresSchemaMigrationRequiredError);
+    await expect(manager.adopt('pg_key_adoption_resource', schema(false, ['citizenid', 'plate']), 0))
+      .rejects.toThrow('A different PostgreSQL adoption is already recorded');
+
+    const resumed = await manager.adopt('pg_key_adoption_resource', schema(true), 0);
+    expect(resumed.appliedActions).toEqual([]);
+  });
+
   test('refuses to absorb an existing unmanaged table added to a managed declaration', async () => {
     const columns = { id: { type: 'int', primary: true } } as const;
     await manager.ensure('pg_adoption_hole_resource', {

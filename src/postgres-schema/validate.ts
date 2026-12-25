@@ -509,6 +509,14 @@ function validateForeignKey(
   };
 }
 
+export function postgresPrimaryKey(table: PostgresTableDefinition): string[] {
+  return table.primaryKey ||
+    Object.entries(table.columns)
+      .filter(([, column]) => column.primary)
+      .map(([column]) => column)
+      .sort();
+}
+
 function validateTable(name: string, source: PostgresTableDefinition): PostgresTableDefinition {
   assertPostgresIdentifier(name, 'table name');
   if (!source || typeof source !== 'object' || !source.columns || typeof source.columns !== 'object') {
@@ -529,8 +537,8 @@ function validateTable(name: string, source: PostgresTableDefinition): PostgresT
 
   const primaryKey = source.primaryKey
     ? orderedArray<string>(source.primaryKey, `Table '${name}' primary key`)
-    : Object.entries(columns).filter(([, column]) => column.primary).map(([column]) => column);
-  for (const column of primaryKey) {
+    : undefined;
+  for (const column of primaryKey ?? []) {
     if (!columns[column]) throw new Error(`Table '${name}' primary key references '${column}'.`);
   }
   const indexes = orderedArray<PostgresIndexDefinition>(source.indexes ?? [], `Table '${name}' indexes`)
@@ -553,7 +561,7 @@ function validateTable(name: string, source: PostgresTableDefinition): PostgresT
   return {
     ...source,
     columns,
-    ...(primaryKey.length > 0 ? { primaryKey } : {}),
+    ...(primaryKey ? { primaryKey } : {}),
     indexes,
     checks,
     foreignKeys,
@@ -762,5 +770,12 @@ export function validatePostgresSchema(input: PostgresResourceSchema): PostgresR
 }
 
 export function postgresSchemaChecksum(schema: PostgresResourceSchema): string {
-  return stableChecksum(schema);
+  // Flagged keys count as primaryKey, as in the checksums already stored in databases.
+  const tables = Object.fromEntries(
+    Object.entries(schema.tables).map(([name, table]) => {
+      const primaryKey = postgresPrimaryKey(table);
+      return [name, primaryKey.length > 0 ? { ...table, primaryKey } : table];
+    }),
+  );
+  return stableChecksum({ ...schema, tables });
 }
