@@ -886,6 +886,37 @@ describe('resource schema manager integration', () => {
     expect((await manager.plan('default_convergence_resource', schema)).actions).toHaveLength(0);
   });
 
+  test('accepts any column order in a composite key unless primaryKey declares one', async () => {
+    const schema = (names: string[], flagged: string[], primaryKey?: string[]): ResourceSchema => ({
+      version: 1,
+      tables: {
+        key_order: {
+          columns: Object.fromEntries(
+            names.map((name) => [
+              name,
+              { type: 'varchar', length: 50, primary: flagged.includes(name) },
+            ]),
+          ),
+          ...(primaryKey ? { primaryKey } : {}),
+        },
+      },
+    });
+    const names = ['citizenid', 'plate'];
+    await manager.ensure('key_order_resource', schema(names, [], ['plate', 'citizenid']));
+    const created = await database.query('SHOW CREATE TABLE `key_order`');
+
+    for (const order of [names, [...names].reverse()]) {
+      const result = await manager.ensure('key_order_resource', schema(order, names));
+      expect(result.appliedActions).toEqual([]);
+    }
+    for (const changed of [schema(names, [], names), schema(names, ['plate'])]) {
+      await expect(manager.ensure('key_order_resource', changed)).rejects.toBeInstanceOf(
+        SchemaMigrationRequiredError,
+      );
+    }
+    expect(await database.query('SHOW CREATE TABLE `key_order`')).toEqual(created);
+  });
+
   test('refuses to resume a raw-SQL migration that never recorded completion', async () => {
     const v1: ResourceSchema = {
       version: 1,
