@@ -235,6 +235,7 @@ describe('resource-owned SQLite exports', () => {
       ['QBXSQL_SQLITE_WORKER_FAILED', 'add_unsafe_worker_permission'],
       ['EPERM', 'add_filesystem_permission'],
       ['EACCES', 'add_filesystem_permission'],
+      ['ERR_ACCESS_DENIED', 'add_filesystem_permission'],
       ['QBXSQL_SQLITE_RESOURCE_COLLISION', 'different resource'],
       ['QBXSQL_SQLITE_DATABASE_LIMIT', 'qbxsql_sqlite_max_databases'],
     ]) {
