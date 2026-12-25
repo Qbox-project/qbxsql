@@ -414,7 +414,9 @@ export function planSchema(
 
     const desiredPrimary = desiredPrimaryKey(table);
     const actualPrimary = actual.indexes.get('PRIMARY')?.columns ?? [];
-    if (!sameColumns(desiredPrimary, actualPrimary)) {
+    // Lua tables are unordered, so only primaryKey can fix the order of the key columns.
+    const keyColumns = (columns: string[]) => (table.primaryKey ? columns : [...columns].sort());
+    if (!sameColumns(keyColumns(desiredPrimary), keyColumns(actualPrimary))) {
       const clauses: string[] = [];
       if (actualPrimary.length > 0) clauses.push('DROP PRIMARY KEY');
       if (desiredPrimary.length > 0) {

@@ -30173,7 +30173,8 @@ function planSchema(resource, schema, actualTables, capabilities = currentCapabi
     }
     const desiredPrimary2 = desiredPrimaryKey(table2);
     const actualPrimary = actual.indexes.get("PRIMARY")?.columns ?? [];
-    if (!sameColumns(desiredPrimary2, actualPrimary)) {
+    const keyColumns = /* @__PURE__ */ __name((columns) => table2.primaryKey ? columns : [...columns].sort(), "keyColumns");
+    if (!sameColumns(keyColumns(desiredPrimary2), keyColumns(actualPrimary))) {
       const clauses = [];
       if (actualPrimary.length > 0) clauses.push("DROP PRIMARY KEY");
       if (desiredPrimary2.length > 0) {

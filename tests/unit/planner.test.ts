@@ -391,6 +391,29 @@ describe('declarative schema planner', () => {
     );
   });
 
+  test('ignores the order of columns flagged as primary but not of primaryKey', () => {
+    const current = actual(50);
+    current.indexes.get('PRIMARY')!.columns = ['label', 'id'];
+    const kinds = (desired: ResourceSchema) =>
+      planSchema('housing', desired, new Map([['properties', current]])).actions.map(
+        (action) => action.kind,
+      );
+
+    const flagged = schema(50);
+    flagged.tables.properties!.columns.label!.primary = true;
+    expect(kinds(flagged)).toEqual([]);
+
+    const ordered = schema(50);
+    ordered.tables.properties!.primaryKey = ['label', 'id'];
+    expect(kinds(ordered)).toEqual([]);
+    ordered.tables.properties!.primaryKey = ['id', 'label'];
+    expect(kinds(ordered)).toEqual(['alterPrimaryKey']);
+    flagged.tables.properties!.primaryKey = ['id', 'label'];
+    expect(kinds(flagged)).toEqual(['alterPrimaryKey']);
+
+    expect(kinds(schema(50))).toEqual(['alterPrimaryKey']);
+  });
+
   test('warns about unmanaged indexes and foreign keys without removing them', () => {
     const current = actual(50);
     current.indexes.set('manual_idx', {
