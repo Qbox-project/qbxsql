@@ -192,6 +192,7 @@ function planExistingTable(
   desired: PostgresResourceSchema['tables'][string],
   actual: ActualPostgresTable,
   actions: PostgresSchemaAction[],
+  deferred: PostgresSchemaAction[],
   warnings: string[],
 ): void {
   if (actual.comment !== (desired.comment ?? '')) {
@@ -420,14 +421,15 @@ function planExistingTable(
   for (const foreignKey of desired.foreignKeys ?? []) {
     const current = actual.foreignKeys.get(foreignKey.name);
     if (!current) {
-      actions.push(automaticAction({
+      // The table or column it references may be created after this table.
+      deferred.push(automaticAction({
         kind: 'addForeignKey',
         sql: `ALTER TABLE ${qualifiedTable(name)} ADD ${postgresForeignKeySql(foreignKey, true)}`,
         algorithm: 'NOT VALID',
         reason: `enforce ${foreignKey.name} for new writes before validating existing rows`,
         table: name,
       }));
-      actions.push(automaticAction({
+      deferred.push(automaticAction({
         kind: 'validateForeignKey',
         sql: `ALTER TABLE ${qualifiedTable(name)} VALIDATE CONSTRAINT ${quotePostgresIdentifier(foreignKey.name)}`,
         algorithm: 'VALIDATE',
@@ -508,7 +510,7 @@ export function planPostgresSchema(
   for (const [name, table] of Object.entries(schema.tables)) {
     const current = actual.get(name);
     if (current) {
-      planExistingTable(name, table, current, actions, warnings);
+      planExistingTable(name, table, current, actions, deferred, warnings);
       continue;
     }
 
