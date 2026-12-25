@@ -1021,7 +1021,6 @@ export class PostgresSchemaManager {
   ): Promise<void> {
     for (const action of actions) {
       const actionKey = `reconcile:${schemaChecksum}:${stableChecksum({ kind: action.kind, sql: action.sql })}`;
-      if (await this.actionCompleted(resource, actionKey, schemaChecksum)) continue;
       const statement: PostgresMigrationStatement = {
         sql: action.sql,
         ...(action.algorithm === 'CONCURRENT' ? { concurrent: true } : {}),
@@ -1206,11 +1205,7 @@ export class PostgresSchemaManager {
                updated_at = CURRENT_TIMESTAMP`,
         [resource, schema.version, checksum, JSON.stringify(Object.keys(schema.tables).sort())],
       );
-      // Reconcile rows exist to resume a run interrupted partway through. Once
-      // the schema is converged they have served their purpose, and keeping
-      // them would make an identical action a permanent no-op: if the same
-      // drift reappeared out of band, the replan would skip every statement and
-      // then fail the convergence re-check with no way to recover.
+      // Left behind, these rows would switch off the adoption check of later starts.
       await connection.query(
         `DELETE FROM qbxsql_internal.schema_actions
           WHERE resource_name = $1 AND action_key LIKE 'reconcile:%'`,

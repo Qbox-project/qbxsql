@@ -798,6 +798,40 @@ describe('PostgreSQL driver and schema integration', () => {
     ).toBe(true);
   });
 
+  test('repeats steps that an earlier failed start had completed', async () => {
+    const ensure = (extra: Partial<PostgresTableDefinition> = {}) => manager.ensure('pg_repeated', {
+      version: 1,
+      tables: {
+        pg_repeated: {
+          columns: { id: { type: 'integer', primary: true }, amount: { type: 'integer' } },
+          ...extra,
+        },
+      },
+    });
+    await ensure();
+    await database.query('INSERT INTO pg_repeated (id, amount) VALUES (1, -5), (2, -5)');
+
+    const unique = {
+      indexes: [{ name: 'pg_repeated_uidx', columns: ['amount'], unique: true }],
+    };
+    for (let start = 0; start < 3; start += 1) {
+      await expect(ensure(unique)).rejects.toThrow('could not create unique index "pg_repeated_uidx"');
+    }
+    await database.query('UPDATE pg_repeated SET amount = 5 WHERE id = 2');
+    expect((await ensure(unique)).appliedActions).toHaveLength(2);
+    expect((await ensure(unique)).appliedActions).toEqual([]);
+
+    const checked = {
+      ...unique,
+      checks: [{ name: 'pg_repeated_check', expression: 'amount >= 0' }],
+    };
+    await expect(ensure(checked)).rejects.toThrow('is violated by some row');
+    await database.query('ALTER TABLE pg_repeated DROP CONSTRAINT pg_repeated_check');
+    await database.query('UPDATE pg_repeated SET amount = 0 WHERE id = 1');
+    expect((await ensure(checked)).appliedActions).toHaveLength(2);
+    expect((await ensure(checked)).appliedActions).toEqual([]);
+  });
+
   test('renames and explicitly releases ownership without dropping the table', async () => {
     const blockingManager = new PostgresSchemaManager(database, {
       allowBlocking: true,
