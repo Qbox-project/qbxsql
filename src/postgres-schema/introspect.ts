@@ -44,7 +44,7 @@ function actionName(value: unknown): string {
 }
 
 export function checkExpression(definition: string): string {
-  const match = /^CHECK\s*\((.*)\)$/is.exec(definition.trim());
+  const match = /^CHECK\s*\((.*)\)(?:\s+NOT VALID)?$/is.exec(definition.trim());
   return (match?.[1] ?? definition).trim();
 }
 

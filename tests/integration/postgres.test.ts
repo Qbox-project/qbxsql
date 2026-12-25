@@ -10,7 +10,7 @@ import {
   PostgresSchemaMigrationRequiredError,
   PostgresSchemaPendingChangesError,
 } from '../../src/postgres-schema/manager.js';
-import type { PostgresResourceSchema } from '../../src/postgres-schema/types.js';
+import type { PostgresResourceSchema, PostgresTableDefinition } from '../../src/postgres-schema/types.js';
 
 const databaseName = 'qbxsql_postgres_test';
 const credentialDatabaseName = 'qbxsql_postgres_credentials_test';
@@ -516,6 +516,97 @@ describe('PostgreSQL driver and schema integration', () => {
       .toBe(true);
     expect(actual.get('pg_account_entries')?.foreignKeys.get('pg_entries_account_fk'))
       .toMatchObject({ validated: true, onDelete: 'CASCADE' });
+  });
+
+  test('completes refused checks and foreign keys once their rows are repaired', async () => {
+    const columns = {
+      id: { type: 'integer', primary: true },
+      parent_id: { type: 'integer' },
+      amount: { type: 'integer' },
+    } as const;
+    for (const [table, constraint, refusal] of [
+      [
+        'pg_repaired_check',
+        { checks: [{ name: 'pg_repaired_constraint', expression: 'amount >= 0' }] },
+        'check constraint "pg_repaired_constraint" of relation "pg_repaired_check" is violated by some row',
+      ],
+      [
+        'pg_repaired_key',
+        {
+          foreignKeys: [{
+            name: 'pg_repaired_constraint',
+            columns: ['parent_id'],
+            references: { table: 'pg_repaired_key', columns: ['id'] },
+          }],
+        },
+        'table "pg_repaired_key" violates foreign key constraint "pg_repaired_constraint"',
+      ],
+    ] as Array<[string, Partial<PostgresTableDefinition>, string]>) {
+      const ensure = (extra: Partial<PostgresTableDefinition> = {}) =>
+        manager.ensure(table, { version: 1, tables: { [table]: { columns, ...extra } } });
+      const rows = () => database.query(`SELECT * FROM ${table} ORDER BY id`);
+      await ensure();
+      await database.query(`INSERT INTO ${table} (id, parent_id, amount) VALUES (1, 1, 5), (2, 9, -5)`);
+      const before = await rows();
+      for (let start = 0; start < 3; start += 1) {
+        await expect(ensure(constraint)).rejects.toThrow(refusal);
+      }
+      expect(await rows()).toEqual(before);
+
+      await database.query(`UPDATE ${table} SET parent_id = 1, amount = 0 WHERE id = 2`);
+      const repaired = await rows();
+      expect((await ensure(constraint)).appliedActions).toEqual([
+        `ALTER TABLE "public"."${table}" VALIDATE CONSTRAINT "pg_repaired_constraint"`,
+      ]);
+      expect((await ensure(constraint)).appliedActions).toEqual([]);
+      expect(await rows()).toEqual(repaired);
+    }
+  });
+
+  test('validates a NOT VALID constraint made by hand only if it matches the declaration', async () => {
+    const ensure = (extra: Partial<PostgresTableDefinition> = {}) => manager.ensure('pg_by_hand', {
+      version: 1,
+      tables: {
+        pg_by_hand: {
+          columns: { id: { type: 'integer', primary: true }, amount: { type: 'integer' } },
+          ...extra,
+        },
+      },
+    });
+    const constraints = () => database.query(
+      `SELECT conname, pg_get_constraintdef(oid) AS definition FROM pg_constraint
+        WHERE conrelid = 'pg_by_hand'::regclass AND contype IN ('c', 'f') ORDER BY conname`,
+    );
+    await ensure();
+    await database.query(`ALTER TABLE pg_by_hand
+      ADD CONSTRAINT pg_by_hand_check CHECK (amount >= 0) NOT VALID,
+      ADD CONSTRAINT pg_by_hand_key FOREIGN KEY (amount) REFERENCES pg_by_hand (id) NOT VALID`);
+    const made = await constraints();
+    const check = (expression: string) => ({ checks: [{ name: 'pg_by_hand_check', expression }] });
+    const key = (column: string) => ({
+      foreignKeys: [{
+        name: 'pg_by_hand_key',
+        columns: [column],
+        references: { table: 'pg_by_hand', columns: ['id'] },
+      }],
+    });
+
+    const undeclared = await ensure();
+    expect(undeclared.appliedActions).toEqual([]);
+    expect(undeclared.warnings).toHaveLength(2);
+    await expect(ensure(check('amount > 0'))).rejects.toThrow('check pg_by_hand_check differs');
+    await expect(ensure(key('id'))).rejects.toThrow('foreign key pg_by_hand_key differs');
+    expect(await constraints()).toEqual(made);
+
+    const matching = await ensure({ ...check('amount >= 0'), ...key('amount') });
+    expect(matching.appliedActions).toEqual([
+      'ALTER TABLE "public"."pg_by_hand" VALIDATE CONSTRAINT "pg_by_hand_check"',
+      'ALTER TABLE "public"."pg_by_hand" VALIDATE CONSTRAINT "pg_by_hand_key"',
+    ]);
+    expect(await constraints()).toEqual([
+      { conname: 'pg_by_hand_check', definition: 'CHECK ((amount >= 0))' },
+      { conname: 'pg_by_hand_key', definition: 'FOREIGN KEY (amount) REFERENCES pg_by_hand(id)' },
+    ]);
   });
 
   test('adds foreign keys after the tables and columns they reference in any table order', async () => {
