@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { planSqliteSchema } from '../../src/sqlite-schema/planner.js';
 import { createSqliteTableSql, sqliteMigrationSql } from '../../src/sqlite-schema/sql.js';
-import type { ActualSqliteTable, SqliteResourceSchema } from '../../src/sqlite-schema/types.js';
+import type { ActualSqliteTable, SqliteColumnDefinition, SqliteResourceSchema } from '../../src/sqlite-schema/types.js';
 import { sqliteSchemaChecksum, validateSqliteSchema } from '../../src/sqlite-schema/validate.js';
 
 function schema(): SqliteResourceSchema {
@@ -106,6 +106,24 @@ describe('SQLite declarative schemas', () => {
   test('creates new tables with indexes but leaves matching tables unchanged', () => {
     expect(planSqliteSchema('admin', schema(), new Map()).actions[0]?.kind).toBe('createTable');
     expect(planSqliteSchema('admin', schema(), actual()).actions).toEqual([]);
+  });
+
+  test('compares number defaults of integer and real columns by value', () => {
+    const kinds = (definition: SqliteColumnDefinition, defaultExpression: string | null) => {
+      const desired = schema();
+      desired.tables.preferences!.columns.theme = definition;
+      const existing = actual();
+      Object.assign(existing.get('preferences')!.columns.get('theme')!, { type: definition.type.toUpperCase(), defaultExpression });
+      return planSqliteSchema('admin', desired, existing).actions.map((action) => action.kind);
+    };
+    for (const [type, value, stored] of [
+      ['real', 0, '0.0'], ['real', 0, '(0.00)'], ['real', 1.5, '1.50'], ['real', 1000, '1e3'], ['real', '0.5', '.5'],
+      ['integer', 1, '+1'], ['integer', true, '1.0'], ['integer', 5, "'5'"], ['integer', '9223372036854775807', '9223372036854775807'],
+    ] as const) expect([type, value, stored, kinds({ type, default: value }, stored)]).toEqual([type, value, stored, []]);
+    for (const [type, value, stored] of [
+      ['real', 0, '1.0'], ['real', 0, null], ['real', 1, '10'], ['integer', '9223372036854775807', '9223372036854775806'],
+      ['text', 1, '1.0'], ['any', 1, '1.0'], ['integer', 0, 'CURRENT_TIMESTAMP'],
+    ] as const) expect([type, value, stored, kinds({ type, default: value }, stored)]).toEqual([type, value, stored, ['alterColumn']]);
   });
 
   test('adds nullable and literal-default columns automatically', () => {
