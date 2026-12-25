@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { checkExpression } from '../../src/postgres-schema/introspect.js';
 import { normalizeSql, planPostgresSchema } from '../../src/postgres-schema/planner.js';
 import {
   createPostgresIndexSql,
@@ -326,6 +327,19 @@ describe('PostgreSQL declarative schemas', () => {
     expect(normalizeSql('(a > 0) AND (b > 0)')).toBe('(a > 0) and (b > 0)');
     expect(normalizeSql('((x))')).toBe('x');
     expect(normalizeSql('(a) , (b')).toBe('(a) , (b');
+  });
+
+  test('reads the expression of a check that is not validated yet', () => {
+    expect(checkExpression('CHECK (amount >= 0)')).toBe('amount >= 0');
+    expect(checkExpression('CHECK (amount >= 0) NOT VALID')).toBe('amount >= 0');
+    expect(checkExpression("CHECK (note <> ') NOT VALID'::text)")).toBe("note <> ') NOT VALID'::text");
+    for (const other of [
+      'CHECK (amount >= 0) NO INHERIT',
+      'CHECK (amount >= 0) NO INHERIT NOT VALID',
+      'CHECK (amount >= 0) NOT ENFORCED',
+    ]) {
+      expect(checkExpression(other)).toBe(other);
+    }
   });
 
   test('prefers server-canonical text over author text when comparing', () => {

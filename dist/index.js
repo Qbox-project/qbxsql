@@ -26831,7 +26831,7 @@ function actionName(value) {
 }
 __name(actionName, "actionName");
 function checkExpression(definition) {
-  const match = /^CHECK\s*\((.*)\)$/is.exec(definition.trim());
+  const match = /^CHECK\s*\((.*)\)(?:\s+NOT VALID)?$/is.exec(definition.trim());
   return (match?.[1] ?? definition).trim();
 }
 __name(checkExpression, "checkExpression");
