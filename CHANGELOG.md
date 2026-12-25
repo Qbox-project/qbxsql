@@ -4,6 +4,15 @@ All notable changes are recorded here. qbxsql follows semantic versioning after 
 
 ## Unreleased
 
+No changes yet.
+
+## 0.7.0 - 2026-12-25
+
+This prerelease adds optional SQLite databases, fixes PostgreSQL dates and
+several cases in which schemas failed at startup. Restart the whole server when
+updating from 0.6.1. Remove workarounds for shifted PostgreSQL date arrays or
+`NaN` dates; MySQL and MariaDB queries are unchanged.
+
 ### Added
 
 - Optional resource-owned SQLite databases, usable alone or alongside MySQL
@@ -12,11 +21,35 @@ All notable changes are recorded here. qbxsql follows semantic versioning after 
   schema provisioning and consistent backup snapshots.
 - Persistent `qbxsql_data` storage companion, configurable resource-local
   storage, lifecycle cleanup and per-resource SQLite diagnostics.
+- SQLite needs two permission lines in `server.cfg` and, on stock Linux,
+  FXServer build 35245 or newer. The setup is described in `docs/sqlite.md`.
 
 ### Fixed
 
 - PostgreSQL infinite `DATE`, `TIMESTAMP`, and `TIMESTAMPTZ` values retain their
   positive or negative infinity sentinel instead of becoming an invalid date.
+- PostgreSQL `DATE[]` and `TIMESTAMP[]` values are read as UTC, like single
+  `DATE` and `TIMESTAMP` values. They were shifted by the server's time zone.
+- PostgreSQL BC dates and years beyond 9999 are returned correctly instead of as
+  `NaN`. Values outside JavaScript's date range are returned as the PostgreSQL
+  string.
+- `ensure` no longer fails on random starts when a table marks several columns
+  with `primary = true`. Their order only counts if you set it with
+  `primaryKey`. On PostgreSQL, the random order of Lua tables also no longer
+  blocks new foreign keys, stops interrupted migrations and adoptions from
+  resuming, or sets `json` defaults again.
+- On MySQL and MariaDB, number defaults work in any notation, such as
+  `default = 0` for a `decimal` column. Until now, `ensure` ended in "did not
+  converge" unless the default was written the way the server stores it, such as
+  `'0.00'`. A default that the server would round is refused with a message.
+- On PostgreSQL, a new check or unique index that existing rows violate is
+  completed at the next start after the rows are repaired. Until now, `ensure`
+  could keep failing even after the repair.
+- An explicit `null` default on a nullable column no longer makes `ensure`
+  fail.
+- An invalid MySQL connection string no longer disables PostgreSQL as well.
+- A physical `oxmysql` bridge resource is also recognized when the server
+  reports its marker as `1`, as Enhanced builds do.
 
 ## 0.6.1 - 2026-09-05
 
