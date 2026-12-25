@@ -542,6 +542,37 @@ describe('PostgreSQL declarative schemas', () => {
     expect(kinds({ columns: { citizenid: column, plate: flagged } })).toEqual(['setPrimaryKey']);
   });
 
+  test('reads a declared null default as no default', () => {
+    const kinds = (defaultExpression: string | null) => planPostgresSchema(
+      'garages',
+      validatePostgresSchema({
+        version: 1,
+        tables: { vehicles: { columns: { note: { type: 'text', nullable: true, default: null } } } },
+      }),
+      new Map([['vehicles', {
+        name: 'vehicles',
+        comment: '',
+        columns: new Map([['note', {
+          name: 'note',
+          formattedType: 'text',
+          nullable: true,
+          defaultExpression,
+          identity: '',
+          comment: '',
+        }]]),
+        indexes: new Map(),
+        checks: new Map(),
+        foreignKeys: new Map(),
+        primaryKey: [],
+        primaryKeyName: null,
+      } satisfies ActualPostgresTable]]),
+    ).actions.map((action) => action.kind);
+
+    expect(kinds(null)).toEqual([]);
+    expect(kinds('NULL::text')).toEqual([]);
+    expect(kinds("'null'::text")).toEqual(['setDefault']);
+  });
+
   test('keeps checksums independent of the order of flagged key columns', () => {
     const checksum = (columns: PostgresTableDefinition['columns']) => postgresSchemaChecksum(
       validatePostgresSchema({ version: 1, tables: { t: { columns } } }),

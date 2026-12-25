@@ -62,7 +62,9 @@ export function normalizeSql(value: string | null | undefined): string {
 function normalizeDefault(value: string | null): string {
   return normalizeSql(value)
     .replace(/::(?:character varying|character|text|jsonb?|uuid|timestamp(?: with(?:out)? time zone)?)/g, '')
-    .trim();
+    .trim()
+    // PostgreSQL keeps no default for a bare NULL.
+    .replace(/^null$/, '');
 }
 
 /** The json type keeps the text of a default, including the random key order of a Lua table. */

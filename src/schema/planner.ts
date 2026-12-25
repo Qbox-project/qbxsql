@@ -231,7 +231,7 @@ export function compareColumn(
   const expectedDefault =
     desired.defaultExpression !== undefined
       ? normalizedDefault(desired.defaultExpression)
-      : desired.default !== undefined
+      : desired.default !== undefined && desired.default !== null
         ? normalizedDesiredDefault(
             typeof desired.default === 'boolean' ? Number(desired.default) : desired.default,
           )

@@ -28066,7 +28066,7 @@ function normalizeSql(value) {
 }
 __name(normalizeSql, "normalizeSql");
 function normalizeDefault(value) {
-  return normalizeSql(value).replace(/::(?:character varying|character|text|jsonb?|uuid|timestamp(?: with(?:out)? time zone)?)/g, "").trim();
+  return normalizeSql(value).replace(/::(?:character varying|character|text|jsonb?|uuid|timestamp(?: with(?:out)? time zone)?)/g, "").trim().replace(/^null$/, "");
 }
 __name(normalizeDefault, "normalizeDefault");
 function sameJsonDefault(left, right) {
@@ -30101,7 +30101,7 @@ function compareColumn(name, desired, actual, capabilities) {
     changed = true;
     reasons.push(desiredOnUpdate ? "add ON UPDATE CURRENT_TIMESTAMP" : "remove ON UPDATE CURRENT_TIMESTAMP");
   }
-  const expectedDefault = desired.defaultExpression !== void 0 ? normalizedDefault(desired.defaultExpression) : desired.default !== void 0 ? normalizedDesiredDefault(
+  const expectedDefault = desired.defaultExpression !== void 0 ? normalizedDefault(desired.defaultExpression) : desired.default !== void 0 && desired.default !== null ? normalizedDesiredDefault(
     typeof desired.default === "boolean" ? Number(desired.default) : desired.default
   ) : null;
   if (!sameDefault(desired.type, expectedDefault, normalizedDefault(actual.defaultValue))) {
