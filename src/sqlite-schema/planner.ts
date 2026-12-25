@@ -52,7 +52,9 @@ export function planSqliteSchema(resource: string, schema: SqliteResourceSchema,
     const rebuild = (kind: string, reason: string) => actions.push(sqliteAction(kind, `-- Rebuild ${quoteSqliteIdentifier(name)} through an explicit versioned migration.`, reason, false, name));
     if (existing.strict !== (desired.strict !== false) || existing.withoutRowid !== (desired.withoutRowid === true)) rebuild('tableOptions', `Changing STRICT or WITHOUT ROWID for '${name}' requires a table rebuild.`);
     const primary = sqlitePrimaryKey(desired);
-    if (JSON.stringify(existing.primaryKey) !== JSON.stringify(primary)) rebuild('primaryKey', `Changing the primary key of '${name}' requires an explicit migration.`);
+    // Lua tables are unordered, so only primaryKey can fix the order of the key columns.
+    const keyColumns = (names: string[]) => JSON.stringify(desired.primaryKey ? names : [...names].sort());
+    if (keyColumns(existing.primaryKey) !== keyColumns(primary)) rebuild('primaryKey', `Changing the primary key of '${name}' requires an explicit migration.`);
     if (existing.autoIncrement !== Object.values(desired.columns).some((column) => column.autoIncrement)) rebuild('autoIncrement', `Changing AUTOINCREMENT for '${name}' requires a table rebuild.`);
     if (/\b(?:CHECK|COLLATE|DEFERRABLE|GENERATED)\b/i.test(sqliteSqlKeywords(existing.sql))) {
       rebuild('unsupportedConstraint', `Table '${name}' has CHECK, COLLATE, DEFERRABLE or generated-column semantics not represented by the declaration.`);

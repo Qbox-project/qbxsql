@@ -34379,7 +34379,8 @@ function planSqliteSchema(resource, schema, actual) {
     const rebuild = /* @__PURE__ */ __name((kind, reason) => actions.push(sqliteAction(kind, `-- Rebuild ${quoteSqliteIdentifier(name)} through an explicit versioned migration.`, reason, false, name)), "rebuild");
     if (existing.strict !== (desired.strict !== false) || existing.withoutRowid !== (desired.withoutRowid === true)) rebuild("tableOptions", `Changing STRICT or WITHOUT ROWID for '${name}' requires a table rebuild.`);
     const primary = sqlitePrimaryKey(desired);
-    if (JSON.stringify(existing.primaryKey) !== JSON.stringify(primary)) rebuild("primaryKey", `Changing the primary key of '${name}' requires an explicit migration.`);
+    const keyColumns = /* @__PURE__ */ __name((names2) => JSON.stringify(desired.primaryKey ? names2 : [...names2].sort()), "keyColumns");
+    if (keyColumns(existing.primaryKey) !== keyColumns(primary)) rebuild("primaryKey", `Changing the primary key of '${name}' requires an explicit migration.`);
     if (existing.autoIncrement !== Object.values(desired.columns).some((column2) => column2.autoIncrement)) rebuild("autoIncrement", `Changing AUTOINCREMENT for '${name}' requires a table rebuild.`);
     if (/\b(?:CHECK|COLLATE|DEFERRABLE|GENERATED)\b/i.test(sqliteSqlKeywords(existing.sql))) {
       rebuild("unsupportedConstraint", `Table '${name}' has CHECK, COLLATE, DEFERRABLE or generated-column semantics not represented by the declaration.`);
