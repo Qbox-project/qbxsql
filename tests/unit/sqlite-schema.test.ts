@@ -84,6 +84,18 @@ describe('SQLite declarative schemas', () => {
     expect(createSqliteTableSql('preferences', validateSqliteSchema(input).tables.preferences!)).toContain('PRIMARY KEY ("license", "theme")) STRICT, WITHOUT ROWID');
   });
 
+  test('ignores the order of columns flagged as primary but not of primaryKey', () => {
+    const input = schema();
+    const existing = actual();
+    existing.get('preferences')!.primaryKey = ['theme', 'license'];
+    input.tables.preferences!.columns.theme!.primary = true;
+    expect(planSqliteSchema('admin', input, existing).actions).toEqual([]);
+    delete input.tables.preferences!.columns.license!.primary;
+    delete input.tables.preferences!.columns.theme!.primary;
+    input.tables.preferences!.primaryKey = ['license', 'theme'];
+    expect(planSqliteSchema('admin', input, existing).actions.map((action) => action.kind)).toEqual(['primaryKey']);
+  });
+
   test('creates new tables with indexes but leaves matching tables unchanged', () => {
     expect(planSqliteSchema('admin', schema(), new Map()).actions[0]?.kind).toBe('createTable');
     expect(planSqliteSchema('admin', schema(), actual()).actions).toEqual([]);
