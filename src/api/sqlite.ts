@@ -56,7 +56,7 @@ const safeMessages: Record<string, string> = {
 function errorPayload(error: unknown): SqliteApiError {
   if (error instanceof ApiError) return { code: error.code, message: error.message };
   const source = error && typeof error === 'object' ? error as Record<string, unknown> : {};
-  const code = source.code === 'EACCES' || source.code === 'EPERM'
+  const code = source.code === 'EACCES' || source.code === 'EPERM' || source.code === 'ERR_ACCESS_DENIED'
     ? 'QBXSQL_SQLITE_STORAGE_PERMISSION'
     : typeof source.code === 'string' && /^(?:QBXSQL_[A-Z0-9_]+|SQLITE_[A-Z0-9_]+|ERR_SQLITE_[A-Z0-9_]+)$/.test(source.code)
       ? source.code : 'QBXSQL_SQLITE_ERROR';
