@@ -391,6 +391,18 @@ describe('declarative schema planner', () => {
     );
   });
 
+  test('creates flagged composite keys in a fixed order with AUTO_INCREMENT first', () => {
+    const flagged = { type: 'varchar', length: 50, primary: true } as const;
+    const id = { type: 'int', autoIncrement: true, primary: true } as const;
+    for (const columns of [
+      { plate: flagged, citizenid: flagged, id },
+      { citizenid: flagged, id, plate: flagged },
+    ]) {
+      const plan = planSchema('garages', { version: 1, tables: { t: { columns } } }, new Map());
+      expect(plan.actions[0]?.sql).toContain('PRIMARY KEY (`id`, `citizenid`, `plate`)');
+    }
+  });
+
   test('ignores the order of columns flagged as primary but not of primaryKey', () => {
     const current = actual(50);
     current.indexes.get('PRIMARY')!.columns = ['label', 'id'];

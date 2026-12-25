@@ -29765,8 +29765,9 @@ function columnSql(name, column2) {
 }
 __name(columnSql, "columnSql");
 function primaryColumns(table2) {
-  const inline = Object.entries(table2.columns).filter(([, column2]) => column2.primary).map(([name]) => name);
-  return table2.primaryKey ?? inline;
+  const flagged = Object.keys(table2.columns).filter((name) => table2.columns[name].primary).sort();
+  const first2 = flagged.filter((name) => table2.columns[name].autoIncrement);
+  return table2.primaryKey ?? [.../* @__PURE__ */ new Set([...first2, ...flagged])];
 }
 __name(primaryColumns, "primaryColumns");
 function indexSql(index2) {
@@ -29916,10 +29917,6 @@ function capabilitiesForVersion(serverVersion) {
   };
 }
 __name(capabilitiesForVersion, "capabilitiesForVersion");
-function desiredPrimaryKey(table2) {
-  return table2.primaryKey ?? Object.entries(table2.columns).filter(([, column2]) => column2.primary).map(([name]) => name);
-}
-__name(desiredPrimaryKey, "desiredPrimaryKey");
 function expectedType(column2, capabilities) {
   if (column2.type === "boolean") return "tinyint";
   if (column2.type === "json" && capabilities?.jsonStoredAsLongtext === true) return "longtext";
@@ -30181,7 +30178,7 @@ function planSchema(resource, schema, actualTables, capabilities = currentCapabi
         );
       }
     }
-    const desiredPrimary = desiredPrimaryKey(table2);
+    const desiredPrimary = primaryColumns(table2);
     const actualPrimary = actual.indexes.get("PRIMARY")?.columns ?? [];
     const keyColumns = /* @__PURE__ */ __name((columns) => table2.primaryKey ? columns : [...columns].sort(), "keyColumns");
     if (!sameColumns(keyColumns(desiredPrimary), keyColumns(actualPrimary))) {
@@ -34127,7 +34124,7 @@ function foreignKey(value) {
 }
 __name(foreignKey, "foreignKey");
 function sqlitePrimaryKey(table2) {
-  return table2.primaryKey ?? Object.entries(table2.columns).filter(([, definition]) => definition.primary).map(([name]) => name);
+  return table2.primaryKey ?? Object.keys(table2.columns).filter((name) => table2.columns[name].primary).sort();
 }
 __name(sqlitePrimaryKey, "sqlitePrimaryKey");
 function table(name, value, allIndexes) {

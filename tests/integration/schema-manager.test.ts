@@ -886,6 +886,39 @@ describe('resource schema manager integration', () => {
     expect((await manager.plan('default_convergence_resource', schema)).actions).toHaveLength(0);
   });
 
+  test('creates foreign keys to flagged composite keys in any table order', async () => {
+    const flagged = { type: 'varchar', length: 50, primary: true } as const;
+    for (const [suffix, columns] of [
+      ['a', { citizenid: flagged, plate: flagged }],
+      ['b', { plate: flagged, citizenid: flagged }],
+    ] as const) {
+      const result = await manager.ensure(`flagged_parent_${suffix}`, {
+        version: 1,
+        tables: {
+          [`flagged_parent_${suffix}`]: { columns },
+          [`flagged_child_${suffix}`]: {
+            columns: {
+              citizenid: flagged,
+              id: { type: 'int', autoIncrement: true, primary: true },
+              plate: { type: 'varchar', length: 50 },
+            },
+            foreignKeys: [
+              {
+                name: `flagged_child_${suffix}_fk`,
+                columns: ['citizenid', 'plate'],
+                references: {
+                  table: `flagged_parent_${suffix}`,
+                  columns: ['citizenid', 'plate'],
+                },
+              },
+            ],
+          },
+        },
+      });
+      expect(result.appliedActions).toHaveLength(2);
+    }
+  });
+
   test('accepts any column order in a composite key unless primaryKey declares one', async () => {
     const schema = (names: string[], flagged: string[], primaryKey?: string[]): ResourceSchema => ({
       version: 1,
