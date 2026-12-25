@@ -202,6 +202,8 @@ PostgreSQL columns use `identity = 'always'` or `identity = 'byDefault'`, not My
 
 Tables support primary keys, named indexes, partial indexes (`where`), included columns (`include`), btree/gin/gist/spgist/brin/hash/hnsw/ivfflat methods, per-column operator classes, index storage options, named checks, foreign keys, exclusion constraints, and comments. The complete example is [postgres-properties-schema.lua](../examples/postgres-properties-schema.lua); the shared policy model (modes, migrations, gates, ownership, adoption) is described in [schemas.md](schemas.md).
 
+Lua tables have no order, so the columns of a created table can be in any order. Always name the columns in an `INSERT`, and use the table option `primaryKey = { 'column_a', 'column_b' }` instead of `primary = true` when the order of the key columns matters.
+
 The same `auto`, `plan`, and `off` policy applies to both dialects. PostgreSQL automatic reconciliation uses transactional DDL for ordinary safe changes, `CREATE INDEX CONCURRENTLY`, and `NOT VALID` plus `VALIDATE CONSTRAINT`. A per-resource session advisory lock serializes schema work, and action journals allow interrupted work to be reconciled.
 
 Use `Postgres.Schema.plan.await`, `planAdoption.await`, and `adopt.await` for planning and legacy-table adoption. Only one resource may own a table. Leaving a table unmanaged requires an explicit `releaseTable` migration with `allowOwnershipTransfer = true`.

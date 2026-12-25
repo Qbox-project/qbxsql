@@ -52,6 +52,12 @@ live database and is a no-op when nothing changed.
 Declare an index on any foreign key's columns; otherwise InnoDB generates one
 named after the constraint and it shows up as unmanaged drift.
 
+Lua tables have no order, so the columns of a created table can be in any
+order. Always name the columns in an `INSERT`, and use the table option
+`primaryKey = { 'column_a', 'column_b' }` instead of `primary = true` when the
+order of the key columns matters. On MySQL and MariaDB, a foreign key that
+refers to several columns must list them in the order of the referenced key.
+
 ## What applies automatically
 
 In the default `auto` mode, `ensure` applies only changes that are both
