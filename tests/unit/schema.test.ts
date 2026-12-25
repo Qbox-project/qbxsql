@@ -8,7 +8,7 @@ import {
 import { migrationActions } from '../../src/schema/manager.js';
 import { capabilitiesForVersion } from '../../src/schema/planner.js';
 import { schemaChecksum, validateSchema } from '../../src/schema/validate.js';
-import type { ResourceSchema } from '../../src/schema/types.js';
+import type { ColumnDefinition, ResourceSchema } from '../../src/schema/types.js';
 
 function exampleSchema(length = 100): ResourceSchema {
   return {
@@ -63,6 +63,56 @@ describe('schema validation and SQL generation', () => {
         },
       }),
     ).toThrow('default must be a string, number, boolean, or null');
+  });
+
+  test('rejects number defaults the server would round', () => {
+    const declare = (definition: ColumnDefinition): ResourceSchema => ({
+      version: 1,
+      tables: { accounts: { columns: { amount: definition } } },
+    });
+    const decimal = (scale: number, value: string | number): ColumnDefinition => ({
+      type: 'decimal',
+      precision: 12,
+      scale,
+      default: value,
+    });
+
+    for (const [definition, message] of [
+      [decimal(2, 1.555), "Column 'amount' default 1.555 has more decimal places than its scale of 2."],
+      [decimal(2, '0.001'), "Column 'amount' default 0.001 has more decimal places than its scale of 2."],
+      [decimal(2, 0.1 + 0.2), 'default 0.30000000000000004 has more decimal places than its scale of 2'],
+      [decimal(0, 1.5), 'default 1.5 has more decimal places than its scale of 0'],
+      [{ type: 'int', default: 1.5 }, "Column 'amount' default 1.5 must be a whole number."],
+      [{ type: 'boolean', default: 0.5 }, 'default 0.5 must be a whole number'],
+    ] as Array<[ColumnDefinition, string]>) {
+      expect(() => validateSchema(declare(definition))).toThrow(message);
+    }
+
+    for (const definition of [
+      decimal(2, '1.500'),
+      decimal(0, '100.0'),
+      decimal(4, 0.0001),
+      { type: 'int', default: '1.0' },
+      { type: 'double', default: 0.1 + 0.2 },
+      { type: 'float', default: 3.14159265 },
+      { type: 'varchar', length: 10, default: 1.555 },
+    ] as ColumnDefinition[]) {
+      expect(validateSchema(declare(definition))).toEqual(declare(definition));
+    }
+
+    const migrated: ResourceSchema = {
+      ...declare(decimal(2, '1.56')),
+      migrations: [
+        {
+          version: 1,
+          name: 'add the amount',
+          operations: [
+            { type: 'addColumn', table: 'accounts', column: 'amount', definition: decimal(2, 1.555) },
+          ],
+        },
+      ],
+    };
+    expect(validateSchema(migrated)).toEqual(migrated);
   });
 
   test('rejects DDL injection through table options and referential actions', () => {
